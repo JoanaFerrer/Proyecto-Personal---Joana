@@ -552,7 +552,7 @@
       document.title = emotion.name + ' · Entre horas';
       document.querySelector('#story-title').textContent = emotion.name;
       document.querySelector('#story-hour').textContent = 'Semana 2 · ' + emotion.hour + ' h';
-      document.querySelector('#story-photo').style.setProperty('--face-x', emotion.faceX);
+      document.querySelector('#story-photo').style.setProperty('--face-x', Math.round(parseFloat(emotion.faceX) * 2) + 'px');
       document.querySelector('#story-photo').style.setProperty('--photo-width', Math.round(emotion.faceWidth * 2) + 'px');
       document.querySelector('#story-photo').setAttribute('aria-label', 'Retrato asociado a ' + emotion.name);
       document.querySelector('#story-photo-wrap').style.setProperty('--tone', emotion.color);
