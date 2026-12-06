@@ -280,6 +280,42 @@
 
     /* The clock remains visible during the zoom; the detail then becomes the page. */
     dialog#emotion-dialog::backdrop { background: transparent; backdrop-filter: none; }
+
+    /* Make the selected emotion visible at the point where the clock zoom lands. */
+    .detail-sticky { padding: 8px clamp(18px, 4vw, 60px) 5px; }
+    .mini-clock { height: clamp(148px, 22svh, 220px); }
+    .story { padding: clamp(24px, 4vh, 42px) clamp(22px, 6vw, 92px) 80px; }
+    .story-hero { min-height: min(62svh, 610px); }
+    .story-photo-wrap { top: 3%; right: 11%; width: min(38%, 460px); height: 74%; background: transparent; }
+    .story-photo-wrap::before { inset: -8%; border: 0; border-top: 1px solid color-mix(in srgb, var(--tone) 55%, transparent); }
+    .story-photo-wrap::after { top: 9%; right: -14%; width: 65%; height: 1px; border: 0; background: color-mix(in srgb, var(--tone) 65%, transparent); }
+    .story-photo { width: 48%; max-width: 220px; aspect-ratio: .68; filter: grayscale(.25) saturate(.8); mix-blend-mode: normal; }
+    .story-copy .eyebrow { top: 0; left: 0; }
+    .story-copy p:not(.eyebrow) { top: 21%; width: min(30%, 340px); font-size: 14px; }
+    .story-stat { right: 0; bottom: 23%; width: min(24%, 250px); }
+    .story-copy h1 { bottom: 0; font-size: clamp(64px, 12.5vw, 176px); line-height: .78; }
+    @media (max-width: 900px) and (min-width: 651px) {
+      .mini-clock { height: clamp(150px, 22svh, 210px); }
+      .story-hero { min-height: min(62svh, 520px); }
+      .story-photo-wrap { right: 5%; width: 44%; height: 72%; }
+      .story-photo { width: 52%; max-width: 185px; }
+      .story-copy p:not(.eyebrow) { width: 34%; font-size: 12px; }
+      .story-stat { bottom: 22%; width: 27%; }
+      .story-copy h1 { font-size: clamp(56px, 12vw, 112px); }
+    }
+    @media (max-width: 650px) {
+      .detail-sticky { padding: 7px 12px 4px; }
+      .mini-clock { height: 150px; }
+      .story { padding: 24px 20px 58px; }
+      .story-hero { min-height: min(62svh, 500px); }
+      .story-photo-wrap { top: 8%; right: 1%; width: 74%; height: 57%; }
+      .story-photo { width: 42%; max-width: 152px; }
+      .story-copy .eyebrow { top: 0; font-size: 9px; }
+      .story-copy p:not(.eyebrow) { top: 66%; left: 0; width: 62%; font-size: 11px; }
+      .story-stat { right: 0; bottom: 17%; width: 31%; font-size: 8px; line-height: 1.5; }
+      .story-copy h1 { right: -2px; bottom: 0; left: -2px; font-size: clamp(43px, 14vw, 78px); line-height: .8; white-space: nowrap; }
+      .story-chapter { margin-top: 62px; }
+    }
   </style>
 </head>
 <body>
