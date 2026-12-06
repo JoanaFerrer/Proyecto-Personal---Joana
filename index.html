@@ -148,7 +148,7 @@
     .story-photo-wrap { position: relative; display: grid; place-items: center; min-height: 310px; background: color-mix(in srgb, var(--tone) 22%, var(--paper)); overflow: hidden; }
     .story-photo-wrap::before, .story-photo-wrap::after { position: absolute; inset: 10%; border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent); border-radius: 50%; content: ''; }
     .story-photo-wrap::after { inset: 20%; opacity: .65; }
-    .story-photo { position: relative; z-index: 1; width: min(70%, 215px); aspect-ratio: .74; background-image: url('emociones-tira.jpeg'); background-repeat: no-repeat; background-size: 1626px 1046px; background-position: var(--face-x) -452px; filter: saturate(.72); mix-blend-mode: multiply; }
+    .story-photo { position: relative; z-index: 1; width: var(--photo-width,140px); max-width: 76%; aspect-ratio: .74; background-image: url('emociones-tira.jpeg'); background-repeat: no-repeat; background-size: 1626px 1046px; background-position: var(--face-x) -452px; filter: saturate(.72); mix-blend-mode: multiply; }
     .story-flower { position: absolute; right: 6%; bottom: 4%; z-index: 2; width: 90px; height: 90px; opacity: .94; }
     .story-copy .eyebrow { color: var(--tone); }
     .story-copy h1 { max-width: 620px; margin: 0; color: var(--ink); font: 800 clamp(44px, 7vw, 88px)/.9 var(--sans); letter-spacing: -.065em; text-transform: uppercase; }
@@ -213,7 +213,7 @@
       .story { padding: 28px 20px 58px; }
       .story-hero { grid-template-columns: 1fr; gap: 26px; min-height: 0; }
       .story-photo-wrap { min-height: min(72vw,330px); }
-      .story-photo { width: min(52%, 190px); }
+      .story-photo { max-width: 48%; }
       .story-copy .eyebrow { margin-bottom: 10px; }
       .story-copy h1 { font-size: clamp(48px, 14vw, 76px); }
       .story-copy p:not(.eyebrow) { margin-top: 13px; font-size: 14px; }
@@ -391,18 +391,18 @@
 
   <script>
     const emotions = [
-      { id: 'desesperanza', name: 'Desesperanza', hour: 20, color: '#596c8e', faceX: '0px', offset: -3, radius: 282 },
-      { id: 'desanimo', name: 'Desánimo', hour: 21, color: '#8292ad', faceX: '-58px', offset: 0, radius: 282 },
-      { id: 'irritacion', name: 'Irritación', hour: 22, color: '#b84b43', faceX: '-128px', offset: 0, radius: 282 },
-      { id: 'agotamiento', name: 'Agotamiento', hour: 10, color: '#486f82', faceX: '-197px', offset: -2, radius: 276, count: 15 },
-      { id: 'agobio', name: 'Agobio', hour: 12, color: '#c87c70', faceX: '-268px', offset: -4, radius: 282 },
-      { id: 'indiferencia', name: 'Indiferencia', hour: 9, color: '#8b7ba4', faceX: '-338px', offset: 1, radius: 285 },
-      { id: 'temor', name: 'Temor', hour: 20, color: '#ad735d', faceX: '-408px', offset: 4, radius: 330 },
-      { id: 'calma', name: 'Calma', hour: 0, color: '#8198b0', faceX: '-479px', offset: 0, radius: 320 },
-      { id: 'diversion', name: 'Diversión', hour: 23, color: '#688f54', faceX: '-549px', offset: 0, radius: 282 },
-      { id: 'alegria', name: 'Alegría', hour: 12, color: '#d2b24e', faceX: '-619px', offset: 4, radius: 330 },
-      { id: 'emocion', name: 'Emoción', hour: 0, color: '#9aa95d', faceX: '-689px', offset: -4, radius: 278 },
-      { id: 'felicidad', name: 'Felicidad', hour: 0, color: '#d1a950', faceX: '-758px', offset: 3, radius: 365 }
+      { id: 'desesperanza', name: 'Desesperanza', hour: 20, color: '#596c8e', faceX: '0px', faceWidth: 58, offset: -3, radius: 282 },
+      { id: 'desanimo', name: 'Desánimo', hour: 21, color: '#8292ad', faceX: '-58px', faceWidth: 70, offset: 0, radius: 282 },
+      { id: 'irritacion', name: 'Irritación', hour: 22, color: '#b84b43', faceX: '-128px', faceWidth: 69, offset: 0, radius: 282 },
+      { id: 'agotamiento', name: 'Agotamiento', hour: 10, color: '#486f82', faceX: '-197px', faceWidth: 70, offset: -2, radius: 276, count: 15 },
+      { id: 'agobio', name: 'Agobio', hour: 12, color: '#c87c70', faceX: '-268px', faceWidth: 70, offset: -4, radius: 282 },
+      { id: 'indiferencia', name: 'Indiferencia', hour: 9, color: '#8b7ba4', faceX: '-338px', faceWidth: 70, offset: 1, radius: 285 },
+      { id: 'temor', name: 'Temor', hour: 20, color: '#ad735d', faceX: '-408px', faceWidth: 70, offset: 4, radius: 330 },
+      { id: 'calma', name: 'Calma', hour: 0, color: '#8198b0', faceX: '-479px', faceWidth: 70, offset: 0, radius: 320 },
+      { id: 'diversion', name: 'Diversión', hour: 23, color: '#688f54', faceX: '-549px', faceWidth: 70, offset: 0, radius: 282 },
+      { id: 'alegria', name: 'Alegría', hour: 12, color: '#d2b24e', faceX: '-619px', faceWidth: 70, offset: 4, radius: 330 },
+      { id: 'emocion', name: 'Emoción', hour: 0, color: '#9aa95d', faceX: '-689px', faceWidth: 69, offset: -4, radius: 278 },
+      { id: 'felicidad', name: 'Felicidad', hour: 0, color: '#d1a950', faceX: '-758px', faceWidth: 56, offset: 3, radius: 365 }
     ];
 
     const NS = 'http://www.w3.org/2000/svg';
@@ -534,6 +534,7 @@
       document.querySelector('#story-title').textContent = emotion.name;
       document.querySelector('#story-hour').textContent = 'Semana 2 · ' + emotion.hour + ' h';
       document.querySelector('#story-photo').style.setProperty('--face-x', emotion.faceX);
+      document.querySelector('#story-photo').style.setProperty('--photo-width', Math.round(emotion.faceWidth * 2) + 'px');
       document.querySelector('#story-photo').setAttribute('aria-label', 'Retrato asociado a ' + emotion.name);
       document.querySelector('#story-photo-wrap').style.setProperty('--tone', emotion.color);
       document.querySelector('#story-flower').style.color = emotion.color;
