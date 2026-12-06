@@ -352,6 +352,17 @@
       .story-stat { top: 69%; right: 0; bottom: auto; width: 42%; font-size: 8px; line-height: 1.5; }
       .story-chapter { margin-top: 54px; }
     }
+
+    /* The whole clock rotates toward the chosen hour and collapses into the pinned arc. */
+    body.clock-entering > .site-header, body.clock-entering > main, body.clock-entering > .site-footer { visibility: hidden; }
+    dialog#emotion-dialog.is-opening .mini-clock,
+    dialog#emotion-dialog.is-opening .story { visibility: hidden; }
+    dialog#emotion-dialog.is-revealed .mini-clock { animation: arc-arrive .32s ease-out both; }
+    dialog#emotion-dialog.is-revealed .story { animation: story-arrive .46s .08s ease-out both; }
+    .clock-flight { overflow: visible !important; }
+    @keyframes arc-arrive { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes story-arrive { from { opacity: 0; translate: 0 22px; } to { opacity: 1; translate: 0 0; } }
+    @media (prefers-reduced-motion: reduce) { dialog#emotion-dialog.is-revealed .mini-clock, dialog#emotion-dialog.is-revealed .story { animation: none; } }
   </style>
 </head>
 <body>
@@ -683,29 +694,48 @@
       });
       buildMiniClock(emotion.hour);
       if (!wasOpen) {
-        document.body.classList.remove('detail-page');
+        const canZoomClock = originNode && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const clockStage = document.querySelector('.clock-stage');
+        const sourceRect = canZoomClock && clockStage ? clockStage.getBoundingClientRect() : null;
+        if (canZoomClock) document.body.classList.add('clock-entering');
+        dialog.classList.toggle('is-opening', Boolean(canZoomClock));
+        dialog.classList.toggle('is-revealed', !canZoomClock);
         dialog.showModal();
-        if (originNode && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          const bounds = originNode.getBoundingClientRect();
-          const x = bounds.left + bounds.width / 2;
-          const y = bounds.top + bounds.height / 2;
-          const radius = Math.ceil(Math.max(
-            Math.hypot(x, y),
-            Math.hypot(window.innerWidth - x, y),
-            Math.hypot(x, window.innerHeight - y),
-            Math.hypot(window.innerWidth - x, window.innerHeight - y)
-          ) + 24);
-          const zoom = dialog.animate(
-            [
-              { clipPath: 'circle(0px at ' + x + 'px ' + y + 'px)' },
-              { clipPath: 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)' }
-            ],
-            { duration: 1050, easing: 'cubic-bezier(.16,.78,.2,1)', fill: 'forwards' }
-          );
-          zoom.onfinish = () => {
-            if (dialog.open) document.body.classList.add('detail-page');
-          };
+        if (canZoomClock && sourceRect) {
+          requestAnimationFrame(() => {
+            const miniClock = dialog.querySelector('.mini-clock');
+            const targetRect = miniClock.getBoundingClientRect();
+            const flight = clockStage.cloneNode(true);
+            flight.setAttribute('aria-hidden', 'true');
+            flight.inert = true;
+            Object.assign(flight.style, {
+              position: 'fixed', left: sourceRect.left + 'px', top: sourceRect.top + 'px',
+              width: sourceRect.width + 'px', height: sourceRect.height + 'px',
+              margin: '0', zIndex: '30', pointerEvents: 'none', transformOrigin: 'center center'
+            });
+            flight.classList.add('clock-flight');
+            dialog.appendChild(flight);
+            const dx = targetRect.left + targetRect.width / 2 - (sourceRect.left + sourceRect.width / 2);
+            const dy = targetRect.top + targetRect.height / 2 - (sourceRect.top + sourceRect.height / 2);
+            const sx = targetRect.width / sourceRect.width;
+            const sy = targetRect.height / sourceRect.height;
+            const endTransform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ') rotate(' + (-emotion.hour * 15) + 'deg)';
+            const flightMotion = flight.animate([
+              { transform: 'translate(0,0) scale(1,1) rotate(0deg)', opacity: 1, offset: 0 },
+              { transform: endTransform, opacity: 1, offset: .74 },
+              { transform: endTransform, opacity: 0, offset: 1 }
+            ], { duration: 1120, easing: 'cubic-bezier(.2,.72,.18,1)', fill: 'forwards' });
+            flightMotion.onfinish = () => {
+              flight.remove();
+              if (!dialog.open) return;
+              document.body.classList.remove('clock-entering');
+              document.body.classList.add('detail-page');
+              dialog.classList.remove('is-opening');
+              dialog.classList.add('is-revealed');
+            };
+          });
         } else {
+          document.body.classList.remove('clock-entering');
           document.body.classList.add('detail-page');
         }
       }
