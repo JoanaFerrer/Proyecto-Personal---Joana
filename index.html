@@ -316,6 +316,42 @@
       .story-copy h1 { right: -2px; bottom: 0; left: -2px; font-size: clamp(43px, 14vw, 78px); line-height: .8; white-space: nowrap; }
       .story-chapter { margin-top: 62px; }
     }
+
+    /* Emotion detail opens as a clock continuation, with the emotion immediately in view. */
+    .mini-clock { height: clamp(104px, 17svh, 164px); }
+    .detail-sticky { padding: 7px clamp(16px, 4vw, 60px) 3px; }
+    .story { padding: 22px clamp(22px, 6vw, 92px) 78px; }
+    .story-hero { min-height: min(59svh, 580px); }
+    .story-copy .eyebrow { top: 0; left: 0; }
+    .story-copy h1 { top: 7%; right: 0; bottom: auto; left: 0; font-size: clamp(56px, 9.5vw, 150px); line-height: .8; }
+    .story-photo-wrap { top: 27%; left: 0; right: auto; width: min(42%, 475px); height: 64%; background: transparent; }
+    .story-photo { width: 46%; max-width: 220px; aspect-ratio: .68; }
+    .story-copy p:not(.eyebrow) { top: 35%; right: 2%; left: auto; width: min(35%, 390px); font-size: 14px; }
+    .story-stat { top: 70%; right: 2%; bottom: auto; width: min(34%, 360px); text-align: left; }
+    @media (max-width: 900px) and (min-width: 651px) {
+      .mini-clock { height: clamp(112px, 17svh, 150px); }
+      .story-hero { min-height: min(57svh, 470px); }
+      .story-copy h1 { top: 8%; font-size: clamp(52px, 9vw, 92px); }
+      .story-photo-wrap { top: 28%; width: 43%; height: 61%; }
+      .story-photo { width: 53%; max-width: 180px; }
+      .story-copy p:not(.eyebrow) { top: 36%; right: 0; width: 39%; font-size: 12px; }
+      .story-stat { top: 69%; right: 0; width: 36%; font-size: 9px; }
+    }
+    @media (max-width: 650px) {
+      .mini-clock { height: 118px; }
+      .detail-sticky { padding: 6px 12px 3px; }
+      .detail-wordmark { max-width: 128px; font-size: 8px; }
+      .story { padding: 18px 20px 58px; }
+      .story-hero { min-height: min(60svh, 450px); }
+      .story-copy .eyebrow { top: 0; font-size: 8px; }
+      .story-copy h1 { top: 8%; right: -2px; left: -2px; font-size: clamp(41px, 13.4vw, 70px); line-height: .82; white-space: nowrap; }
+      .story-photo-wrap { top: 27%; left: 0; width: 50%; height: 55%; }
+      .story-photo { width: 54%; max-width: 135px; }
+      .story-flower { right: -2%; bottom: 1%; width: 58px; }
+      .story-copy p:not(.eyebrow) { top: 30%; right: 0; left: auto; width: 43%; font-size: 10px; line-height: 1.55; }
+      .story-stat { top: 69%; right: 0; bottom: auto; width: 42%; font-size: 8px; line-height: 1.5; }
+      .story-chapter { margin-top: 54px; }
+    }
   </style>
 </head>
 <body>
