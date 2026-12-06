@@ -271,7 +271,7 @@
       <div class="clock-stage" id="clock-stage">
         <svg id="main-dial" viewBox="0 0 800 800" role="img" aria-labelledby="dial-title dial-description">
           <title id="dial-title">Reloj emocional de 24 horas</title>
-          <desc id="dial-description">Las flores de color señalan emociones anotadas en distintas horas. Pulsa una para abrir su ficha y seguir recorriendo el reloj mientras haces scroll.</desc>
+          <desc id="dial-description">Las flores de color señalan emociones anotadas en distintas horas. Pulsa una para acercarte a esa emoción y recorrer su ficha sin salir del reloj.</desc>
           <circle class="dial-circle" cx="400" cy="400" r="336"/>
           <circle class="dial-inner" cx="400" cy="400" r="210"/>
           <g id="dial-ticks" aria-hidden="true"></g>
@@ -372,7 +372,7 @@
 
       <section class="story-chapter">
         <p class="chapter-label">Una semana · hora a hora</p>
-        <h2>El reloj conserva el momento, aunque cambie la página.</h2>
+        <h2>El reloj conserva el momento mientras te desplazas.</h2>
         <p>Las emociones aparecen en el aro en la hora en que más veces las anoté. Puedes pulsar otra flor en la curva de arriba para cambiar de emoción. La posición organiza mis apuntes; no mide cuánto sentía ni explica por qué.</p>
       </section>
 
@@ -481,8 +481,7 @@
         node.type = 'button';
       } else {
         node.href = window.location.pathname + '?emocion=' + encodeURIComponent(emotion.id);
-        node.target = '_blank';
-        node.rel = 'noopener';
+        node.setAttribute('aria-haspopup', 'dialog');
       }
       node.className = mini ? 'mini-emotion' : 'emotion-node';
       node.dataset.emotion = emotion.id;
@@ -508,7 +507,10 @@
         node.style.left = (position.x / 1000 * 100) + '%';
         node.style.top = (position.y / 440 * 100) + '%';
       }
-      if (mini) node.addEventListener('click', () => selectEmotion(emotion, true));
+      node.addEventListener('click', event => {
+        if (!mini) event.preventDefault();
+        selectEmotion(emotion, true, mini ? null : node, mini ? 'replace' : 'push');
+      });
       return node;
     }
 
@@ -546,7 +548,8 @@
       });
     }
 
-    function selectEmotion(emotion, resetScroll) {
+    function selectEmotion(emotion, resetScroll, originNode = null, urlMode = 'replace') {
+      const wasOpen = dialog.open;
       activeEmotion = emotion;
       dialog.style.setProperty('--tone', emotion.color);
       document.title = emotion.name + ' · Entre horas';
@@ -568,10 +571,30 @@
         node.setAttribute('aria-pressed', String(node.dataset.emotion === emotion.id));
       });
       buildMiniClock(emotion.hour);
-      if (!dialog.open) dialog.showModal();
-      if (requestedEmotion) {
-        history.replaceState(null, '', window.location.pathname + '?emocion=' + encodeURIComponent(emotion.id));
+      if (!wasOpen) {
+        dialog.showModal();
+        if (originNode && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const bounds = originNode.getBoundingClientRect();
+          const x = bounds.left + bounds.width / 2;
+          const y = bounds.top + bounds.height / 2;
+          const radius = Math.ceil(Math.max(
+            Math.hypot(x, y),
+            Math.hypot(window.innerWidth - x, y),
+            Math.hypot(x, window.innerHeight - y),
+            Math.hypot(window.innerWidth - x, window.innerHeight - y)
+          ) + 24);
+          dialog.animate(
+            [
+              { clipPath: 'circle(0px at ' + x + 'px ' + y + 'px)' },
+              { clipPath: 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)' }
+            ],
+            { duration: 850, easing: 'cubic-bezier(.2,.75,.25,1)' }
+          );
+        }
       }
+      const emotionUrl = window.location.pathname + '?emocion=' + encodeURIComponent(emotion.id);
+      if (urlMode === 'push') history.pushState({ emotion: emotion.id }, '', emotionUrl);
+      if (urlMode === 'replace') history.replaceState({ emotion: emotion.id }, '', emotionUrl);
       if (resetScroll) dialog.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -585,28 +608,45 @@
       mainNodes.appendChild(createEmotionNode(emotion, false));
       const indexButton = document.createElement('a');
       indexButton.href = window.location.pathname + '?emocion=' + encodeURIComponent(emotion.id);
-      indexButton.target = '_blank';
-      indexButton.rel = 'noopener';
+      indexButton.setAttribute('aria-haspopup', 'dialog');
       indexButton.dataset.emotion = emotion.id;
       indexButton.style.setProperty('--tone', emotion.color);
       indexButton.innerHTML = flowerSvg('') + '<span>' + emotion.name + '</span>';
+      indexButton.addEventListener('click', event => {
+        event.preventDefault();
+        selectEmotion(emotion, true, indexButton, 'push');
+      });
       document.querySelector('#emotion-index').appendChild(indexButton);
     });
 
     buildMainClock();
     buildMiniClock(activeEmotion.hour);
-    document.querySelector('#close-detail').addEventListener('click', () => {
-      window.location.href = window.location.pathname;
-    });
+    function closeDetail() {
+      if (!dialog.open) return;
+      history.replaceState(null, '', window.location.pathname);
+      dialog.close();
+      document.body.classList.remove('detail-page');
+      document.title = 'Entre horas · Joana Ferrer Brufau';
+    }
+    document.querySelector('#close-detail').addEventListener('click', closeDetail);
     document.querySelector('#previous-emotion').addEventListener('click', () => moveEmotion(-1));
     document.querySelector('#next-emotion').addEventListener('click', () => moveEmotion(1));
     dialog.addEventListener('cancel', event => {
       event.preventDefault();
-      window.location.href = window.location.pathname;
+      closeDetail();
+    });
+    window.addEventListener('popstate', () => {
+      const emotionId = new URLSearchParams(window.location.search).get('emocion');
+      const emotion = emotions.find(item => item.id === emotionId);
+      if (emotion) {
+        selectEmotion(emotion, false, null, 'none');
+      } else {
+        closeDetail();
+      }
     });
     if (requestedEmotion) {
       document.body.classList.add('detail-page');
-      selectEmotion(requestedEmotion, false);
+      selectEmotion(requestedEmotion, false, null, 'none');
     }
   </script>
 </body>
