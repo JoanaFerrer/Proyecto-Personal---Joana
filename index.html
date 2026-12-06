@@ -60,7 +60,7 @@
       position: absolute; z-index: 2; display: flex; align-items: center; gap: 7px;
       width: max-content; max-width: 175px; padding: 5px 7px; border: 0; border-radius: 2px;
       background: rgba(247,246,242,.8); cursor: pointer; transform: translate(-50%,-50%);
-      transition: background .2s, color .2s, scale .2s;
+      color: var(--tone); transition: background .2s, color .2s, scale .2s;
     }
     .emotion-node:hover, .emotion-node:focus-visible { z-index: 4; background: var(--white); scale: 1.08; }
     .emotion-node:focus-visible, .mini-emotion:focus-visible, .action-button:focus-visible { outline: 2px solid var(--tone, var(--pink)); outline-offset: 3px; }
@@ -138,7 +138,7 @@
     .mini-markers { position: absolute; inset: 0; }
     .mini-emotion {
       position: absolute; display: grid; place-items: center; width: 31px; height: 31px; padding: 0;
-      border: 1px solid transparent; border-radius: 50%; background: rgba(247,246,242,.65);
+      border: 1px solid transparent; border-radius: 50%; background: rgba(247,246,242,.65); color: var(--tone);
       cursor: pointer; transform: translate(-50%,-50%); transition: scale .2s, background .2s;
     }
     .mini-emotion .flower { width: 19px; height: 19px; }
@@ -148,7 +148,7 @@
     .story-photo-wrap { position: relative; display: grid; place-items: center; min-height: 310px; background: color-mix(in srgb, var(--tone) 22%, var(--paper)); overflow: hidden; }
     .story-photo-wrap::before, .story-photo-wrap::after { position: absolute; inset: 10%; border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent); border-radius: 50%; content: ''; }
     .story-photo-wrap::after { inset: 20%; opacity: .65; }
-    .story-photo { position: relative; z-index: 1; width: min(70%, 215px); aspect-ratio: .74; background-image: url('emociones-tira.jpeg'); background-repeat: no-repeat; background-size: 813px 523px; background-position: var(--face-x) -226px; filter: saturate(.72); mix-blend-mode: multiply; }
+    .story-photo { position: relative; z-index: 1; width: min(70%, 215px); aspect-ratio: .74; background-image: url('emociones-tira.jpeg'); background-repeat: no-repeat; background-size: 1626px 1046px; background-position: var(--face-x) -452px; filter: saturate(.72); mix-blend-mode: multiply; }
     .story-flower { position: absolute; right: 6%; bottom: 4%; z-index: 2; width: 90px; height: 90px; opacity: .94; }
     .story-copy .eyebrow { color: var(--tone); }
     .story-copy h1 { max-width: 620px; margin: 0; color: var(--ink); font: 800 clamp(44px, 7vw, 88px)/.9 var(--sans); letter-spacing: -.065em; text-transform: uppercase; }
@@ -331,7 +331,7 @@
       </div>
       <div class="mini-clock" aria-label="Reloj emocional. Pulsa una flor para cambiar de emoción.">
         <svg id="mini-arc" viewBox="0 0 1000 440" preserveAspectRatio="none" aria-hidden="true">
-          <path class="arc-path" d="M75 400 Q500 -205 925 400"/>
+          <path class="arc-path" d="M90 400 A410 360 0 0 1 910 400"/>
           <g id="arc-ticks"></g>
           <g id="arc-hours"></g>
         </svg>
@@ -463,14 +463,14 @@
       return 'node-right';
     }
 
-    function createEmotionNode(emotion, mini) {
+    function createEmotionNode(emotion, mini, centerHour) {
       const node = document.createElement('button');
       node.type = 'button';
       node.className = mini ? 'mini-emotion' : 'emotion-node';
       node.dataset.emotion = emotion.id;
       node.style.setProperty('--tone', emotion.color);
       node.setAttribute('aria-label', emotion.name + ', alrededor de las ' + emotion.hour + ' h');
-      node.setAttribute('aria-pressed', 'false');
+      node.setAttribute('aria-pressed', String(emotion.id === activeEmotion.id));
       node.innerHTML = flowerSvg('');
       if (!mini) {
         const label = document.createElement('span');
@@ -484,38 +484,48 @@
         node.style.left = (x / 800 * 100) + '%';
         node.style.top = (y / 800 * 100) + '%';
       } else {
-        const position = arcPosition(emotion.hour);
+        const position = arcPosition(emotion.hour, centerHour);
+        if (!position) return null;
+        node.setAttribute('aria-label', 'Abrir ' + emotion.name + ', alrededor de las ' + emotion.hour + ' h');
         node.style.left = (position.x / 1000 * 100) + '%';
         node.style.top = (position.y / 440 * 100) + '%';
-        node.setAttribute('aria-label', 'Abrir ' + emotion.name + ', alrededor de las ' + emotion.hour + ' h');
       }
       node.addEventListener('click', () => selectEmotion(emotion, true));
       return node;
     }
 
-    function arcPosition(hour) {
-      const angle = (hour / 24) * Math.PI * 2 - Math.PI / 2;
-      return { x: 500 + Math.cos(angle) * 410, y: 410 + Math.sin(angle) * 360 };
+    function arcPosition(hour, centerHour) {
+      const delta = ((hour - centerHour + 36) % 24) - 12;
+      if (Math.abs(delta) > 6) return null;
+      const angle = Math.PI + ((delta + 6) / 12) * Math.PI;
+      return { x: 500 + Math.cos(angle) * 410, y: 400 + Math.sin(angle) * 360 };
     }
 
-    function buildMiniClock() {
+    function buildMiniClock(centerHour) {
       const tickGroup = document.querySelector('#arc-ticks');
       const hourGroup = document.querySelector('#arc-hours');
-      for (let hour = 0; hour < 24; hour++) {
-        const position = arcPosition(hour);
+      tickGroup.innerHTML = '';
+      hourGroup.innerHTML = '';
+      miniMarkers.innerHTML = '';
+      for (let delta = -6; delta <= 6; delta++) {
+        const hour = (centerHour + delta + 24) % 24;
+        const position = arcPosition(hour, centerHour);
         const major = hour % 3 === 0;
         tickGroup.appendChild(svgNode('line', {
           x1: position.x, y1: position.y - (major ? 10 : 6),
           x2: position.x, y2: position.y + (major ? 10 : 6),
           class: major ? 'arc-tick major' : 'arc-tick'
         }));
-        if (hour % 3 === 0) {
-          const label = svgNode('text', { x: position.x, y: Math.min(433, position.y + 26), class: 'arc-hour' });
+        if (major) {
+          const label = svgNode('text', { x: position.x, y: Math.min(436, position.y + 62), class: 'arc-hour' });
           label.textContent = String(hour);
           hourGroup.appendChild(label);
         }
       }
-      emotions.forEach(emotion => miniMarkers.appendChild(createEmotionNode(emotion, true)));
+      emotions.forEach(emotion => {
+        const marker = createEmotionNode(emotion, true, centerHour);
+        if (marker) miniMarkers.appendChild(marker);
+      });
     }
 
     function selectEmotion(emotion, resetScroll) {
@@ -533,10 +543,11 @@
       document.querySelector('#story-intro').textContent = intro;
       document.querySelector('#story-stat').textContent = emotion.count
         ? emotion.count + ' anotaciones · la palabra más repetida'
-        : 'Una emoción · una hora';
-      document.querySelectorAll('.emotion-node, .mini-emotion').forEach(node => {
+        : 'Hora con más anotaciones';
+      document.querySelectorAll('.emotion-node').forEach(node => {
         node.setAttribute('aria-pressed', String(node.dataset.emotion === emotion.id));
       });
+      buildMiniClock(emotion.hour);
       if (!dialog.open) dialog.showModal();
       if (resetScroll) dialog.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -559,7 +570,7 @@
     });
 
     buildMainClock();
-    buildMiniClock();
+    buildMiniClock(activeEmotion.hour);
     document.querySelector('#close-detail').addEventListener('click', () => dialog.close());
     document.querySelector('#previous-emotion').addEventListener('click', () => moveEmotion(-1));
     document.querySelector('#next-emotion').addEventListener('click', () => moveEmotion(1));
