@@ -772,7 +772,8 @@
       if (!dialog.open) return;
       history.replaceState(null, '', window.location.pathname);
       dialog.close();
-      document.body.classList.remove('detail-page');
+      document.body.classList.remove('detail-page', 'clock-entering');
+      dialog.classList.remove('is-opening', 'is-revealed');
       document.title = 'Entre horas · Joana Ferrer Brufau';
     }
     document.querySelector('#close-detail').addEventListener('click', closeDetail);
