@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f6f2">
   <meta name="description" content="Un reloj emocional para recorrer dos semanas de ánimo y uso del móvil.">
-  <title>El reloj de mis emociones · Joana Ferrer Brufau</title>
+  <title>Entre horas · Joana Ferrer Brufau</title>
   <style>
     :root {
       color-scheme: light;
@@ -38,17 +38,22 @@
     .brand-name span, .header-note { color: var(--muted); font: 9px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
     .header-note { text-align: right; }
     .hero {
-      min-height: 100svh; display: grid; grid-template-columns: minmax(230px, .34fr) minmax(0, .66fr);
-      align-items: center; gap: clamp(18px, 3vw, 50px); padding: 96px clamp(20px, 4vw, 64px) 34px;
+      position: relative; min-height: 100svh; height: 100svh; display: flex; flex-direction: column;
+      align-items: center; gap: 8px; padding: 88px 20px 24px; overflow: hidden;
     }
-    .hero-copy { position: relative; z-index: 2; max-width: 430px; padding: 12px 0; }
+    .hero-copy { position: relative; z-index: 2; flex: 0 0 auto; max-width: 760px; padding: 0; text-align: center; }
+    .hero-copy .eyebrow { margin-bottom: 5px; }
+    .hero-copy h1 { max-width: none; font-size: clamp(26px, 3vw, 42px); letter-spacing: -.055em; }
+    .hero-copy .hero-question { margin-top: 6px; font-size: 13px; }
+    .hero-copy .hero-instruction { justify-content: center; margin: 10px 0 0; }
+    .hero-copy .flower-note { display: none; }
     .eyebrow { margin: 0 0 19px; color: var(--muted); font: 10px var(--mono); letter-spacing: .15em; line-height: 1.6; text-transform: uppercase; }
     h1 { max-width: 450px; margin: 0; font-family: var(--sans); font-size: clamp(42px, 5vw, 72px); font-weight: 700; letter-spacing: -.075em; line-height: .96; }
     .hero-question { display: block; margin-top: 16px; color: var(--muted); font: 14px/1.65 var(--serif); letter-spacing: 0; }
     .hero-instruction { display: flex; align-items: center; gap: 10px; margin: 30px 0 0; color: var(--ink); font: 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
     .hero-instruction::before { width: 27px; height: 1px; background: var(--pink); content: ''; }
     .flower-note { max-width: 290px; margin: 13px 0 0 37px; color: var(--muted); font: 11px/1.6 var(--mono); }
-    .clock-stage { position: relative; width: min(100%, 790px); aspect-ratio: 1; justify-self: center; }
+    .clock-stage { position: relative; width: min(94vw, calc(100svh - 230px), 980px); aspect-ratio: 1; flex: 0 1 auto; min-height: 0; margin: 0 auto; }
     #main-dial { display: block; width: 100%; height: 100%; overflow: visible; }
     .dial-circle { fill: none; stroke: #dedbd4; stroke-width: 1; }
     .dial-inner { fill: none; stroke: #e8e5de; stroke-width: 1; }
@@ -111,11 +116,13 @@
     .text-link:hover { color: var(--brown); }
     .site-footer { display: flex; justify-content: space-between; gap: 20px; padding: 18px clamp(22px, 4vw, 64px); border-top: 1px solid var(--line); color: var(--muted); font: 9px var(--mono); letter-spacing: .06em; }
     dialog#emotion-dialog {
-      position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none;
+      position: fixed; inset: 0; z-index: 10; width: 100%; max-width: none; height: 100%; max-height: none;
       margin: 0; padding: 0; border: 0; background: var(--paper); color: var(--ink);
       overflow: auto; overscroll-behavior: contain; scrollbar-color: var(--pink) var(--paper);
     }
     dialog#emotion-dialog::backdrop { background: rgba(34,33,31,.38); backdrop-filter: blur(3px); }
+    body.detail-page .site-header, body.detail-page > main, body.detail-page .site-footer { display: none; }
+    body.detail-page dialog#emotion-dialog { position: fixed; }
     .detail-sticky {
       position: sticky; z-index: 5; top: 0; padding: 11px clamp(18px, 4vw, 60px) 8px;
       border-bottom: 1px solid rgba(36,35,33,.15); background: rgba(247,246,242,.95);
@@ -129,7 +136,7 @@
       font: 10px var(--mono); letter-spacing: .04em;
     }
     .action-button:hover { border-color: var(--tone, var(--pink)); background: var(--white); }
-    .mini-clock { position: relative; width: min(100%, 980px); height: 122px; margin: 0 auto; }
+    .mini-clock { position: relative; width: min(100%, 1380px); height: clamp(220px, 34svh, 390px); margin: 0 auto; }
     #mini-arc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
     .arc-path { fill: none; stroke: #c9c6be; stroke-width: 1.2; }
     .arc-tick { stroke: #aaa7a0; stroke-width: 1; }
@@ -168,8 +175,8 @@
     .story-navigation button:hover { color: var(--brown); }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     @media (max-width: 900px) {
-      .hero { grid-template-columns: minmax(190px,.32fr) minmax(0,.68fr); padding-inline: 22px; }
-      .clock-stage { width: min(100%, 650px); }
+      .hero { padding-inline: 22px; }
+      .clock-stage { width: min(94vw, calc(100svh - 230px), 850px); }
       .emotion-node { gap: 4px; max-width: 135px; padding: 3px; }
       .emotion-node .flower { width: 28px; height: 28px; }
       .emotion-name { font-size: 8px; }
@@ -178,14 +185,17 @@
     @media (max-width: 650px) {
       .site-header { padding: 17px 18px; }
       .header-note { max-width: 106px; font-size: 8px; line-height: 1.5; }
-      .hero { min-height: auto; grid-template-columns: 1fr; gap: 6px; padding: 95px 14px 35px; }
+      .hero { min-height: 100svh; height: 100svh; grid-template-columns: 1fr; gap: 5px; padding: 78px 10px 18px; }
       .hero-copy { max-width: 580px; padding: 0 9px; }
+      .hero-copy h1 { font-size: clamp(25px, 8vw, 35px); }
+      .hero-copy .hero-question { font-size: 11px; }
+      .hero-copy .hero-instruction { margin-top: 8px; font-size: 9px; }
       .eyebrow { margin-bottom: 11px; font-size: 9px; }
       h1 { max-width: 520px; font-size: clamp(39px, 11vw, 58px); }
       .hero-question { max-width: 380px; margin-top: 10px; font-size: 13px; }
       .hero-instruction { margin-top: 15px; }
       .flower-note { margin: 7px 0 0 37px; font-size: 9px; }
-      .clock-stage { width: min(100%, 510px); margin: 0 auto; }
+      .clock-stage { width: min(98vw, calc(100svh - 190px), 620px); margin: 0 auto; flex: 0 1 auto; }
       .emotion-node { max-width: 102px; gap: 3px; padding: 2px; }
       .emotion-node .flower { width: 22px; height: 22px; }
       .emotion-name { max-width: 72px; font-size: 7px; letter-spacing: .02em; }
@@ -196,7 +206,7 @@
       .center-caption { max-width: 135px; margin-top: 5px; font-size: 7px; }
       .clock-footer { bottom: 0; font-size: 7px; }
       .clock-footer span:last-child { text-align: right; }
-      .emotion-index { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin: 13px 7px 0; }
+      .emotion-index { display: none; }
       .emotion-index button { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 5px 2px; border: 0; background: transparent; text-align: left; font-size: 8px; cursor: pointer; }
       .emotion-index .flower { flex: 0 0 auto; width: 16px; height: 16px; }
       .below-fold { gap: 38px; padding: 82px 22px 54px; }
@@ -243,17 +253,17 @@
           <ellipse cx="24" cy="12" rx="5" ry="10" transform="rotate(240 24 24)"/><ellipse cx="24" cy="12" rx="5" ry="10" transform="rotate(300 24 24)"/>
         </g><circle cx="24" cy="24" r="4" fill="#f7f6f2"/>
       </svg>
-      <span class="brand-name"><strong>Joana Ferrer Brufau</strong><span>Ánimo · móvil · vida cotidiana</span></span>
+      <span class="brand-name"><strong>Entre horas</strong><span>Joana Ferrer Brufau</span></span>
     </a>
-    <span class="header-note">Un reloj emocional<br>para recorrer una semana</span>
+    <span class="header-note">Reloj emocional<br>24 horas</span>
   </header>
 
   <main>
     <section class="hero" id="inicio">
       <div class="hero-copy">
         <p class="eyebrow">Un retrato de dos semanas<br>29 oct — 4 nov · 2026</p>
-        <h1>¿Uso más el móvil los días que me siento peor?</h1>
-        <span class="hero-question">Una semana, hora a hora, contada desde las emociones que anoté.</span>
+        <h1>Entre horas</h1>
+        <span class="hero-question">Un recorrido por mis emociones y el uso del móvil, hora a hora.</span>
         <p class="hero-instruction">Pulsa una flor del reloj</p>
         <p class="flower-note">Cada color identifica una emoción en este recorrido. El color es una clave visual, no una escala de intensidad.</p>
       </div>
@@ -409,7 +419,9 @@
     const dialog = document.querySelector('#emotion-dialog');
     const mainNodes = document.querySelector('#emotion-nodes');
     const miniMarkers = document.querySelector('#mini-markers');
-    let activeEmotion = emotions[0];
+    const requestedEmotionId = new URLSearchParams(window.location.search).get('emocion');
+    const requestedEmotion = emotions.find(item => item.id === requestedEmotionId);
+    let activeEmotion = requestedEmotion || emotions[0];
 
     function flowerSvg(className) {
       return '<svg class="' + className + ' flower" viewBox="0 0 48 48" aria-hidden="true">' +
@@ -464,8 +476,14 @@
     }
 
     function createEmotionNode(emotion, mini, centerHour) {
-      const node = document.createElement('button');
-      node.type = 'button';
+      const node = document.createElement(mini ? 'button' : 'a');
+      if (mini) {
+        node.type = 'button';
+      } else {
+        node.href = window.location.pathname + '?emocion=' + encodeURIComponent(emotion.id);
+        node.target = '_blank';
+        node.rel = 'noopener';
+      }
       node.className = mini ? 'mini-emotion' : 'emotion-node';
       node.dataset.emotion = emotion.id;
       node.style.setProperty('--tone', emotion.color);
@@ -490,7 +508,7 @@
         node.style.left = (position.x / 1000 * 100) + '%';
         node.style.top = (position.y / 440 * 100) + '%';
       }
-      node.addEventListener('click', () => selectEmotion(emotion, true));
+      if (mini) node.addEventListener('click', () => selectEmotion(emotion, true));
       return node;
     }
 
@@ -531,6 +549,7 @@
     function selectEmotion(emotion, resetScroll) {
       activeEmotion = emotion;
       dialog.style.setProperty('--tone', emotion.color);
+      document.title = emotion.name + ' · Entre horas';
       document.querySelector('#story-title').textContent = emotion.name;
       document.querySelector('#story-hour').textContent = 'Semana 2 · ' + emotion.hour + ' h';
       document.querySelector('#story-photo').style.setProperty('--face-x', emotion.faceX);
@@ -550,6 +569,9 @@
       });
       buildMiniClock(emotion.hour);
       if (!dialog.open) dialog.showModal();
+      if (requestedEmotion) {
+        history.replaceState(null, '', window.location.pathname + '?emocion=' + encodeURIComponent(emotion.id));
+      }
       if (resetScroll) dialog.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -561,23 +583,31 @@
 
     emotions.forEach(emotion => {
       mainNodes.appendChild(createEmotionNode(emotion, false));
-      const indexButton = document.createElement('button');
-      indexButton.type = 'button';
+      const indexButton = document.createElement('a');
+      indexButton.href = window.location.pathname + '?emocion=' + encodeURIComponent(emotion.id);
+      indexButton.target = '_blank';
+      indexButton.rel = 'noopener';
       indexButton.dataset.emotion = emotion.id;
       indexButton.style.setProperty('--tone', emotion.color);
       indexButton.innerHTML = flowerSvg('') + '<span>' + emotion.name + '</span>';
-      indexButton.addEventListener('click', () => selectEmotion(emotion, true));
       document.querySelector('#emotion-index').appendChild(indexButton);
     });
 
     buildMainClock();
     buildMiniClock(activeEmotion.hour);
-    document.querySelector('#close-detail').addEventListener('click', () => dialog.close());
+    document.querySelector('#close-detail').addEventListener('click', () => {
+      window.location.href = window.location.pathname;
+    });
     document.querySelector('#previous-emotion').addEventListener('click', () => moveEmotion(-1));
     document.querySelector('#next-emotion').addEventListener('click', () => moveEmotion(1));
-    dialog.addEventListener('click', event => {
-      if (event.target === dialog) dialog.close();
+    dialog.addEventListener('cancel', event => {
+      event.preventDefault();
+      window.location.href = window.location.pathname;
     });
+    if (requestedEmotion) {
+      document.body.classList.add('detail-page');
+      selectEmotion(requestedEmotion, false);
+    }
   </script>
 </body>
 </html>
