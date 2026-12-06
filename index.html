@@ -54,6 +54,8 @@
       text-anchor: middle;
       dominant-baseline: middle;
     }
+    .emotion-name.anchor-start { text-anchor: start; }
+    .emotion-name.anchor-end { text-anchor: end; }
     .project-name {
       fill: var(--ink);
       font-family: var(--mono);
@@ -94,8 +96,8 @@
         <title id="clock-title">Reloj emocional, 29 de octubre a 4 de noviembre de 2026</title>
         <desc id="clock-description">Reloj completo de 24 horas con 96 marcas de duración proporcional al uso del móvil y 12 emociones ubicadas según su hora más frecuente.</desc>
         <g id="ticks"></g>
-        <g id="hours"></g>
         <g id="emotions"></g>
+        <g id="hours"></g>
         <text class="project-name" x="76" y="72">ENTRE HORAS</text>
         <text class="project-date" x="76" y="100">29 OCT — 4 NOV · 2026</text>
         <circle class="accent-dot" cx="720" cy="470" r="5"></circle>
@@ -109,18 +111,18 @@
       const centerX = 720;
       const centerY = 470;
       const tickRadius = 342;
-      const hourLabelRadius = 392;
+      const hourLabelRadius = 405;
       const hourlyUse = [44,52,50,39,22,1,0,3,27,31,35,37,39,29,33,32,35,48,39,36,39,23,26,30];
       const emotions = [
-        { name: 'Emoción', angle: 0, x: 585, y: 112, anchor: 'end', gx: 660, gy: 92 },
-        { name: 'Felicidad', angle: 2, x: 850, y: 130, anchor: 'start', gx: 817, gy: 119 },
-        { name: 'Calma', angle: 5, x: 785, y: 48, anchor: 'start', gx: 779, gy: 62 },
-        { name: 'Agotamiento', angle: 150, x: 975, y: 905, anchor: 'start', gx: 957, gy: 883 },
-        { name: 'Indiferencia', angle: 152, x: 1040, y: 1000, anchor: 'start', gx: 1018, gy: 984 },
-        { name: 'Agobio', angle: 180, x: 790, y: 1122, anchor: 'middle', gx: 790, gy: 1105 },
-        { name: 'Alegría', angle: 182, x: 620, y: 1060, anchor: 'end', gx: 636, gy: 1048 },
-        { name: 'Temor', angle: 293, x: 260, y: 245, anchor: 'end', gx: 281, gy: 258 },
-        { name: 'Desesperanza', angle: 295, x: 204, y: 345, anchor: 'end', gx: 224, gy: 340 },
+        { name: 'Emoción', angle: 0, x: 665, y: 112, anchor: 'end', gx: 681, gy: 98 },
+        { name: 'Felicidad', angle: 2, x: 840, y: 154, anchor: 'start', gx: 824, gy: 137 },
+        { name: 'Calma', angle: 5, x: 790, y: 45, anchor: 'start', gx: 778, gy: 59 },
+        { name: 'Agotamiento', angle: 150, x: 960, y: 872, anchor: 'start', gx: 946, gy: 856 },
+        { name: 'Indiferencia', angle: 152, x: 1005, y: 964, anchor: 'start', gx: 991, gy: 948 },
+        { name: 'Agobio', angle: 180, x: 790, y: 970, anchor: 'start', gx: 774, gy: 952 },
+        { name: 'Alegría', angle: 182, x: 635, y: 970, anchor: 'end', gx: 650, gy: 952 },
+        { name: 'Temor', angle: 293, x: 260, y: 244, anchor: 'end', gx: 281, gy: 258 },
+        { name: 'Desesperanza', angle: 295, x: 205, y: 345, anchor: 'end', gx: 225, gy: 340 },
         { name: 'Desánimo', angle: 296, x: 300, y: 435, anchor: 'end', gx: 320, gy: 420 },
         { name: 'Irritación', angle: 298, x: 420, y: 230, anchor: 'start', gx: 398, gy: 245 },
         { name: 'Diversión', angle: 330, x: 500, y: 90, anchor: 'end', gx: 519, gy: 106 }
@@ -173,8 +175,8 @@
 
       const emotionGroup = document.getElementById('emotions');
       emotions.forEach(function (emotion) {
-        const start = point(tickRadius + 7, emotion.angle);
-        const end = point(tickRadius + 47, emotion.angle);
+        const start = point(tickRadius, emotion.angle);
+        const end = point(tickRadius + 34, emotion.angle);
         const guide = svgElement('path', {
           d: 'M ' + end.x.toFixed(2) + ' ' + end.y.toFixed(2) +
              ' L ' + emotion.gx + ' ' + emotion.gy,
@@ -189,7 +191,7 @@
         const label = svgElement('text', {
           x: emotion.x,
           y: emotion.y,
-          class: 'emotion-name',
+          class: 'emotion-name anchor-' + emotion.anchor,
           'text-anchor': emotion.anchor
         }, emotionGroup);
         label.textContent = emotion.name.toLocaleUpperCase('es');
