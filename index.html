@@ -277,6 +277,9 @@
       .story-stat { bottom: 23%; width: 24%; }
       .story-copy h1 { font-size: clamp(58px, 12.5vw, 124px); }
     }
+
+    /* The clock remains visible during the zoom; the detail then becomes the page. */
+    dialog#emotion-dialog::backdrop { background: transparent; backdrop-filter: none; }
   </style>
 </head>
 <body>
@@ -608,6 +611,7 @@
       });
       buildMiniClock(emotion.hour);
       if (!wasOpen) {
+        document.body.classList.remove('detail-page');
         dialog.showModal();
         if (originNode && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           const bounds = originNode.getBoundingClientRect();
@@ -619,13 +623,18 @@
             Math.hypot(x, window.innerHeight - y),
             Math.hypot(window.innerWidth - x, window.innerHeight - y)
           ) + 24);
-          dialog.animate(
+          const zoom = dialog.animate(
             [
               { clipPath: 'circle(0px at ' + x + 'px ' + y + 'px)' },
               { clipPath: 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)' }
             ],
-            { duration: 850, easing: 'cubic-bezier(.2,.75,.25,1)' }
+            { duration: 1050, easing: 'cubic-bezier(.16,.78,.2,1)', fill: 'forwards' }
           );
+          zoom.onfinish = () => {
+            if (dialog.open) document.body.classList.add('detail-page');
+          };
+        } else {
+          document.body.classList.add('detail-page');
         }
       }
       const emotionUrl = window.location.pathname + '?emocion=' + encodeURIComponent(emotion.id);
