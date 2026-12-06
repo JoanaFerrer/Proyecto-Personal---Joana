@@ -241,6 +241,33 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
     }
+
+    /* Editorial emotion sheet: oversized title, floating portrait and small archive notes. */
+    .story { padding: clamp(32px, 5vw, 72px) clamp(22px, 6vw, 92px) 90px; }
+    .story-hero { position: relative; display: block; width: 100%; max-width: 1440px; min-height: min(74vw, 780px); margin: 0 auto; }
+    .story-photo-wrap { position: absolute; top: 5%; right: 12%; width: min(39%, 470px); height: 74%; min-height: 0; background: color-mix(in srgb, var(--tone) 22%, var(--paper)); }
+    .story-photo-wrap::before { inset: -8%; border-radius: 0; border: 0; border-top: 1px solid color-mix(in srgb, var(--tone) 55%, transparent); transform: rotate(-18deg); }
+    .story-photo-wrap::after { inset: 12% -14% auto auto; width: 65%; height: 1px; border: 0; border-radius: 0; background: color-mix(in srgb, var(--tone) 65%, transparent); transform: rotate(28deg); }
+    .story-photo { width: 34%; max-width: 190px; aspect-ratio: .68; filter: grayscale(.25) saturate(.8); mix-blend-mode: normal; }
+    .story-flower { right: -9%; bottom: -7%; width: clamp(62px, 8vw, 104px); }
+    .story-copy { display: contents; }
+    .story-copy .eyebrow { position: absolute; top: 1%; left: 0; margin: 0; font: 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+    .story-copy h1 { position: absolute; z-index: 3; right: 0; bottom: 0; left: 0; max-width: none; margin: 0; font: 800 clamp(70px, 13.2vw, 188px)/.78 var(--sans); letter-spacing: -.085em; overflow-wrap: anywhere; }
+    .story-copy p:not(.eyebrow) { position: absolute; top: 20%; left: 0; width: min(26%, 300px); margin: 0; color: var(--ink); font: 15px/1.6 var(--mono); }
+    .story-stat { position: absolute; right: 0; bottom: 25%; width: min(20%, 210px); margin: 0; padding-top: 10px; text-align: right; }
+    .story-chapter { max-width: 1440px; margin-top: clamp(70px, 10vw, 140px); }
+    .story-chapter .chapter-label { font: 10px var(--mono); }
+    @media (max-width: 650px) {
+      .story { padding: 26px 20px 58px; }
+      .story-hero { min-height: 650px; }
+      .story-photo-wrap { top: 12%; right: 4%; width: 72%; height: 53%; min-height: 0; }
+      .story-photo { width: 32%; max-width: 150px; }
+      .story-copy .eyebrow { top: 0; left: 0; font-size: 9px; }
+      .story-copy p:not(.eyebrow) { top: 70%; left: 0; width: 63%; font-size: 12px; }
+      .story-stat { right: 0; bottom: 20%; width: 30%; font-size: 9px; line-height: 1.5; }
+      .story-copy h1 { right: -2px; bottom: 0; left: -2px; font-size: clamp(55px, 16vw, 102px); line-height: .8; }
+      .story-chapter { margin-top: 75px; }
+    }
   </style>
 </head>
 <body>
