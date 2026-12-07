@@ -435,7 +435,7 @@
         const dx = emotion.x - centerX;
         const dy = emotion.y - centerY;
         const labelAngle = Math.atan2(dx, -dy) * 180 / Math.PI;
-        const labelRadius = Math.sqrt(dx * dx + dy * dy);
+        const labelRadius = 400;
         const label = svgElement('text', {
           x: '0',
           y: '0',
