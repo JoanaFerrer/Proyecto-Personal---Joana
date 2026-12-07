@@ -696,7 +696,7 @@
           hit.setAttribute('y', ((blendY - 22 - clockRect.top) / Math.max(screenScale, 0.001)).toFixed(2));
           hit.setAttribute('width', (width / Math.max(screenScale, 0.001)).toFixed(2));
           hit.setAttribute('height', (44 / Math.max(screenScale, 0.001)).toFixed(2));
-          hit.style.pointerEvents = expanded ? 'all' : 'none';
+          hit.style.pointerEvents = 'all';
 
           let guide = guideGroup.querySelector('[data-emotion="' + item.emotion.id + '"]');
           if (!guide) {
