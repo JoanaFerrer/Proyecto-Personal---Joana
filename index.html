@@ -44,6 +44,7 @@
     #clock:active { cursor: grabbing; }
     body[data-view="detail"] #clock { touch-action: pan-y; }
     #emotion-guides { pointer-events: none; }
+    #layout-audit { position: absolute; left: -10000px; top: 0; width: 1px; height: 1px; }
     #emotion-labels .emotion-name { pointer-events: none; }
     #emotion-labels .emotion-hit { fill: transparent; stroke: transparent; pointer-events: all; cursor: pointer; }
     body[data-view="detail"] #detail-content,
@@ -294,6 +295,7 @@
       </svg>
     </div>
     <button id="back-to-clock" type="button" aria-label="Volver al reloj completo">← Volver al reloj</button>
+    <div id="layout-audit" role="status" aria-live="off"></div>
     <article id="detail-content" aria-labelledby="emotion-title" aria-hidden="true">
       <div class="detail-intro">
         <p class="detail-meta">Hora más frecuente · 00 h</p>
@@ -752,6 +754,26 @@
         currentDialAngle = previousAngle;
         setDialProgress(1, previousAngle);
         window.__emotionLayoutAudit = audit;
+        const hit = document.elementFromPoint(720, 150);
+        window.__clockHitTest = hit ? {
+          point: '720,150',
+          tag: hit.tagName.toLowerCase(),
+          id: hit.id || '',
+          className: typeof hit.className === 'string' ? hit.className : (hit.getAttribute('class') || ''),
+          emotion: hit.getAttribute('data-emotion') || ''
+        } : null;
+        const hitDescription = window.__clockHitTest
+          ? 'elementFromPoint(720, 150): ' + window.__clockHitTest.tag +
+            (window.__clockHitTest.id ? '#' + window.__clockHitTest.id : '') +
+            (window.__clockHitTest.className ? '.' + String(window.__clockHitTest.className).trim().replace(/\s+/g, '.') : '') +
+            (window.__clockHitTest.emotion ? ' · ' + window.__clockHitTest.emotion : '')
+          : 'elementFromPoint(720, 150): null';
+        document.getElementById('layout-audit').textContent =
+          hitDescription + '. ' + audit.map(function (row) {
+            return row.selected + ': ' + (row.inside ? 'dentro' : 'fuera') + ', ' +
+              (row.separated ? 'sin solape' : 'solape') + ', ' +
+              (row.clickable ? 'clicable' : 'no clicable');
+          }).join(' | ');
         console.table(audit);
         return audit;
       }
