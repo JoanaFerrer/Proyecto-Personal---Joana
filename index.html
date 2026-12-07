@@ -8,7 +8,7 @@
   <title>Entre horas · Joana Ferrer Brufau</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: light;
@@ -20,6 +20,7 @@
       --accent: #E5483D;
       --anton: 'Anton', Impact, sans-serif;
       --mono: 'DM Mono', 'Courier New', monospace;
+      --body: 'Hanken Grotesk', Arial, sans-serif;
     }
     * { box-sizing: border-box; }
     html, body { min-height: 100%; }
@@ -31,11 +32,13 @@
       padding: 8px;
       overflow: hidden;
     }
-    .clock-frame {
+    .clock-window {
+      position: relative;
       width: min(100vw, 1440px, calc(100svh * 1.2111));
       margin: 0 auto;
+      background: var(--paper);
     }
-    svg { display: block; width: 100%; height: auto; overflow: visible; }
+    #clock { display: block; width: 100%; height: auto; overflow: visible; }
     .usage-tick { stroke: var(--tick); stroke-width: 1.15; stroke-linecap: round; }
     .hour-label {
       fill: var(--muted);
@@ -54,8 +57,12 @@
       text-anchor: middle;
       dominant-baseline: middle;
     }
-    .emotion-name.anchor-start { text-anchor: start; }
-    .emotion-name.anchor-end { text-anchor: end; }
+    .emotion-marker[data-emotion="emocion"] { cursor: pointer; }
+    .emotion-marker[data-emotion="emocion"]:hover .emotion-name { fill: var(--accent); }
+    .emotion-marker[data-emotion="emocion"]:focus { outline: none; }
+    .emotion-marker[data-emotion="emocion"]:focus .emotion-name { fill: var(--accent); }
+    body[data-view="detail"] .emotion-marker[data-emotion="emocion"] .emotion-name,
+    body[data-view="detail"] .emotion-marker[data-emotion="emocion"] .emotion-stem { fill: var(--accent); stroke: var(--accent); }
     .project-name {
       fill: var(--ink);
       font-family: var(--mono);
@@ -77,33 +84,119 @@
       dominant-baseline: middle;
     }
     .accent-dot { fill: var(--accent); }
+    #back-to-clock {
+      display: none;
+      position: absolute;
+      z-index: 4;
+      top: 20px;
+      left: clamp(16px, 3vw, 42px);
+      padding: 8px 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font: 14px var(--mono);
+      cursor: pointer;
+    }
+    #back-to-clock:hover { color: var(--accent); }
+    #detail-content {
+      display: none;
+      width: min(100%, 1440px);
+      min-height: 68svh;
+      margin: 0 auto;
+      padding: clamp(34px, 6vw, 88px) clamp(22px, 7vw, 100px) 90px;
+      background: var(--paper);
+    }
+    #detail-content h1 {
+      max-width: 1200px;
+      margin: 0;
+      font: 400 clamp(58px, 12vw, 168px)/.86 var(--anton);
+      letter-spacing: -.025em;
+      text-transform: uppercase;
+    }
+    #detail-content .detail-meta {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font: 12px var(--mono);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    body[data-view="transitioning"] main,
+    body[data-view="returning"] main,
+    body[data-view="detail"] main {
+      display: block;
+      min-height: 100svh;
+      padding: 0;
+      overflow: visible;
+    }
+    body[data-view="detail"] .clock-window {
+      position: sticky;
+      z-index: 5;
+      top: 0;
+      width: min(100vw, 1440px);
+      height: min(400px, 27.7778vw);
+      overflow: hidden;
+      margin: 0 auto;
+    }
+    body[data-view="detail"] #clock { overflow: visible; }
+    body[data-view="detail"] #back-to-clock { display: block; }
+    body[data-view="detail"] #detail-content { display: block; }
+    body[data-view="detail"] .project-name,
+    body[data-view="detail"] .project-date { visibility: hidden; }
+    body[data-view="transitioning"] #clock-window,
+    body[data-view="returning"] #clock-window {
+      position: fixed !important;
+      z-index: 30;
+      overflow: hidden;
+      margin: 0;
+    }
+    body[data-view="transitioning"] #back-to-clock,
+    body[data-view="returning"] #back-to-clock { display: block; }
+    body[data-view="transitioning"] #detail-content,
+    body[data-view="returning"] #detail-content {
+      display: block;
+      position: fixed;
+      z-index: 2;
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+    }
+    body[data-view="transitioning"] #detail-content { opacity: 0; }
+    body[data-view="returning"] #detail-content { opacity: 0; }
     @media (max-width: 600px) {
       .hour-label { font-size: 38px; }
       .emotion-name { font-size: 42px; }
       .project-name { font-size: 28px; }
       .project-date { font-size: 22px; }
       .average { font-size: 42px; }
+      #back-to-clock { top: 8px; font-size: 11px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; }
     }
   </style>
 </head>
-<body>
-  <main aria-label="Reloj emocional de 24 horas">
-    <div class="clock-frame">
+<body data-view="clock">
+  <main id="stage" aria-label="Reloj emocional de 24 horas">
+    <div class="clock-window" id="clock-window">
       <svg id="clock" viewBox="0 0 1440 1189" role="img" aria-labelledby="clock-title clock-description">
         <title id="clock-title">Reloj emocional, 29 de octubre a 4 de noviembre de 2026</title>
         <desc id="clock-description">Reloj completo de 24 horas con 96 marcas de duración proporcional al uso del móvil y 12 emociones ubicadas según su hora más frecuente.</desc>
-        <g id="ticks"></g>
-        <g id="emotions"></g>
-        <g id="hours"></g>
+        <g id="dial">
+          <g id="ticks"></g>
+          <g id="emotions"></g>
+          <g id="hours"></g>
+          <circle class="accent-dot" cx="720" cy="470" r="5"></circle>
+          <text class="average" x="720" y="505">12 h 30 min</text>
+        </g>
         <text class="project-name" x="76" y="72">ENTRE HORAS</text>
         <text class="project-date" x="76" y="100">29 OCT — 4 NOV · 2026</text>
-        <circle class="accent-dot" cx="720" cy="470" r="5"></circle>
-        <text class="average" x="720" y="505">12 h 30 min</text>
       </svg>
+      <button id="back-to-clock" type="button" aria-label="Volver al reloj completo">← Volver al reloj</button>
     </div>
+    <article id="detail-content" aria-labelledby="emotion-title" aria-hidden="true">
+      <p class="detail-meta">Hora más frecuente · 00 h</p>
+      <h1 id="emotion-title">Emoción</h1>
+    </article>
   </main>
   <script>
     (function () {
@@ -112,20 +205,22 @@
       const centerY = 470;
       const tickRadius = 342;
       const hourLabelRadius = 405;
+      const targetScale = 3;
+      const targetWindowHeight = 400;
       const hourlyUse = [44,52,50,39,22,1,0,3,27,31,35,37,39,29,33,32,35,48,39,36,39,23,26,30];
       const emotions = [
-        { name: 'Emoción', angle: 0, x: 665, y: 112, anchor: 'end', gx: 681, gy: 98 },
-        { name: 'Felicidad', angle: 2, x: 840, y: 154, anchor: 'start', gx: 824, gy: 137 },
-        { name: 'Calma', angle: 5, x: 790, y: 45, anchor: 'start', gx: 778, gy: 59 },
-        { name: 'Agotamiento', angle: 150, x: 960, y: 872, anchor: 'start', gx: 946, gy: 856 },
-        { name: 'Indiferencia', angle: 152, x: 1005, y: 964, anchor: 'start', gx: 991, gy: 948 },
-        { name: 'Agobio', angle: 180, x: 790, y: 970, anchor: 'start', gx: 774, gy: 952 },
-        { name: 'Alegría', angle: 182, x: 635, y: 970, anchor: 'end', gx: 650, gy: 952 },
-        { name: 'Temor', angle: 293, x: 260, y: 244, anchor: 'end', gx: 281, gy: 258 },
-        { name: 'Desesperanza', angle: 295, x: 205, y: 345, anchor: 'end', gx: 225, gy: 340 },
-        { name: 'Desánimo', angle: 296, x: 300, y: 435, anchor: 'end', gx: 320, gy: 420 },
-        { name: 'Irritación', angle: 298, x: 420, y: 230, anchor: 'start', gx: 398, gy: 245 },
-        { name: 'Diversión', angle: 330, x: 500, y: 90, anchor: 'end', gx: 519, gy: 106 }
+        { id: 'emocion', name: 'Emoción', angle: 0, x: 665, y: 112, anchor: 'end', gx: 681, gy: 98 },
+        { id: 'felicidad', name: 'Felicidad', angle: 2, x: 840, y: 154, anchor: 'start', gx: 824, gy: 137 },
+        { id: 'calma', name: 'Calma', angle: 5, x: 790, y: 45, anchor: 'start', gx: 778, gy: 59 },
+        { id: 'agotamiento', name: 'Agotamiento', angle: 150, x: 960, y: 872, anchor: 'start', gx: 946, gy: 856 },
+        { id: 'indiferencia', name: 'Indiferencia', angle: 152, x: 1005, y: 964, anchor: 'start', gx: 991, gy: 948 },
+        { id: 'agobio', name: 'Agobio', angle: 180, x: 790, y: 970, anchor: 'start', gx: 774, gy: 952 },
+        { id: 'alegria', name: 'Alegría', angle: 182, x: 635, y: 970, anchor: 'end', gx: 650, gy: 952 },
+        { id: 'temor', name: 'Temor', angle: 293, x: 260, y: 244, anchor: 'end', gx: 281, gy: 258 },
+        { id: 'desesperanza', name: 'Desesperanza', angle: 295, x: 205, y: 345, anchor: 'end', gx: 225, gy: 340 },
+        { id: 'desanimo', name: 'Desánimo', angle: 296, x: 300, y: 435, anchor: 'end', gx: 320, gy: 420 },
+        { id: 'irritacion', name: 'Irritación', angle: 298, x: 420, y: 230, anchor: 'start', gx: 398, gy: 245 },
+        { id: 'diversion', name: 'Diversión', angle: 330, x: 500, y: 90, anchor: 'end', gx: 519, gy: 106 }
       ];
 
       function point(radius, degrees) {
@@ -175,27 +270,174 @@
 
       const emotionGroup = document.getElementById('emotions');
       emotions.forEach(function (emotion) {
+        const marker = svgElement('g', {
+          class: 'emotion-marker',
+          'data-emotion': emotion.id
+        }, emotionGroup);
+        if (emotion.id === 'emocion') {
+          marker.setAttribute('tabindex', '0');
+          marker.setAttribute('role', 'button');
+          marker.setAttribute('aria-label', 'Abrir emoción');
+        }
         const start = point(tickRadius, emotion.angle);
         const end = point(tickRadius + 34, emotion.angle);
-        const guide = svgElement('path', {
+        svgElement('path', {
           d: 'M ' + end.x.toFixed(2) + ' ' + end.y.toFixed(2) +
              ' L ' + emotion.gx + ' ' + emotion.gy,
-          class: 'emotion-guide'
-        }, emotionGroup);
-        guide.setAttribute('aria-hidden', 'true');
+          class: 'emotion-guide',
+          'aria-hidden': 'true'
+        }, marker);
         svgElement('line', {
           x1: start.x.toFixed(2), y1: start.y.toFixed(2),
           x2: end.x.toFixed(2), y2: end.y.toFixed(2),
           class: 'emotion-stem'
-        }, emotionGroup);
+        }, marker);
         const label = svgElement('text', {
           x: emotion.x,
           y: emotion.y,
           class: 'emotion-name anchor-' + emotion.anchor,
           'text-anchor': emotion.anchor
-        }, emotionGroup);
+        }, marker);
         label.textContent = emotion.name.toLocaleUpperCase('es');
       });
+
+      const body = document.body;
+      const main = document.getElementById('stage');
+      const clockWindow = document.getElementById('clock-window');
+      const clock = document.getElementById('clock');
+      const dial = document.getElementById('dial');
+      const content = document.getElementById('detail-content');
+      const backButton = document.getElementById('back-to-clock');
+      const selectedEmotion = emotions.find(function (item) { return item.id === 'emocion'; });
+      let animating = false;
+
+      function smooth(t) {
+        return t * t * (3 - 2 * t);
+      }
+
+      function setDialProgress(progress) {
+        const scale = 1 + (targetScale - 1) * progress;
+        const angle = -selectedEmotion.angle * progress;
+        const translatedCenterY = centerY + (240 + 342 * targetScale - centerY) * progress;
+        const transform =
+          'translate(' + centerX + ' ' + translatedCenterY + ') ' +
+          'rotate(' + angle + ') ' +
+          'scale(' + scale + ') ' +
+          'translate(' + (-centerX) + ' ' + (-centerY) + ')';
+        dial.setAttribute('transform', transform);
+      }
+
+      function setContentProgress(progress, fullHeight, arcHeight) {
+        if (progress <= 0.62) {
+          content.style.opacity = '0';
+          content.style.top = fullHeight + 'px';
+          return;
+        }
+        const reveal = Math.min(1, (progress - 0.62) / 0.38);
+        const easedReveal = smooth(reveal);
+        content.style.opacity = String(easedReveal);
+        content.style.top = (fullHeight + (arcHeight - fullHeight) * easedReveal) + 'px';
+      }
+
+      function finishToDetail(arcHeight) {
+        body.dataset.view = 'detail';
+        clockWindow.style.position = '';
+        clockWindow.style.left = '';
+        clockWindow.style.top = '';
+        clockWindow.style.width = '';
+        clockWindow.style.height = '';
+        clockWindow.style.margin = '';
+        clockWindow.style.zIndex = '';
+        clockWindow.style.overflow = '';
+        clockWindow.style.opacity = '';
+        content.style.position = '';
+        content.style.left = '';
+        content.style.right = '';
+        content.style.width = '';
+        content.style.top = '';
+        content.style.opacity = '';
+        content.setAttribute('aria-hidden', 'false');
+        backButton.focus({ preventScroll: true });
+        animating = false;
+      }
+
+      function finishToClock() {
+        body.dataset.view = 'clock';
+        clockWindow.removeAttribute('style');
+        dial.removeAttribute('transform');
+        content.hidden = true;
+        content.setAttribute('aria-hidden', 'true');
+        content.removeAttribute('style');
+        backButton.blur();
+        animating = false;
+      }
+
+      function transition(toDetail) {
+        if (animating) return;
+        const rect = clockWindow.getBoundingClientRect();
+        const width = rect.width;
+        const fullHeight = width * 1189 / 1440;
+        const arcHeight = width * targetWindowHeight / 1440;
+        const centeredTop = Math.max(0, (window.innerHeight - fullHeight) / 2);
+        const duration = 900;
+        let startProgress = toDetail ? 0 : 1;
+        const startTime = performance.now();
+
+        animating = true;
+        body.dataset.view = toDetail ? 'transitioning' : 'returning';
+        if (toDetail) {
+          content.hidden = false;
+          content.setAttribute('aria-hidden', 'false');
+        }
+        Object.assign(clockWindow.style, {
+          position: 'fixed',
+          left: rect.left + 'px',
+          top: rect.top + 'px',
+          width: width + 'px',
+          height: rect.height + 'px',
+          margin: '0',
+          zIndex: '30',
+          overflow: 'hidden'
+        });
+        Object.assign(content.style, {
+          position: 'fixed',
+          left: '0',
+          right: '0',
+          width: '100%',
+          top: (toDetail ? fullHeight : arcHeight) + 'px',
+          opacity: toDetail ? '0' : '1'
+        });
+
+        function frame(now) {
+          const raw = Math.min(1, (now - startTime) / duration);
+          const eased = smooth(raw);
+          const progress = toDetail ? eased : 1 - eased;
+          const top = centeredTop * (1 - progress);
+          const height = fullHeight + (arcHeight - fullHeight) * progress;
+          clockWindow.style.top = top + 'px';
+          clockWindow.style.height = height + 'px';
+          setDialProgress(progress);
+          setContentProgress(progress, fullHeight, arcHeight);
+          if (raw < 1) {
+            requestAnimationFrame(frame);
+          } else if (toDetail) {
+            finishToDetail(arcHeight);
+          } else {
+            finishToClock();
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+
+      const emotionMarker = document.querySelector('.emotion-marker[data-emotion="emocion"]');
+      emotionMarker.addEventListener('click', function () { transition(true); });
+      emotionMarker.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          transition(true);
+        }
+      });
+      backButton.addEventListener('click', function () { transition(false); });
     }());
   </script>
 </body>
