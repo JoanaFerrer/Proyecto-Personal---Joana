@@ -85,11 +85,14 @@
       dominant-baseline: middle;
     }
     .emotion-marker[data-emotion="emocion"] { cursor: pointer; }
-    .emotion-marker[data-emotion="emocion"]:hover .emotion-name { fill: var(--accent); }
+    .emotion-marker[data-emotion="emocion"]:hover .emotion-name,
+    .emotion-name[data-emotion="emocion"]:hover { fill: var(--accent); }
     .emotion-marker[data-emotion="emocion"]:focus { outline: none; }
-    .emotion-marker[data-emotion="emocion"]:focus .emotion-name { fill: var(--accent); }
+    .emotion-marker[data-emotion="emocion"]:focus .emotion-name,
+    .emotion-name[data-emotion="emocion"]:focus { fill: var(--accent); }
     body[data-view="detail"] .emotion-marker[data-emotion="emocion"] .emotion-name,
-    body[data-view="detail"] .emotion-marker[data-emotion="emocion"] .emotion-stem { fill: var(--accent); stroke: var(--accent); }
+    body[data-view="detail"] .emotion-marker[data-emotion="emocion"] .emotion-stem { stroke: var(--accent); }
+    body[data-view="detail"] .emotion-name[data-emotion="emocion"] { fill: var(--accent); }
     .project-name {
       fill: var(--ink);
       font-family: var(--mono);
@@ -227,7 +230,6 @@
     body[data-view="returning"] #detail-content { opacity: 0; }
     @media (max-width: 600px) {
       .hour-label { font-size: 38px; }
-      .emotion-name { font-size: 42px; }
       .project-name { font-size: 28px; }
       .project-date { font-size: 22px; }
       .average { font-size: 42px; }
@@ -436,6 +438,8 @@
         return t * t * (3 - 2 * t);
       }
 
+      subdivisionGroup.style.opacity = '0';
+
       function updateZoomLayers(progress, scale, angle, translatedCenterY) {
         const subdivisionOpacity = smoothstep(0.25, 0.9, progress);
         subdivisionGroup.style.opacity = String(subdivisionOpacity);
@@ -460,6 +464,8 @@
           const y = translatedCenterY + dx * Math.sin(radians) + dy * Math.cos(radians);
           label.setAttribute('x', x.toFixed(2));
           label.setAttribute('y', y.toFixed(2));
+          const viewportScale = clock.clientWidth / 1440;
+          if (viewportScale > 0) label.style.fontSize = (18 / viewportScale) + 'px';
         });
       }
 
@@ -475,6 +481,10 @@
         dial.setAttribute('transform', transform);
         updateZoomLayers(progress, scale, angle, translatedCenterY);
       }
+      setDialProgress(0);
+      window.addEventListener('resize', function () {
+        if (!animating) setDialProgress(body.dataset.view === 'detail' ? 1 : 0);
+      });
 
       function setContentProgress(progress, fullHeight, arcHeight) {
         if (progress <= 0.62) {
