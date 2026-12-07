@@ -34,7 +34,7 @@
     }
     .clock-window {
       position: relative;
-      width: min(100vw, 1440px, calc(100svh * 1.2111));
+      width: min(110vw, 1584px, calc(100svh * 1.3));
       margin: 0 auto;
       background: var(--paper);
     }
@@ -84,15 +84,19 @@
       text-anchor: middle;
       dominant-baseline: middle;
     }
-    .emotion-marker[data-emotion="emocion"] { cursor: pointer; }
-    .emotion-marker[data-emotion="emocion"]:hover .emotion-name,
-    .emotion-name[data-emotion="emocion"]:hover { fill: var(--accent); }
-    .emotion-marker[data-emotion="emocion"]:focus { outline: none; }
-    .emotion-marker[data-emotion="emocion"]:focus .emotion-name,
-    .emotion-name[data-emotion="emocion"]:focus { fill: var(--accent); }
-    body[data-view="detail"] .emotion-marker[data-emotion="emocion"] .emotion-name,
-    body[data-view="detail"] .emotion-marker[data-emotion="emocion"] .emotion-stem { stroke: var(--accent); }
-    body[data-view="detail"] .emotion-name[data-emotion="emocion"] { fill: var(--accent); }
+    .emotion-marker { cursor: pointer; }
+    .emotion-marker:focus { outline: none; }
+    .emotion-name:hover,
+    .emotion-name:focus { fill: var(--accent); }
+    body[data-view="detail"] .emotion-marker.is-selected .emotion-stem {
+      stroke: var(--emotion-color, var(--accent));
+    }
+    body[data-view="detail"] .emotion-name.is-selected,
+    body[data-view="detail"] #emotion-title {
+      color: var(--emotion-color, var(--accent));
+      fill: var(--emotion-color, var(--accent));
+    }
+    body[data-view="detail"] .accent-dot { fill: var(--emotion-color, var(--accent)); }
     .project-name {
       fill: var(--ink);
       font-family: var(--mono);
@@ -167,18 +171,21 @@
       position: fixed;
       z-index: 0;
       top: 0;
-      left: 0;
-      width: min(100vw, 1440px);
+      left: 50%;
+      width: min(110vw, 1584px, calc(100svh * 1.3));
       height: auto;
+      transform: translateX(-50%);
       overflow: visible;
       margin: 0;
     }
     body[data-view="detail"] #clock { overflow: visible; }
     body[data-view="detail"] #back-to-clock { display: block; }
-    body[data-view="detail"] #detail-content {
-      display: block;
-      padding-top: calc(min(400px, 27.7778vw) + 120px);
+    body[data-view="detail"] #detail-content,
+    body[data-view="transitioning"] #detail-content,
+    body[data-view="returning"] #detail-content {
+      padding-top: calc(var(--arc-height, 400px) + 120px);
     }
+    body[data-view="detail"] #detail-content { display: block; }
     body[data-view="detail"] .clock-window { z-index: 0; }
     #detail-content .detail-intro { max-width: 1000px; min-height: 72svh; }
     #detail-content .detail-copy {
@@ -286,17 +293,17 @@
       const targetWindowHeight = 400;
       const hourlyUse = [44,52,50,39,22,1,0,3,27,31,35,37,39,29,33,32,35,48,39,36,39,23,26,30];
       const emotions = [
-        { id: 'emocion', name: 'Emoción', angle: 0, x: 665, y: 112, anchor: 'end', gx: 681, gy: 98 },
-        { id: 'felicidad', name: 'Felicidad', angle: 2, x: 840, y: 154, anchor: 'start', gx: 824, gy: 137 },
-        { id: 'calma', name: 'Calma', angle: 5, x: 790, y: 45, anchor: 'start', gx: 778, gy: 59 },
-        { id: 'agotamiento', name: 'Agotamiento', angle: 150, x: 960, y: 872, anchor: 'start', gx: 946, gy: 856 },
-        { id: 'indiferencia', name: 'Indiferencia', angle: 152, x: 1005, y: 964, anchor: 'start', gx: 991, gy: 948 },
-        { id: 'agobio', name: 'Agobio', angle: 180, x: 790, y: 970, anchor: 'start', gx: 774, gy: 952 },
-        { id: 'alegria', name: 'Alegría', angle: 182, x: 635, y: 970, anchor: 'end', gx: 650, gy: 952 },
-        { id: 'temor', name: 'Temor', angle: 293, x: 260, y: 244, anchor: 'end', gx: 281, gy: 258 },
-        { id: 'desesperanza', name: 'Desesperanza', angle: 295, x: 205, y: 345, anchor: 'end', gx: 225, gy: 340 },
-        { id: 'desanimo', name: 'Desánimo', angle: 296, x: 300, y: 435, anchor: 'end', gx: 320, gy: 420 },
-        { id: 'irritacion', name: 'Irritación', angle: 298, x: 420, y: 230, anchor: 'start', gx: 398, gy: 245 },
+        { id: 'emocion', name: 'Emoción', angle: 0, x: 665, y: 112, anchor: 'end', gx: 681, gy: 98, color: '#A5C93D' },
+        { id: 'felicidad', name: 'Felicidad', angle: 2, x: 840, y: 154, anchor: 'start', gx: 824, gy: 137, color: '#F2D44A' },
+        { id: 'calma', name: 'Calma', angle: 5, x: 790, y: 45, anchor: 'start', gx: 778, gy: 59, color: '#B7AEE6' },
+        { id: 'agotamiento', name: 'Agotamiento', angle: 150, x: 960, y: 872, anchor: 'start', gx: 946, gy: 856, color: '#5B93D1' },
+        { id: 'indiferencia', name: 'Indiferencia', angle: 152, x: 1005, y: 964, anchor: 'start', gx: 991, gy: 948, color: '#6F62B8' },
+        { id: 'agobio', name: 'Agobio', angle: 180, x: 790, y: 970, anchor: 'start', gx: 774, gy: 952, color: '#D2402F' },
+        { id: 'alegria', name: 'Alegría', angle: 182, x: 635, y: 970, anchor: 'end', gx: 650, gy: 952, color: '#D3DC3C' },
+        { id: 'temor', name: 'Temor', angle: 293, x: 260, y: 244, anchor: 'end', gx: 281, gy: 258, color: '#E8705B' },
+        { id: 'desesperanza', name: 'Desesperanza', angle: 295, x: 205, y: 345, anchor: 'end', gx: 225, gy: 340, color: '#0F2A5C' },
+        { id: 'desanimo', name: 'Desánimo', angle: 296, x: 300, y: 435, anchor: 'end', gx: 320, gy: 420, color: '#1F4E8C' },
+        { id: 'irritacion', name: 'Irritación', angle: 298, x: 420, y: 230, anchor: 'start', gx: 398, gy: 245, color: '#B3261E' },
         { id: 'diversion', name: 'Diversión', angle: 330, x: 500, y: 90, anchor: 'end', gx: 519, gy: 106 }
       ];
 
@@ -332,7 +339,7 @@
               'data-hour': hour,
               'data-angle': angle,
               'data-base-length': length
-            }, subdivisionGroup);
+           , color: '#6FB04A' }, subdivisionGroup);
           }
         }
       }
@@ -426,8 +433,33 @@
       const dial = document.getElementById('dial');
       const content = document.getElementById('detail-content');
       const backButton = document.getElementById('back-to-clock');
-      const selectedEmotion = emotions.find(function (item) { return item.id === 'emocion'; });
+      const initialEmotion = emotions.find(function (item) { return item.id === 'emocion'; });
+      let selectedEmotion = initialEmotion;
+      let currentDialAngle = 0;
       let animating = false;
+      const emotionTitle = document.getElementById('emotion-title');
+      const emotionMeta = content.querySelector('.detail-meta');
+      const emotionCopy = content.querySelector('.detail-copy');
+
+      function hourForEmotion(emotion) {
+        const hour = Math.round((emotion.angle % 360) / 15) % 24;
+        return String(hour).padStart(2, '0');
+      }
+
+      function applySelectedEmotion() {
+        document.querySelectorAll('.emotion-marker').forEach(function (element) {
+          element.classList.toggle('is-selected', element.getAttribute('data-emotion') === selectedEmotion.id);
+        });
+        body.style.setProperty('--emotion-color', selectedEmotion.color);
+      }
+
+      function updateEmotionContent(emotion) {
+        emotionTitle.textContent = emotion.name;
+        emotionMeta.textContent = 'Hora más frecuente · ' + hourForEmotion(emotion) + ' h';
+        emotionCopy.textContent = 'Durante una semana registré esta emoción, junto con mi estado de ánimo y los minutos de uso del móvil en cada hora del día. Forma parte de los 27 apuntes.';
+        selectedEmotion = emotion;
+        applySelectedEmotion();
+      }
 
       function smooth(t) {
         return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -469,9 +501,10 @@
         });
       }
 
-      function setDialProgress(progress) {
+      function setDialProgress(progress, angleOverride) {
         const scale = 1 + 2 * progress;
-        const angle = -selectedEmotion.angle * progress;
+        const angle = typeof angleOverride === 'number' ? angleOverride : -selectedEmotion.angle * progress;
+        currentDialAngle = angle;
         const translatedCenterY = centerY + (240 + tickRadius * targetScale - centerY) * progress;
         const transform =
           'translate(' + centerX + ' ' + translatedCenterY + ') ' +
@@ -495,7 +528,7 @@
         const reveal = Math.min(1, (progress - 0.62) / 0.38);
         const easedReveal = smooth(reveal);
         content.style.opacity = String(easedReveal);
-        content.style.top = (fullHeight + (arcHeight - fullHeight) * easedReveal) + 'px';
+        content.style.top = (fullHeight * (1 - easedReveal)) + 'px';
       }
 
       function finishToDetail(arcHeight) {
@@ -523,6 +556,11 @@
 
       function finishToClock() {
         body.dataset.view = 'clock';
+        body.style.removeProperty('--arc-height');
+        body.style.removeProperty('--emotion-color');
+        selectedEmotion = initialEmotion;
+        currentDialAngle = 0;
+        applySelectedEmotion();
         clockWindow.removeAttribute('style');
         dial.removeAttribute('transform');
         clock.style.filter = '';
@@ -543,10 +581,10 @@
         const arcHeight = width * targetWindowHeight / 1440;
         const centeredTop = Math.max(0, (window.innerHeight - fullHeight) / 2);
         const duration = 900;
-        let startProgress = toDetail ? 0 : 1;
         const startTime = performance.now();
 
         animating = true;
+        if (toDetail) body.style.setProperty('--arc-height', arcHeight + 'px');
         body.dataset.view = toDetail ? 'transitioning' : 'returning';
         if (toDetail) {
           content.hidden = false;
@@ -567,7 +605,7 @@
           left: '0',
           right: '0',
           width: '100%',
-          top: (toDetail ? fullHeight : arcHeight) + 'px',
+          top: (toDetail ? fullHeight : 0) + 'px',
           opacity: toDetail ? '0' : '1'
         });
 
@@ -592,12 +630,50 @@
         requestAnimationFrame(frame);
       }
 
-      document.querySelectorAll('.emotion-marker[data-emotion="emocion"]').forEach(function (emotionMarker) {
-        emotionMarker.addEventListener('click', function () { transition(true); });
+      function switchEmotionInDetail(emotion) {
+        if (animating || emotion.id === selectedEmotion.id) return;
+        const fromAngle = currentDialAngle;
+        const targetAngle = -emotion.angle;
+        const delta = ((targetAngle - fromAngle + 540) % 360) - 180;
+        updateEmotionContent(emotion);
+        const startedAt = performance.now();
+        const duration = 900;
+        animating = true;
+        function frame(now) {
+          const raw = Math.min(1, (now - startedAt) / duration);
+          const eased = smooth(raw);
+          setDialProgress(1, fromAngle + delta * eased);
+          if (raw < 1) requestAnimationFrame(frame);
+          else {
+            currentDialAngle = fromAngle + delta;
+            updateClockFocus();
+            animating = false;
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function chooseEmotion(emotion) {
+        if (animating) return;
+        if (body.dataset.view === 'detail') {
+          switchEmotionInDetail(emotion);
+          return;
+        }
+        if (body.dataset.view !== 'clock') return;
+        updateEmotionContent(emotion);
+        transition(true);
+      }
+
+      document.querySelectorAll('.emotion-marker[data-emotion]').forEach(function (emotionMarker) {
+        const emotion = emotions.find(function (item) { return item.id === emotionMarker.getAttribute('data-emotion'); });
+        emotionMarker.setAttribute('tabindex', '0');
+        emotionMarker.setAttribute('role', 'button');
+        emotionMarker.setAttribute('aria-label', 'Abrir ' + emotion.name);
+        emotionMarker.addEventListener('click', function () { chooseEmotion(emotion); });
         emotionMarker.addEventListener('keydown', function (event) {
           if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
-            transition(true);
+            chooseEmotion(emotion);
           }
         });
       });
