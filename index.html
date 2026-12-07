@@ -34,7 +34,9 @@
     }
     .clock-window {
       position: relative;
+      left: 50%;
       width: min(110vw, 1584px, calc(100svh * 1.3));
+      transform: translateX(-50%);
       margin: 0 auto;
       background: var(--paper);
     }
@@ -544,6 +546,7 @@
         clockWindow.style.left = '';
         clockWindow.style.top = '';
         clockWindow.style.width = '';
+        clockWindow.style.transform = '';
         clockWindow.style.height = '';
         clockWindow.style.margin = '';
         clockWindow.style.zIndex = '';
@@ -605,7 +608,8 @@
           height: rect.height + 'px',
           margin: '0',
           zIndex: '30',
-          overflow: 'visible'
+          overflow: 'visible',
+          transform: 'none'
         });
         Object.assign(content.style, {
           position: 'fixed',
