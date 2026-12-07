@@ -615,7 +615,7 @@
         const fanProgress = smoothstep(0.58, 0.92, progress);
         const guideGroup = document.getElementById('emotion-guides');
         const availableWidth = Math.max(100, window.innerWidth - 32);
-        const rowCenters = [48, 104, 160];
+        const rowCenters = [74, 130, 186];
         const rows = [[], [], []];
         const labelItems = emotions.map(function (emotion) {
           const label = emotionLabelGroup.querySelector('.emotion-name[data-emotion="' + emotion.id + '"]');
@@ -659,27 +659,18 @@
         function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
         rows.forEach(function (row, rowIndex) {
           row.sort(function (a, b) { return a.preferredX - b.preferredX; });
-          let previousRight = 16;
+          const totalWidth = row.reduce(function (sum, item) { return sum + item.width; }, 0) +
+            Math.max(0, row.length - 1) * 12;
+          const preferredCenter = row.length
+            ? row.reduce(function (sum, item) { return sum + item.preferredX; }, 0) / row.length
+            : window.innerWidth / 2;
+          const left = clamp(preferredCenter - totalWidth / 2, 16, Math.max(16, window.innerWidth - 16 - totalWidth));
+          let cursor = left;
           row.forEach(function (item) {
-            const maxCenter = Math.max(16 + item.width / 2, window.innerWidth - 16 - item.width / 2);
-            item.centerX = clamp(item.preferredX, 16 + item.width / 2, maxCenter);
-            item.centerX = Math.max(item.centerX, previousRight + 12 + item.width / 2);
-            previousRight = item.centerX + item.width / 2;
+            item.centerX = cursor + item.width / 2;
+            item.centerY = rowCenters[rowIndex];
+            cursor += item.width + 12;
           });
-          if (row.length && previousRight > window.innerWidth - 16) {
-            const shift = previousRight - (window.innerWidth - 16);
-            row.forEach(function (item) { item.centerX -= shift; });
-          }
-          for (let i = row.length - 2; i >= 0; i -= 1) {
-            const item = row[i];
-            const next = row[i + 1];
-            item.centerX = Math.min(item.centerX, next.centerX - next.width / 2 - 12 - item.width / 2);
-          }
-          if (row.length && row[0].centerX - row[0].width / 2 < 16) {
-            const shift = 16 - (row[0].centerX - row[0].width / 2);
-            row.forEach(function (item) { item.centerX += shift; });
-          }
-          row.forEach(function (item) { item.centerY = rowCenters[rowIndex]; });
         });
 
         labelItems.forEach(function (item) {
