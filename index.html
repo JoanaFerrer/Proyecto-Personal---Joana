@@ -104,7 +104,11 @@
       min-height: 68svh;
       margin: 0 auto;
       padding: clamp(34px, 6vw, 88px) clamp(22px, 7vw, 100px) 90px;
-      background: var(--paper);
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, .92);
+      -webkit-backdrop-filter: blur(9px);
+      backdrop-filter: blur(9px);
     }
     #detail-content h1 {
       max-width: 1200px;
@@ -140,6 +144,33 @@
     body[data-view="detail"] #clock { overflow: visible; }
     body[data-view="detail"] #back-to-clock { display: block; }
     body[data-view="detail"] #detail-content { display: block; }
+    body[data-view="detail"] .clock-window { z-index: 1; }
+    #detail-content .detail-intro { max-width: 1000px; min-height: 72svh; }
+    #detail-content .detail-copy {
+      max-width: 540px;
+      margin: clamp(32px, 7vh, 78px) 0 0;
+      font: 400 clamp(18px, 2vw, 25px)/1.35 var(--body);
+    }
+    #detail-content .detail-reading {
+      min-height: 100svh;
+      padding: 8vh 0 18vh;
+      border-top: 1px solid #d5d5d5;
+    }
+    #detail-content .detail-statement {
+      margin: 0;
+      font: 400 clamp(30px, 5vw, 64px)/1.05 var(--body);
+    }
+    #detail-content .detail-average {
+      margin: 5vh 0 0;
+      font: 400 clamp(68px, 15vw, 190px)/.9 var(--anton);
+      letter-spacing: -.025em;
+    }
+    #detail-content .detail-average span {
+      font: 400 .35em/1 var(--mono);
+      letter-spacing: 0;
+      vertical-align: .2em;
+    }
+    #detail-content .detail-footnote { margin-top: 24px; }
     body[data-view="detail"] .project-name,
     body[data-view="detail"] .project-date { visibility: hidden; }
     body[data-view="transitioning"] #clock-window,
@@ -194,8 +225,17 @@
       <button id="back-to-clock" type="button" aria-label="Volver al reloj completo">← Volver al reloj</button>
     </div>
     <article id="detail-content" aria-labelledby="emotion-title" aria-hidden="true">
-      <p class="detail-meta">Hora más frecuente · 00 h</p>
-      <h1 id="emotion-title">Emoción</h1>
+      <div class="detail-intro">
+        <p class="detail-meta">Hora más frecuente · 00 h</p>
+        <h1 id="emotion-title">Emoción</h1>
+        <p class="detail-copy">Durante una semana registré mi estado de ánimo y los minutos de uso del móvil en cada hora del día. Esta ficha forma parte de esos 27 apuntes.</p>
+      </div>
+      <section class="detail-reading" aria-label="Resumen del registro">
+        <p class="detail-meta">29 oct — 4 nov · 2026</p>
+        <p class="detail-statement">Un día medio</p>
+        <p class="detail-average">12 <span>h</span> 30 <span>min</span></p>
+        <p class="detail-copy detail-footnote">Tiempo medio de uso del móvil al día, según el registro de esta semana.</p>
+      </section>
     </article>
   </main>
   <script>
