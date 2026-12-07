@@ -700,8 +700,10 @@
             }, guideGroup);
           }
           const endY = blendY + (item.centerY >= item.mark.y ? -22 : 22);
-          const x1 = (item.mark.x - clockRect.left) / Math.max(screenScale, 0.001);
-          const y1 = (item.mark.y - clockRect.top) / Math.max(screenScale, 0.001);
+          const guideX = clamp(item.mark.x, 16, window.innerWidth - 16);
+          const guideY = clamp(item.mark.y, 16, detailArcTop);
+          const x1 = (guideX - clockRect.left) / Math.max(screenScale, 0.001);
+          const y1 = (guideY - clockRect.top) / Math.max(screenScale, 0.001);
           const x2 = (blendX - clockRect.left) / Math.max(screenScale, 0.001);
           const y2 = (endY - clockRect.top) / Math.max(screenScale, 0.001);
           guide.setAttribute('d', 'M ' + x1.toFixed(2) + ' ' + y1.toFixed(2) + ' L ' + x2.toFixed(2) + ' ' + y2.toFixed(2));
