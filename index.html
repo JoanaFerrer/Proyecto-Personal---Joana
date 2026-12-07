@@ -39,7 +39,24 @@
       background: var(--paper);
     }
     #clock { display: block; width: 100%; height: auto; overflow: visible; }
-    .usage-tick { stroke: var(--tick); stroke-width: 1.15; stroke-linecap: round; }
+    .usage-tick {
+      stroke: var(--tick);
+      stroke-width: 1px;
+      stroke-linecap: round;
+      vector-effect: non-scaling-stroke;
+    }
+    .subdivision-tick {
+      stroke: #dedede;
+      stroke-width: .55px;
+      stroke-linecap: round;
+      vector-effect: non-scaling-stroke;
+    }
+    .hour-mark {
+      stroke: var(--ink);
+      stroke-width: 1px;
+      stroke-linecap: round;
+      vector-effect: non-scaling-stroke;
+    }
     .hour-label {
       fill: var(--muted);
       font-family: var(--mono);
@@ -47,12 +64,22 @@
       text-anchor: middle;
       dominant-baseline: middle;
     }
-    .emotion-stem { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: square; }
-    .emotion-guide { fill: none; stroke: var(--guide); stroke-width: 1.1; }
+    .emotion-stem {
+      stroke: var(--ink);
+      stroke-width: 1.5px;
+      stroke-linecap: square;
+      vector-effect: non-scaling-stroke;
+    }
+    .emotion-guide {
+      fill: none;
+      stroke: var(--guide);
+      stroke-width: 1px;
+      vector-effect: non-scaling-stroke;
+    }
     .emotion-name {
       fill: var(--ink);
       font-family: var(--anton);
-      font-size: 24px;
+      font-size: 18px;
       letter-spacing: .15px;
       text-anchor: middle;
       dominant-baseline: middle;
@@ -218,12 +245,15 @@
         <title id="clock-title">Reloj emocional, 29 de octubre a 4 de noviembre de 2026</title>
         <desc id="clock-description">Reloj completo de 24 horas con 96 marcas de duración proporcional al uso del móvil y 12 emociones ubicadas según su hora más frecuente.</desc>
         <g id="dial">
+          <g id="subdivision-ticks"></g>
           <g id="ticks"></g>
+          <g id="hour-marks"></g>
           <g id="emotions"></g>
           <g id="hours"></g>
           <circle class="accent-dot" cx="720" cy="470" r="5"></circle>
           <text class="average" x="720" y="505">12 h 30 min</text>
         </g>
+        <g id="emotion-labels"></g>
         <text class="project-name" x="76" y="72">ENTRE HORAS</text>
         <text class="project-date" x="76" y="100">29 OCT — 4 NOV · 2026</text>
       </svg>
@@ -285,6 +315,26 @@
         return element;
       }
 
+      const subdivisionGroup = document.getElementById('subdivision-ticks');
+      for (let hour = 0; hour < 24; hour += 1) {
+        for (let quarter = 0; quarter < 4; quarter += 1) {
+          for (let subdivision = 1; subdivision <= 3; subdivision += 1) {
+            const angle = hour * 15 + quarter * 3.75 + subdivision * 0.9375;
+            const length = hourlyUse[hour];
+            const outer = point(tickRadius, angle);
+            const inner = point(tickRadius - length * 0.4, angle);
+            svgElement('line', {
+              x1: inner.x.toFixed(2), y1: inner.y.toFixed(2),
+              x2: outer.x.toFixed(2), y2: outer.y.toFixed(2),
+              class: 'subdivision-tick',
+              'data-hour': hour,
+              'data-angle': angle,
+              'data-base-length': length
+            }, subdivisionGroup);
+          }
+        }
+      }
+
       const tickGroup = document.getElementById('ticks');
       for (let hour = 0; hour < 24; hour += 1) {
         for (let quarter = 0; quarter < 4; quarter += 1) {
@@ -302,6 +352,18 @@
         }
       }
 
+      const hourMarkGroup = document.getElementById('hour-marks');
+      for (let hour = 0; hour < 24; hour += 1) {
+        const angle = hour * 15;
+        const inner = point(tickRadius - 24, angle);
+        const outer = point(tickRadius, angle);
+        svgElement('line', {
+          x1: inner.x.toFixed(2), y1: inner.y.toFixed(2),
+          x2: outer.x.toFixed(2), y2: outer.y.toFixed(2),
+          class: 'hour-mark'
+        }, hourMarkGroup);
+      }
+
       const hourGroup = document.getElementById('hours');
       for (let hour = 0; hour < 24; hour += 1) {
         const position = point(hourLabelRadius, hour * 15);
@@ -314,6 +376,7 @@
       }
 
       const emotionGroup = document.getElementById('emotions');
+      const emotionLabelGroup = document.getElementById('emotion-labels');
       emotions.forEach(function (emotion) {
         const marker = svgElement('g', {
           class: 'emotion-marker',
@@ -340,9 +403,17 @@
         const label = svgElement('text', {
           x: emotion.x,
           y: emotion.y,
-          class: 'emotion-name anchor-' + emotion.anchor,
-          'text-anchor': emotion.anchor
-        }, marker);
+          class: 'emotion-name emotion-marker anchor-' + emotion.anchor,
+          'text-anchor': emotion.anchor,
+          'data-emotion': emotion.id,
+          'data-label-x': emotion.x,
+          'data-label-y': emotion.y,
+          'aria-label': emotion.name,
+          tabindex: emotion.id === 'emocion' ? '0' : null,
+          role: emotion.id === 'emocion' ? 'button' : null
+        }, emotionLabelGroup);
+        if (label.hasAttribute('tabindex') && label.getAttribute('tabindex') === 'null') label.removeAttribute('tabindex');
+        if (label.hasAttribute('role') && label.getAttribute('role') === 'null') label.removeAttribute('role');
         label.textContent = emotion.name.toLocaleUpperCase('es');
       });
 
@@ -357,19 +428,52 @@
       let animating = false;
 
       function smooth(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function smoothstep(edge0, edge1, value) {
+        const t = Math.max(0, Math.min(1, (value - edge0) / (edge1 - edge0)));
         return t * t * (3 - 2 * t);
       }
 
+      function updateZoomLayers(progress, scale, angle, translatedCenterY) {
+        const subdivisionOpacity = smoothstep(0.25, 0.9, progress);
+        subdivisionGroup.style.opacity = String(subdivisionOpacity);
+        subdivisionGroup.querySelectorAll('.subdivision-tick').forEach(function (tick) {
+          const baseLength = Number(tick.getAttribute('data-base-length'));
+          const length = baseLength * (0.4 + 0.6 * subdivisionOpacity);
+          const angle = Number(tick.getAttribute('data-angle'));
+          const outer = point(tickRadius, angle);
+          const inner = point(tickRadius - length, angle);
+          tick.setAttribute('x1', inner.x.toFixed(2));
+          tick.setAttribute('y1', inner.y.toFixed(2));
+          tick.setAttribute('x2', outer.x.toFixed(2));
+          tick.setAttribute('y2', outer.y.toFixed(2));
+        });
+        emotionLabelGroup.querySelectorAll('.emotion-name').forEach(function (label) {
+          const originalX = Number(label.getAttribute('data-label-x'));
+          const originalY = Number(label.getAttribute('data-label-y'));
+          const dx = (originalX - centerX) * scale;
+          const dy = (originalY - centerY) * scale;
+          const radians = angle * Math.PI / 180;
+          const x = centerX + dx * Math.cos(radians) - dy * Math.sin(radians);
+          const y = translatedCenterY + dx * Math.sin(radians) + dy * Math.cos(radians);
+          label.setAttribute('x', x.toFixed(2));
+          label.setAttribute('y', y.toFixed(2));
+        });
+      }
+
       function setDialProgress(progress) {
-        const scale = 1 + (targetScale - 1) * progress;
+        const scale = 1 + 2 * progress;
         const angle = -selectedEmotion.angle * progress;
-        const translatedCenterY = centerY + (240 + 342 * targetScale - centerY) * progress;
+        const translatedCenterY = centerY + (240 + tickRadius * targetScale - centerY) * progress;
         const transform =
           'translate(' + centerX + ' ' + translatedCenterY + ') ' +
           'rotate(' + angle + ') ' +
           'scale(' + scale + ') ' +
           'translate(' + (-centerX) + ' ' + (-centerY) + ')';
         dial.setAttribute('transform', transform);
+        updateZoomLayers(progress, scale, angle, translatedCenterY);
       }
 
       function setContentProgress(progress, fullHeight, arcHeight) {
@@ -478,13 +582,14 @@
         requestAnimationFrame(frame);
       }
 
-      const emotionMarker = document.querySelector('.emotion-marker[data-emotion="emocion"]');
-      emotionMarker.addEventListener('click', function () { transition(true); });
-      emotionMarker.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          transition(true);
-        }
+      document.querySelectorAll('.emotion-marker[data-emotion="emocion"]').forEach(function (emotionMarker) {
+        emotionMarker.addEventListener('click', function () { transition(true); });
+        emotionMarker.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            transition(true);
+          }
+        });
       });
       backButton.addEventListener('click', function () { transition(false); });
 
