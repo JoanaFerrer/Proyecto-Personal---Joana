@@ -40,7 +40,8 @@
       margin: 0 auto;
       background: var(--paper);
     }
-    #clock { display: block; width: 100%; height: auto; overflow: visible; }
+    #clock { display: block; width: 100%; height: auto; overflow: visible; touch-action: none; cursor: grab; }
+    #clock:active { cursor: grabbing; }
     .usage-tick {
       stroke: var(--tick);
       stroke-width: 1px;
@@ -90,10 +91,8 @@
     .emotion-marker:focus { outline: none; }
     .emotion-name:hover,
     .emotion-name:focus { fill: var(--accent); }
-    body[data-view="detail"] .emotion-marker.is-selected .emotion-stem {
-      stroke: var(--emotion-color, var(--accent));
-    }
-    body[data-view="detail"] .emotion-name.is-selected,
+    .emotion-marker.is-selected .emotion-stem { stroke: var(--accent); }
+    .emotion-name.is-selected { fill: var(--accent); }
     body[data-view="detail"] #emotion-title {
       color: var(--emotion-color, var(--accent));
       fill: var(--emotion-color, var(--accent));
@@ -168,6 +167,17 @@
       letter-spacing: .12em;
       text-transform: uppercase;
     }
+    body[data-view="clock"][data-preview="true"] main {
+      display: block;
+      min-height: 100svh;
+      padding: 0;
+      overflow: visible;
+    }
+    body[data-view="clock"][data-preview="true"] #detail-content {
+      display: block;
+      transition: opacity .14s ease;
+    }
+    body[data-view="detail"] #detail-content { transition: opacity .14s ease; }
     body[data-view="transitioning"] main,
     body[data-view="returning"] main,
     body[data-view="detail"] main {
@@ -267,11 +277,11 @@
           <g id="ticks"></g>
           <g id="hour-marks"></g>
           <g id="emotions"></g>
-          <g id="hours"></g>
-          <circle class="accent-dot" cx="720" cy="470" r="5"></circle>
-          <text class="average" x="720" y="505">12 h 30 min</text>
         </g>
+        <g id="hours"></g>
         <g id="emotion-labels"></g>
+        <circle class="accent-dot" cx="720" cy="470" r="5"></circle>
+        <text class="average" x="720" y="505">12 h 30 min</text>
         <text class="project-name" x="76" y="72">ENTRE HORAS</text>
         <text class="project-date" x="76" y="100">29 OCT — 4 NOV · 2026</text>
       </svg>
@@ -382,29 +392,30 @@
         }, hourMarkGroup);
       }
 
-      const hourGroup = document.getElementById('hours');
       for (let hour = 0; hour < 24; hour += 1) {
-        const position = point(hourLabelRadius, hour * 15);
+        const angle = hour * 15;
+        const position = point(hourLabelRadius, angle);
         const label = svgElement('text', {
-          x: position.x.toFixed(2),
-          y: position.y.toFixed(2),
-          class: 'hour-label'
+          x: '0',
+          y: '0',
+          transform: 'translate(' + position.x.toFixed(2) + ' ' + position.y.toFixed(2) + ')',
+          class: 'hour-label',
+          'data-angle': angle,
+          'data-radius': hourLabelRadius,
+          'text-anchor': 'middle'
         }, hourGroup);
         label.textContent = String(hour);
       }
 
       const emotionGroup = document.getElementById('emotions');
-      const emotionLabelGroup = document.getElementById('emotion-labels');
       emotions.forEach(function (emotion) {
         const marker = svgElement('g', {
           class: 'emotion-marker',
-          'data-emotion': emotion.id
+          'data-emotion': emotion.id,
+          tabindex: '0',
+          role: 'button',
+          'aria-label': 'Abrir ' + emotion.name
         }, emotionGroup);
-        if (emotion.id === 'emocion') {
-          marker.setAttribute('tabindex', '0');
-          marker.setAttribute('role', 'button');
-          marker.setAttribute('aria-label', 'Abrir emoción');
-        }
         const start = point(tickRadius, emotion.angle);
         const end = point(tickRadius + 34, emotion.angle);
         svgElement('path', {
@@ -418,20 +429,24 @@
           x2: end.x.toFixed(2), y2: end.y.toFixed(2),
           class: 'emotion-stem'
         }, marker);
+
+        const dx = emotion.x - centerX;
+        const dy = emotion.y - centerY;
+        const labelAngle = Math.atan2(dx, -dy) * 180 / Math.PI;
+        const labelRadius = Math.sqrt(dx * dx + dy * dy);
         const label = svgElement('text', {
-          x: emotion.x,
-          y: emotion.y,
-          class: 'emotion-name emotion-marker anchor-' + emotion.anchor,
-          'text-anchor': emotion.anchor,
+          x: '0',
+          y: '0',
+          transform: 'translate(' + emotion.x + ' ' + emotion.y + ')',
+          class: 'emotion-name emotion-marker',
+          'text-anchor': 'middle',
           'data-emotion': emotion.id,
-          'data-label-x': emotion.x,
-          'data-label-y': emotion.y,
+          'data-angle': labelAngle,
+          'data-radius': labelRadius,
           'aria-label': emotion.name,
-          tabindex: emotion.id === 'emocion' ? '0' : null,
-          role: emotion.id === 'emocion' ? 'button' : null
+          tabindex: '0',
+          role: 'button'
         }, emotionLabelGroup);
-        if (label.hasAttribute('tabindex') && label.getAttribute('tabindex') === 'null') label.removeAttribute('tabindex');
-        if (label.hasAttribute('role') && label.getAttribute('role') === 'null') label.removeAttribute('role');
         label.textContent = emotion.name.toLocaleUpperCase('es');
       });
 
@@ -441,11 +456,17 @@
       const clock = document.getElementById('clock');
       const dial = document.getElementById('dial');
       const content = document.getElementById('detail-content');
+      const averageText = document.querySelector('.average');
+      const accentDot = document.querySelector('.accent-dot');
+      const hourGroup = document.getElementById('hours');
+      const emotionLabelGroup = document.getElementById('emotion-labels');
       const backButton = document.getElementById('back-to-clock');
-      const initialEmotion = emotions.find(function (item) { return item.id === 'emocion'; });
-      let selectedEmotion = initialEmotion;
+      let selectedEmotion = null;
       let currentDialAngle = 0;
+      let returnRotation = 0;
       let animating = false;
+      let pointerState = null;
+      let selectionTimer = 0;
       const emotionTitle = document.getElementById('emotion-title');
       const emotionMeta = content.querySelector('.detail-meta');
       const emotionCopy = content.querySelector('.detail-copy');
@@ -457,9 +478,11 @@
 
       function applySelectedEmotion() {
         document.querySelectorAll('.emotion-marker').forEach(function (element) {
-          element.classList.toggle('is-selected', element.getAttribute('data-emotion') === selectedEmotion.id);
+          element.classList.toggle('is-selected', Boolean(selectedEmotion) &&
+            element.getAttribute('data-emotion') === selectedEmotion.id);
         });
-        body.style.setProperty('--emotion-color', selectedEmotion.color);
+        if (selectedEmotion) body.style.setProperty('--emotion-color', selectedEmotion.color);
+        else body.style.removeProperty('--emotion-color');
       }
 
       function updateEmotionContent(emotion) {
@@ -468,6 +491,41 @@
         emotionCopy.textContent = 'Durante una semana registré esta emoción, junto con mi estado de ánimo y los minutos de uso del móvil en cada hora del día. Forma parte de los 27 apuntes.';
         selectedEmotion = emotion;
         applySelectedEmotion();
+      }
+
+      function clearRotationSelection(progress) {
+        window.clearTimeout(selectionTimer);
+        selectedEmotion = null;
+        applySelectedEmotion();
+        content.setAttribute('aria-hidden', 'true');
+        content.style.opacity = '0';
+        if (progress === 0) {
+          body.removeAttribute('data-preview');
+          selectionTimer = window.setTimeout(function () {
+            if (body.dataset.view === 'clock' && !body.dataset.preview) content.hidden = true;
+          }, 160);
+        }
+      }
+
+      function showRotationSelection(emotion, progress) {
+        if (!emotion) {
+          clearRotationSelection(progress);
+          return;
+        }
+        if (selectedEmotion && selectedEmotion.id === emotion.id &&
+            (!content.hidden || body.dataset.view === 'detail')) return;
+        window.clearTimeout(selectionTimer);
+        content.hidden = false;
+        content.setAttribute('aria-hidden', 'false');
+        if (progress === 0) body.dataset.preview = 'true';
+        content.style.opacity = '0';
+        selectedEmotion = emotion;
+        applySelectedEmotion();
+        selectionTimer = window.setTimeout(function () {
+          if (!selectedEmotion || selectedEmotion.id !== emotion.id) return;
+          updateEmotionContent(emotion);
+          requestAnimationFrame(function () { content.style.opacity = '1'; });
+        }, 70);
       }
 
       function smooth(t) {
@@ -487,32 +545,41 @@
         subdivisionGroup.querySelectorAll('.subdivision-tick').forEach(function (tick) {
           const baseLength = Number(tick.getAttribute('data-base-length'));
           const length = baseLength * (0.4 + 0.6 * subdivisionOpacity);
-          const angle = Number(tick.getAttribute('data-angle'));
-          const outer = point(tickRadius, angle);
-          const inner = point(tickRadius - length, angle);
+          const tickAngle = Number(tick.getAttribute('data-angle'));
+          const outer = point(tickRadius, tickAngle);
+          const inner = point(tickRadius - length, tickAngle);
           tick.setAttribute('x1', inner.x.toFixed(2));
           tick.setAttribute('y1', inner.y.toFixed(2));
           tick.setAttribute('x2', outer.x.toFixed(2));
           tick.setAttribute('y2', outer.y.toFixed(2));
         });
-        emotionLabelGroup.querySelectorAll('.emotion-name').forEach(function (label) {
-          const originalX = Number(label.getAttribute('data-label-x'));
-          const originalY = Number(label.getAttribute('data-label-y'));
-          const dx = (originalX - centerX) * scale;
-          const dy = (originalY - centerY) * scale;
-          const radians = angle * Math.PI / 180;
-          const x = centerX + dx * Math.cos(radians) - dy * Math.sin(radians);
-          const y = translatedCenterY + dx * Math.sin(radians) + dy * Math.cos(radians);
-          label.setAttribute('x', x.toFixed(2));
-          label.setAttribute('y', y.toFixed(2));
-          const viewportScale = clock.clientWidth / 1440;
-          if (viewportScale > 0) label.style.fontSize = (18 / viewportScale) + 'px';
-        });
+
+        function placePolarLabels(group) {
+          group.querySelectorAll('[data-angle][data-radius]').forEach(function (label) {
+            const radians = (Number(label.getAttribute('data-angle')) + angle) * Math.PI / 180;
+            const radius = Number(label.getAttribute('data-radius')) * scale;
+            const x = centerX + radius * Math.sin(radians);
+            const y = translatedCenterY - radius * Math.cos(radians);
+            label.setAttribute('transform', 'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ')');
+            label.setAttribute('text-anchor', 'middle');
+          });
+        }
+        placePolarLabels(hourGroup);
+        placePolarLabels(emotionLabelGroup);
+
+        const viewportScale = clock.clientWidth / 1440;
+        if (viewportScale > 0) {
+          emotionLabelGroup.querySelectorAll('.emotion-name').forEach(function (label) {
+            label.style.fontSize = (18 / viewportScale) + 'px';
+          });
+        }
+        averageText.style.opacity = String(1 - progress);
+        accentDot.style.opacity = String(1 - progress);
       }
 
       function setDialProgress(progress, angleOverride) {
         const scale = 1 + 2 * progress;
-        const angle = typeof angleOverride === 'number' ? angleOverride : -selectedEmotion.angle * progress;
+        const angle = typeof angleOverride === 'number' ? angleOverride : currentDialAngle;
         currentDialAngle = angle;
         const translatedCenterY = centerY + (240 + tickRadius * targetScale - centerY) * progress;
         const transform =
@@ -523,12 +590,13 @@
         dial.setAttribute('transform', transform);
         updateZoomLayers(progress, scale, angle, translatedCenterY);
       }
+      subdivisionGroup.style.opacity = '0';
       setDialProgress(0);
       window.addEventListener('resize', function () {
-        if (!animating) setDialProgress(body.dataset.view === 'detail' ? 1 : 0);
+        if (!animating) setDialProgress(body.dataset.view === 'detail' ? 1 : 0, currentDialAngle);
       });
 
-      function setContentProgress(progress, fullHeight, arcHeight) {
+      function setContentProgress(progress, fullHeight) {
         if (progress <= 0.62) {
           content.style.opacity = '0';
           content.style.top = fullHeight + 'px';
@@ -542,6 +610,7 @@
 
       function finishToDetail(arcHeight) {
         body.dataset.view = 'detail';
+        body.removeAttribute('data-preview');
         clockWindow.style.position = '';
         clockWindow.style.left = '';
         clockWindow.style.top = '';
@@ -559,43 +628,64 @@
         content.style.top = '';
         content.style.opacity = '';
         content.setAttribute('aria-hidden', 'false');
-        backButton.focus({ preventScroll: true });
+        setDialProgress(1, currentDialAngle);
         updateClockFocus();
+        backButton.focus({ preventScroll: true });
         animating = false;
       }
 
       function finishToClock() {
         body.dataset.view = 'clock';
+        body.removeAttribute('data-preview');
         body.style.removeProperty('--arc-height');
-        body.style.removeProperty('--emotion-color');
-        selectedEmotion = initialEmotion;
-        currentDialAngle = 0;
+        selectedEmotion = null;
         applySelectedEmotion();
         clockWindow.removeAttribute('style');
-        dial.removeAttribute('transform');
         clock.style.filter = '';
         clock.style.opacity = '';
         window.scrollTo(0, 0);
         content.hidden = true;
         content.setAttribute('aria-hidden', 'true');
         content.removeAttribute('style');
+        setDialProgress(0, returnRotation);
         backButton.blur();
         animating = false;
       }
 
+      function normalizeAngle(value) {
+        return ((value % 360) + 360) % 360;
+      }
+
+      function shortestAngleDelta(value) {
+        return ((value + 540) % 360) - 180;
+      }
+
+      function nearestEquivalent(target, reference) {
+        return reference + shortestAngleDelta(target - reference);
+      }
+
       function transition(toDetail) {
-        if (animating) return;
+        if (animating || (toDetail && !selectedEmotion)) return;
         const rect = clockWindow.getBoundingClientRect();
         const width = rect.width;
         const fullHeight = width * 1189 / 1440;
         const arcHeight = width * targetWindowHeight / 1440;
         const centeredTop = Math.max(0, (window.innerHeight - fullHeight) / 2);
         const duration = 900;
-        const startTime = performance.now();
+        const startedAt = performance.now();
+        const fromAngle = currentDialAngle;
+        if (toDetail) {
+          returnRotation = currentDialAngle;
+          body.style.setProperty('--arc-height', arcHeight + 'px');
+        }
+        const targetRotation = toDetail
+          ? nearestEquivalent(-selectedEmotion.angle, fromAngle)
+          : nearestEquivalent(returnRotation, fromAngle);
+        const rotationDelta = targetRotation - fromAngle;
 
         animating = true;
-        if (toDetail) body.style.setProperty('--arc-height', arcHeight + 'px');
         body.dataset.view = toDetail ? 'transitioning' : 'returning';
+        body.removeAttribute('data-preview');
         if (toDetail) {
           content.hidden = false;
           content.setAttribute('aria-hidden', 'false');
@@ -621,20 +711,23 @@
         });
 
         function frame(now) {
-          const raw = Math.min(1, (now - startTime) / duration);
+          const raw = Math.min(1, (now - startedAt) / duration);
           const eased = smooth(raw);
           const progress = toDetail ? eased : 1 - eased;
           const top = centeredTop * (1 - progress);
           const height = fullHeight + (arcHeight - fullHeight) * progress;
           clockWindow.style.top = top + 'px';
           clockWindow.style.height = height + 'px';
-          setDialProgress(progress);
-          setContentProgress(progress, fullHeight, arcHeight);
+          setDialProgress(progress, fromAngle + rotationDelta * eased);
+          setContentProgress(progress, fullHeight);
           if (raw < 1) {
             requestAnimationFrame(frame);
           } else if (toDetail) {
+            setDialProgress(1, targetRotation);
             finishToDetail(arcHeight);
           } else {
+            setDialProgress(0, returnRotation);
+            currentDialAngle = returnRotation;
             finishToClock();
           }
         }
@@ -642,21 +735,20 @@
       }
 
       function switchEmotionInDetail(emotion) {
-        if (animating || emotion.id === selectedEmotion.id) return;
+        if (animating || (selectedEmotion && emotion.id === selectedEmotion.id)) return;
         const fromAngle = currentDialAngle;
-        const targetAngle = -emotion.angle;
-        const delta = ((targetAngle - fromAngle + 540) % 360) - 180;
+        const targetAngle = nearestEquivalent(-emotion.angle, fromAngle);
+        const delta = targetAngle - fromAngle;
         updateEmotionContent(emotion);
         const startedAt = performance.now();
         const duration = 900;
         animating = true;
         function frame(now) {
           const raw = Math.min(1, (now - startedAt) / duration);
-          const eased = smooth(raw);
-          setDialProgress(1, fromAngle + delta * eased);
+          setDialProgress(1, fromAngle + delta * smooth(raw));
           if (raw < 1) requestAnimationFrame(frame);
           else {
-            currentDialAngle = fromAngle + delta;
+            currentDialAngle = targetAngle;
             updateClockFocus();
             animating = false;
           }
@@ -665,22 +757,196 @@
       }
 
       function chooseEmotion(emotion) {
-        if (animating) return;
+        if (animating || !emotion) return;
         if (body.dataset.view === 'detail') {
           switchEmotionInDetail(emotion);
           return;
         }
         if (body.dataset.view !== 'clock') return;
+        window.clearTimeout(selectionTimer);
+        body.removeAttribute('data-preview');
         updateEmotionContent(emotion);
+        content.hidden = false;
+        content.style.opacity = '';
         transition(true);
       }
+
+      function closestEmotion(rotation) {
+        let closest = null;
+        let closestDistance = Infinity;
+        emotions.forEach(function (emotion) {
+          const angle = normalizeAngle(emotion.angle + rotation);
+          const distance = Math.min(angle, 360 - angle);
+          if (distance < closestDistance) {
+            closest = emotion;
+            closestDistance = distance;
+          }
+        });
+        return { emotion: closest, distance: closestDistance };
+      }
+
+      function selectionAtRotation(progress, snapToNearest) {
+        const nearest = closestEmotion(currentDialAngle);
+        showRotationSelection(
+          snapToNearest || nearest.distance < 4 ? nearest.emotion : null,
+          progress
+        );
+      }
+
+      function viewProgress() {
+        return body.dataset.view === 'detail' ? 1 : 0;
+      }
+
+      function pointerPosition(event) {
+        const source = clock.createSVGPoint();
+        source.x = event.clientX;
+        source.y = event.clientY;
+        const matrix = clock.getScreenCTM();
+        return source.matrixTransform(matrix.inverse());
+      }
+
+      function pointerAngle(event, progress) {
+        const local = pointerPosition(event);
+        const dialCenterY = centerY + (240 + tickRadius * targetScale - centerY) * progress;
+        return Math.atan2(local.x - centerX, -(local.y - dialCenterY)) * 180 / Math.PI;
+      }
+
+      function snapToNearestEmotion() {
+        const nearest = closestEmotion(currentDialAngle).emotion;
+        if (!nearest) {
+          animating = false;
+          return;
+        }
+        showRotationSelection(nearest, 1);
+        const fromAngle = currentDialAngle;
+        const targetAngle = nearestEquivalent(-nearest.angle, fromAngle);
+        const delta = targetAngle - fromAngle;
+        const startedAt = performance.now();
+        const duration = 300;
+        if (Math.abs(delta) < 0.05) {
+          setDialProgress(1, targetAngle);
+          currentDialAngle = targetAngle;
+          animating = false;
+          return;
+        }
+        animating = true;
+        function frame(now) {
+          const raw = Math.min(1, (now - startedAt) / duration);
+          setDialProgress(1, fromAngle + delta * smooth(raw));
+          if (raw < 1) requestAnimationFrame(frame);
+          else {
+            setDialProgress(1, targetAngle);
+            currentDialAngle = targetAngle;
+            animating = false;
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function runInertia(progress, velocity) {
+        if (Math.abs(velocity) < 0.08) {
+          if (progress === 1) snapToNearestEmotion();
+          else {
+            selectionAtRotation(0, false);
+            animating = false;
+          }
+          return;
+        }
+        animating = true;
+        let previousTime = 0;
+        function frame(now) {
+          if (!previousTime) previousTime = now;
+          const frames = Math.max(0.5, (now - previousTime) / 16.6667);
+          previousTime = now;
+          currentDialAngle += velocity * frames;
+          velocity *= Math.pow(0.95, frames);
+          setDialProgress(progress, currentDialAngle);
+          selectionAtRotation(progress, false);
+          if (Math.abs(velocity) >= 0.08) requestAnimationFrame(frame);
+          else if (progress === 1) snapToNearestEmotion();
+          else {
+            selectionAtRotation(0, false);
+            animating = false;
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function finishPointer(event, cancelled) {
+        if (!pointerState || pointerState.pointerId !== event.pointerId) return;
+        const state = pointerState;
+        pointerState = null;
+        try { clock.releasePointerCapture(event.pointerId); } catch (error) {}
+        if (cancelled) {
+          if (state.dragging) runInertia(state.progress, state.velocity);
+          return;
+        }
+        if (!state.dragging) {
+          if (state.hitEmotion) chooseEmotion(state.hitEmotion);
+          return;
+        }
+        runInertia(state.progress, state.velocity);
+      }
+
+      clock.addEventListener('pointerdown', function (event) {
+        if (animating || (event.pointerType === 'mouse' && event.button !== 0)) return;
+        const progress = viewProgress();
+        const localAngle = pointerAngle(event, progress);
+        const target = event.target.closest ? event.target.closest('[data-emotion]') : null;
+        const hitEmotion = target
+          ? emotions.find(function (emotion) { return emotion.id === target.getAttribute('data-emotion'); })
+          : null;
+        pointerState = {
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          startAngle: localAngle,
+          lastAngle: localAngle,
+          lastTime: performance.now(),
+          startRotation: currentDialAngle,
+          progress: progress,
+          hitEmotion: hitEmotion,
+          dragging: false,
+          velocity: 0
+        };
+        try { clock.setPointerCapture(event.pointerId); } catch (error) {}
+        event.preventDefault();
+      });
+
+      clock.addEventListener('pointermove', function (event) {
+        if (!pointerState || pointerState.pointerId !== event.pointerId) return;
+        const state = pointerState;
+        const localAngle = pointerAngle(event, state.progress);
+        const moved = Math.hypot(event.clientX - state.startX, event.clientY - state.startY);
+        if (!state.dragging && moved < 4) return;
+
+        let delta;
+        const now = performance.now();
+        if (!state.dragging) {
+          state.dragging = true;
+          delta = shortestAngleDelta(localAngle - state.startAngle);
+          currentDialAngle = state.startRotation + delta;
+        } else {
+          delta = shortestAngleDelta(localAngle - state.lastAngle);
+          currentDialAngle += delta;
+        }
+        const elapsed = Math.max(1, now - state.lastTime);
+        state.velocity = (delta / elapsed) * 16.6667;
+        state.lastAngle = localAngle;
+        state.lastTime = now;
+        setDialProgress(state.progress, currentDialAngle);
+        selectionAtRotation(state.progress, false);
+        event.preventDefault();
+      });
+
+      clock.addEventListener('pointerup', function (event) { finishPointer(event, false); });
+      clock.addEventListener('pointercancel', function (event) { finishPointer(event, true); });
 
       document.querySelectorAll('.emotion-marker[data-emotion]').forEach(function (emotionMarker) {
         const emotion = emotions.find(function (item) { return item.id === emotionMarker.getAttribute('data-emotion'); });
         emotionMarker.setAttribute('tabindex', '0');
         emotionMarker.setAttribute('role', 'button');
         emotionMarker.setAttribute('aria-label', 'Abrir ' + emotion.name);
-        emotionMarker.addEventListener('click', function () { chooseEmotion(emotion); });
         emotionMarker.addEventListener('keydown', function (event) {
           if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
