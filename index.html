@@ -134,6 +134,7 @@
     #back-to-clock:hover { color: var(--accent); }
     #detail-content {
       display: none;
+      pointer-events: none;
       width: min(100%, 1440px);
       min-height: 68svh;
       margin: 0 auto;
@@ -145,6 +146,12 @@
       border: 0;
       border-radius: 0;
     }
+    #detail-content > * { pointer-events: none; }
+    #detail-content .detail-meta,
+    #detail-content h1,
+    #detail-content .detail-copy,
+    #detail-content .detail-statement,
+    #detail-content .detail-average { pointer-events: auto; }
     #detail-content h1 {
       max-width: 1200px;
       margin: 0;
