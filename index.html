@@ -435,7 +435,7 @@
         const dx = emotion.x - centerX;
         const dy = emotion.y - centerY;
         const labelAngle = Math.atan2(dx, -dy) * 180 / Math.PI;
-        const labelRadius = 400;
+        const labelRadius = Math.sqrt(dx * dx + dy * dy);
         const label = svgElement('text', {
           x: '0',
           y: '0',
@@ -445,6 +445,7 @@
           'data-emotion': emotion.id,
           'data-angle': labelAngle,
           'data-radius': labelRadius,
+          'data-anchor': emotion.anchor,
           'aria-label': emotion.name,
           tabindex: '0',
           role: 'button'
@@ -556,12 +557,19 @@
 
         function placePolarLabels(group) {
           group.querySelectorAll('[data-angle][data-radius]').forEach(function (label) {
-            const radians = (Number(label.getAttribute('data-angle')) + angle) * Math.PI / 180;
-            const radius = Number(label.getAttribute('data-radius')) * scale;
+            const baseRadius = Number(label.getAttribute('data-radius'));
+            const radius = (baseRadius + (400 - baseRadius) * progress) * scale;
+            let labelAngle = Number(label.getAttribute('data-angle')) + angle;
+            if (label.classList.contains('emotion-name')) {
+              if (label.getAttribute('data-emotion') === 'agotamiento') labelAngle -= 5 * progress;
+              if (label.getAttribute('data-emotion') === 'indiferencia') labelAngle += 5 * progress;
+            }
+            const radians = labelAngle * Math.PI / 180;
             const x = centerX + radius * Math.sin(radians);
             const y = translatedCenterY - radius * Math.cos(radians);
             label.setAttribute('transform', 'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ')');
-            label.setAttribute('text-anchor', 'middle');
+            label.setAttribute('text-anchor', label.classList.contains('emotion-name') && progress === 0
+              ? label.getAttribute('data-anchor') : 'middle');
           });
         }
         placePolarLabels(hourGroup);
