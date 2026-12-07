@@ -323,7 +323,7 @@
         { id: 'desesperanza', name: 'Desesperanza', angle: 295, x: 205, y: 345, anchor: 'end', gx: 225, gy: 340, color: '#0F2A5C' },
         { id: 'desanimo', name: 'Desánimo', angle: 296, x: 300, y: 435, anchor: 'end', gx: 320, gy: 420, color: '#1F4E8C' },
         { id: 'irritacion', name: 'Irritación', angle: 298, x: 420, y: 230, anchor: 'start', gx: 398, gy: 245, color: '#B3261E' },
-        { id: 'diversion', name: 'Diversión', angle: 330, x: 500, y: 90, anchor: 'end', gx: 519, gy: 106 }
+        { id: 'diversion', name: 'Diversión', angle: 330, x: 500, y: 90, anchor: 'end', gx: 519, gy: 106, color: '#6FB04A' }
       ];
 
       function point(radius, degrees) {
@@ -358,7 +358,7 @@
               'data-hour': hour,
               'data-angle': angle,
               'data-base-length': length
-           , color: '#6FB04A' }, subdivisionGroup);
+          }, subdivisionGroup);
           }
         }
       }
@@ -380,6 +380,8 @@
         }
       }
 
+      const hourGroup = document.getElementById('hours');
+      const emotionLabelGroup = document.getElementById('emotion-labels');
       const hourMarkGroup = document.getElementById('hour-marks');
       for (let hour = 0; hour < 24; hour += 1) {
         const angle = hour * 15;
@@ -458,8 +460,6 @@
       const content = document.getElementById('detail-content');
       const averageText = document.querySelector('.average');
       const accentDot = document.querySelector('.accent-dot');
-      const hourGroup = document.getElementById('hours');
-      const emotionLabelGroup = document.getElementById('emotion-labels');
       const backButton = document.getElementById('back-to-clock');
       let selectedEmotion = null;
       let currentDialAngle = 0;
