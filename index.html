@@ -39,6 +39,11 @@
       background: var(--paper);
       isolation: isolate;
     }
+    .portada-escena.is-pinned {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
     .portada-foto {
       position: absolute;
       z-index: 1;
@@ -274,6 +279,9 @@
       const foto = document.getElementById('portada-foto');
       const imagen = foto.querySelector('img');
       const blanco = document.getElementById('portada-blanca');
+      const portada = document.querySelector('.portada');
+      const escena = document.querySelector('.portada-escena');
+      const pregunta = document.getElementById('pregunta');
       const lineasNombre = NOMBRE.trim().split(/\s+/);
       const titleCase = NOMBRE.toLowerCase().replace(/\b\p{L}/gu, function (letter) { return letter.toUpperCase(); });
       document.getElementById('nombre-linea-1').textContent = lineasNombre[0] || NOMBRE;
@@ -307,6 +315,8 @@
         const easeOut = 1 - Math.pow(1 - raw, 3);
         const progress = raw * 0.9 + easeOut * 0.1;
         const mobile = window.matchMedia('(max-width: 767px)').matches;
+        const pinStart = portada.offsetTop + portada.offsetHeight - window.innerHeight;
+        escena.classList.toggle('is-pinned', window.scrollY >= pinStart && window.scrollY < pregunta.offsetTop);
         const size = 50 + 50 * progress;
         if (mobile) {
           foto.style.width = '100%';
