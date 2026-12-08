@@ -326,11 +326,10 @@
     .portada-foto {
       position: absolute;
       z-index: 1;
-      inset: 0 auto 0 0;
-      width: 50%;
+      inset: 0;
+      width: 100%;
       height: 100%;
       overflow: hidden;
-      will-change: width, height;
       background: #281a1d;
     }
     .portada-foto picture,
@@ -349,14 +348,25 @@
     .portada-blanca {
       position: absolute;
       z-index: 2;
-      inset: 0 0 0 50%;
+      inset: 0 0 0 auto;
+      width: 50%;
+      overflow: hidden;
+      will-change: width;
+      background: var(--paper);
+    }
+    .portada-blanco-contenido {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 50vw;
+      height: 100%;
+      padding: 24px;
       opacity: 1;
       will-change: opacity;
-      background: var(--paper);
     }
     .portada-nav {
       position: absolute;
-      inset: 2.2vh 0 auto 0;
+      inset: 24px 24px auto 24px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       font: 12px/1.2 var(--mono);
@@ -370,18 +380,18 @@
     .portada-datos {
       position: absolute;
       top: 49%;
-      left: 0;
-      right: 0;
+      left: 24px;
+      right: 24px;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 5%;
+      gap: 24px;
       font: 13px/1.45 var(--mono);
     }
     .portada-datos p { margin: 0; }
     .portada-titulo-wrap {
       position: absolute;
-      left: 1.5vw;
-      right: 1.2vw;
+      left: 24px;
+      right: 24px;
       bottom: 12px;
     }
     .portada-subtitulo {
@@ -470,31 +480,23 @@
     }
 
     @media (max-width: 599px) {
-      .portada-foto {
-        inset: 0 0 auto 0;
-        width: 100%;
-        height: 50%;
-      }
-      .portada-blanca {
-        inset: 50% 0 0 0;
-      }
       .portada-nav {
-        inset: 2vh 4vw auto 4vw;
+        inset: 24px 24px auto 24px;
         font-size: 10px;
       }
       .portada-nav a:nth-child(n) { padding-left: 0; }
       .portada-datos {
-        top: 16%;
-        left: 4vw;
-        right: 4vw;
-        gap: 4vw;
+        top: 49%;
+        left: 24px;
+        right: 24px;
+        gap: 12px;
         font-size: 11px;
       }
-      .portada-titulo-wrap { left: 4vw; right: 4vw; bottom: 1vh; }
+      .portada-titulo-wrap { left: 24px; right: 24px; bottom: 12px; }
       .portada-subtitulo { margin-bottom: 16px; font-size: 11px; }
       .portada-titulo { font-size: var(--titulo-size, 36vw); }
       .foto-indice { top: 14px; left: 14px; font-size: 10px; }
-      .foto-leyenda { top: 25%; left: 8%; font-size: 10px; }
+      .foto-leyenda { top: 50%; left: 8%; font-size: 10px; }
 
     }
     @media (max-width: 767px) {
@@ -521,21 +523,23 @@
           </picture>
         </div>
         <div class="portada-blanca" id="portada-blanca">
-          <nav class="portada-nav" aria-label="Navegación principal">
-            <a href="#pregunta">Pregunta</a>
-            <a href="#pregunta">Datos</a>
-            <a href="#reloj">Reloj</a>
-            <a href="#pregunta">Contacto</a>
-          </nav>
-          <div class="portada-datos">
-            <p>Un reloj<br>de emociones</p>
-            <p>29 oct – 4 nov<br>2026</p>
-          </div>
-          <div class="portada-titulo-wrap">
-            <h1 class="portada-titulo" aria-label="EMO TIME">
-              <span id="nombre-linea-1">EMO</span>
-              <span id="nombre-linea-2">TIME</span>
-            </h1>
+          <div class="portada-blanco-contenido">
+            <nav class="portada-nav" aria-label="Navegación principal">
+              <a href="#pregunta">Pregunta</a>
+              <a href="#pregunta">Datos</a>
+              <a href="#reloj">Reloj</a>
+              <a href="#pregunta">Contacto</a>
+            </nav>
+            <div class="portada-datos">
+              <p>Un reloj<br>de emociones</p>
+              <p>29 oct – 4 nov<br>2026</p>
+            </div>
+            <div class="portada-titulo-wrap">
+              <h1 class="portada-titulo" aria-label="EMO TIME">
+                <span id="nombre-linea-1">EMO</span>
+                <span id="nombre-linea-2">TIME</span>
+              </h1>
+            </div>
           </div>
         </div>
         <span class="foto-indice">(01)</span>
@@ -601,6 +605,7 @@
       const foto = document.getElementById('portada-foto');
       const imagen = foto.querySelector('img');
       const blanco = document.getElementById('portada-blanca');
+      const blancoContenido = document.querySelector('.portada-blanco-contenido');
       const portada = document.querySelector('.portada');
       const escena = document.querySelector('.portada-escena');
       const pregunta = document.getElementById('pregunta');
@@ -614,10 +619,10 @@
       document.querySelector('meta[name="description"]').setAttribute('content', titleCase + ': una semana de emociones y uso del móvil, del 29 de octubre al 4 de noviembre de 2026.');
 
       function sizeTitle() {
-        const panelWidth = blanco.getBoundingClientRect().width;
+        const panelWidth = blancoContenido.getBoundingClientRect().width - 48;
         const probe = document.createElement('canvas').getContext('2d');
         const mobile = window.matchMedia('(max-width: 599px)').matches;
-        const usableWidth = mobile ? window.innerWidth * 0.92 : panelWidth;
+        const usableWidth = panelWidth;
         let size;
         if (probe) {
           probe.font = '400 100px Anton, Impact, sans-serif';
@@ -635,19 +640,11 @@
       function updateScroll() {
         frameRequested = false;
         const progress = Math.max(0, Math.min(1, window.scrollY / 300));
-        const mobile = window.matchMedia('(max-width: 599px)').matches;
         const pinStart = portada.offsetTop + portada.offsetHeight - window.innerHeight;
         escena.classList.toggle('is-pinned', window.scrollY >= pinStart && window.scrollY < pregunta.offsetTop);
-        const size = 50 + 50 * progress;
-        if (mobile) {
-          foto.style.width = '100%';
-          foto.style.height = size + '%';
-        } else {
-          foto.style.width = size + '%';
-          foto.style.height = '100%';
-        }
-        imagen.style.transform = 'scale(' + (1 + 0.12 * progress) + ')';
-        blanco.style.opacity = String(Math.max(0, 1 - progress * 1.6));
+        blanco.style.width = (50 - 50 * progress) + '%';
+        blancoContenido.style.opacity = String(Math.max(0, 1 - progress * 1.6));
+        imagen.style.transform = 'scale(' + (1 + 0.08 * progress) + ')';
         updateActiveQuestion();
       }
 
