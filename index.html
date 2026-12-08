@@ -609,113 +609,57 @@
       let fullClockLabelLayoutScale = 0;
 
       function calculateFullClockLabelLayout(screenScale, dialAngle) {
+        const placements = {
+          emocion: { level: 0, offset: -6 },
+          felicidad: { level: 1, offset: 0 },
+          calma: { level: 2, offset: 6 },
+          agotamiento: { level: 0, offset: 6 },
+          indiferencia: { level: 2, offset: -6 },
+          agobio: { level: 0, offset: 6 },
+          alegria: { level: 2, offset: -6 },
+          temor: { level: 0, offset: -6 },
+          desesperanza: { level: 2, offset: 6 },
+          desanimo: { level: 1, offset: 0 },
+          irritacion: { level: 0, offset: 6 },
+          diversion: { level: 0, offset: -6 }
+        };
         const gap = 8;
         const clockRect = clock.getBoundingClientRect();
         const hourBoxes = Array.from(hourGroup.querySelectorAll('[data-angle][data-radius]')).map(function (hourLabel) {
           const rect = hourLabel.getBoundingClientRect();
           return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
         });
-        const placed = [];
         const layout = {};
-        const sorted = emotions.slice().sort(function (a, b) {
-          function neighbors(emotion) {
-            return emotions.filter(function (other) {
-              if (other.id === emotion.id) return false;
-              const delta = Math.abs(((other.angle - emotion.angle + 540) % 360) - 180);
-              return delta <= 18;
-            }).length;
-          }
-          return neighbors(b) - neighbors(a);
-        });
+        const placed = [];
         function overlaps(a, b) {
           return a.left < b.right + gap && a.right > b.left - gap &&
             a.top < b.bottom + gap && a.bottom > b.top - gap;
         }
-        sorted.forEach(function (emotion) {
-          const flower = emotionFlowerImages[emotion.id].image;
+        emotions.forEach(function (emotion) {
+          const placement = placements[emotion.id];
+          const radius = tickRadius + 70 + placement.level * 30;
+          const angleOffset = placement.offset;
+          const radians = (emotion.angle + dialAngle + angleOffset) * Math.PI / 180;
+          const x = centerX + radius * Math.sin(radians);
+          const y = centerY - radius * Math.cos(radians);
           const size = 45;
-          let best = null;
-          const offsets = [0, -6, 6, -4, 4, -2, 2];
-          for (let level = 0; level < 3; level += 1) {
-            for (let oi = 0; oi < offsets.length; oi += 1) {
-              const offset = offsets[oi];
-              const degrees = emotion.angle + dialAngle + offset;
-              const radians = degrees * Math.PI / 180;
-              const radius = tickRadius + 70 + level * 30;
-              const x = centerX + radius * Math.sin(radians);
-              const y = centerY - radius * Math.cos(radians);
-              const userSize = size / Math.max(screenScale, 0.01);
-              flower.setAttribute('x', (x - userSize / 2).toFixed(2));
-              flower.setAttribute('y', (y - userSize / 2).toFixed(2));
-              flower.setAttribute('width', userSize.toFixed(2));
-              flower.setAttribute('height', userSize.toFixed(2));
-              const screenX = clockRect.left + x * screenScale;
-              const screenY = clockRect.top + y * screenScale;
-              const half = size / 2;
-              const candidateBox = { left: screenX - half, right: screenX + half,
-                top: screenY - half, bottom: screenY + half };
-              const outside = candidateBox.left < 16 || candidateBox.right > window.innerWidth - 16 ||
-                candidateBox.top < 16 || candidateBox.bottom > window.innerHeight - 16;
-              const collisionCount = hourBoxes.concat(placed.map(function (item) { return item.box; }))
-                .filter(function (other) { return overlaps(candidateBox, other); }).length;
-              const score = collisionCount * 1000 + (outside ? 500 : 0) +
-                level * 2 + Math.abs(offset) / 10;
-              if (!best || score < best.score) best = {
-                radius: radius, offset: offset, x: x, y: y, box: candidateBox,
-                collisions: collisionCount, outside: outside, score: score
-              };
-              if (!collisionCount && !outside) {
-                best = { radius: radius, offset: offset, x: x, y: y, box: candidateBox,
-                  collisions: 0, outside: false, score: score };
-                break;
-              }
-            }
-            if (best && !best.collisions && !best.outside) break;
-          }
-          layout[emotion.id] = best;
-          placed.push({ emotion: emotion, box: best.box });
-          flower.dataset.layoutCollisions = String(best.collisions);
-          flower.dataset.layoutInside = String(!best.outside);
+          const screenX = clockRect.left + x * screenScale;
+          const screenY = clockRect.top + y * screenScale;
+          const candidateBox = { left: screenX - size / 2, right: screenX + size / 2,
+            top: screenY - size / 2, bottom: screenY + size / 2 };
+          const collisions = hourBoxes.concat(placed.map(function (item) { return item.box; }))
+            .filter(function (other) { return overlaps(candidateBox, other); }).length;
+          const outside = candidateBox.left < 16 || candidateBox.right > window.innerWidth - 16 ||
+            candidateBox.top < 16 || candidateBox.bottom > window.innerHeight - 16;
+          layout[emotion.id] = { radius: radius, offset: angleOffset, level: placement.level,
+            box: candidateBox, collisions: collisions, outside: outside, x: x, y: y };
+          placed.push({ emotion: emotion, box: candidateBox });
+          const flower = emotionFlowerImages[emotion.id].image;
+          flower.dataset.layoutCollisions = String(collisions);
+          flower.dataset.layoutInside = String(!outside);
         });
         return layout;
       }
-
-      const flowerCache = {};
-      function colorForEmotion(hex) {
-        return hex.replace('#', '').match(/.{2}/g).map(function (part) { return parseInt(part, 16); });
-      }
-      function prepareFlowerVariants() {
-        const source = new Image();
-        source.onload = function () {
-          const canvas = document.createElement('canvas');
-          canvas.width = source.naturalWidth;
-          canvas.height = source.naturalHeight;
-          const context = canvas.getContext('2d', { willReadFrequently: true });
-          context.drawImage(source, 0, 0);
-          const basePixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-          emotions.forEach(function (emotion) {
-            const base = colorForEmotion(emotion.color);
-            const dark = base.map(function (channel) { return channel * 0.55; });
-            const light = base.map(function (channel) { return channel * 0.45 + 255 * 0.55; });
-            const imageData = context.createImageData(canvas.width, canvas.height);
-            for (let i = 0; i < basePixels.length; i += 4) {
-              const luminance = (0.2126 * basePixels[i] + 0.7152 * basePixels[i + 1] + 0.0722 * basePixels[i + 2]) / 255;
-              imageData.data[i] = Math.round(dark[0] + (light[0] - dark[0]) * luminance);
-              imageData.data[i + 1] = Math.round(dark[1] + (light[1] - dark[1]) * luminance);
-              imageData.data[i + 2] = Math.round(dark[2] + (light[2] - dark[2]) * luminance);
-              imageData.data[i + 3] = basePixels[i + 3];
-            }
-            context.putImageData(imageData, 0, 0);
-            const dataUrl = canvas.toDataURL('image/png');
-            flowerCache[emotion.id] = dataUrl;
-            const image = emotionFlowerImages[emotion.id].image;
-            image.setAttribute('href', dataUrl);
-            image.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', dataUrl);
-          });
-        };
-        source.src = 'assets/flor.png';
-      }
-      prepareFlowerVariants();
 
       function updateZoomLayers(progress, scale, angle, translatedCenterY) {
         const subdivisionOpacity = smoothstep(0.25, 0.9, progress);
