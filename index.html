@@ -409,9 +409,10 @@
       padding: 24px;
       color: #000;
       font: clamp(11px, .9vw, 16px)/1.2 var(--mono);
-      transition: color .25s ease;
+      transition: opacity .25s ease, visibility .25s ease, color .25s ease;
     }
     .portada-nav[data-tema="oscuro"] { color: #fff; }
+    .portada-nav.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
     .portada-nav a { transition: color .2s ease; white-space: nowrap; }
     .portada-nav a:hover { color: var(--red); }
     .portada-nav a.is-active { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
@@ -709,6 +710,8 @@
         let tema = 'claro';
         const scroll = window.scrollY;
         const emotionOpen = ['detail', 'transitioning', 'returning'].includes(document.body.dataset.view);
+        const limite = document.getElementById('reloj').offsetTop - window.innerHeight * 0.1;
+        nav.classList.toggle('is-hidden', emotionOpen || scroll >= limite);
         if (emotionOpen) {
           tema = 'claro';
         } else if (scroll < 300) {
@@ -718,10 +721,8 @@
         }
         nav.dataset.tema = tema;
 
-        let active = 'portada';
-        if (emotionOpen) {
-          active = 'reloj';
-        } else {
+        let active = null;
+        if (!emotionOpen) {
           const probeY = Math.min(window.innerHeight - 1, 120);
           const sectionAtTop = seccionesNav.slice().reverse().find(function (section) {
             if (!section) return false;
