@@ -638,18 +638,18 @@
 
       function calculateFullClockLabelLayout(screenScale, dialAngle) {
         const placements = {
-          emocion: { level: 0, offset: -8 },
-          felicidad: { level: 1, offset: 0 },
-          calma: { level: 2, offset: 12 },
-          agotamiento: { level: 0, offset: 6 },
-          indiferencia: { level: 2, offset: -6 },
-          agobio: { level: 0, offset: 12 },
-          alegria: { level: 2, offset: -6 },
-          temor: { level: 0, offset: -12 },
-          desesperanza: { level: 2, offset: -4 },
-          desanimo: { level: 3, offset: 4 },
-          irritacion: { level: 3, offset: 12 },
-          diversion: { level: 0, offset: -6 }
+          emocion: { level: 0, offset: -7.5 },
+          felicidad: { level: 0, offset: 5.5 },
+          calma: { level: 0, offset: 17.5 },
+          agotamiento: { level: 0, offset: -7.5 },
+          indiferencia: { level: 0, offset: 5.5 },
+          agobio: { level: 0, offset: -7.5 },
+          alegria: { level: 0, offset: 5.5 },
+          temor: { level: 0, offset: -15.5 },
+          desesperanza: { level: 0, offset: -2.5 },
+          desanimo: { level: 0, offset: 11.5 },
+          irritacion: { level: 0, offset: 24.5 },
+          diversion: { level: 0, offset: 7.5 }
         };
         const gap = 8;
         const clockRect = clock.getBoundingClientRect();
@@ -665,7 +665,7 @@
         }
         emotions.forEach(function (emotion) {
           const placement = placements[emotion.id];
-          const radius = tickRadius + 100 + placement.level * (16 / Math.max(screenScale, 0.01));
+          const radius = tickRadius + 40;
           const angleOffset = placement.offset;
           const radians = (emotion.angle + dialAngle + angleOffset) * Math.PI / 180;
           const x = centerX + radius * Math.sin(radians);
