@@ -435,6 +435,10 @@
           role: 'button',
           'aria-label': 'Abrir ' + emotion.name
         }, emotionGroup);
+        marker.addEventListener('click', function (event) {
+          event.preventDefault();
+          chooseEmotion(emotion);
+        });
         const start = point(tickRadius, emotion.angle);
         const end = point(tickRadius + 34, emotion.angle);
         svgElement('path', {
@@ -468,6 +472,10 @@
           role: 'button'
         }, emotionLabelGroup);
         label.textContent = emotion.name.toLocaleUpperCase('es');
+        label.addEventListener('click', function (event) {
+          event.preventDefault();
+          chooseEmotion(emotion);
+        });
         label.setAttribute('tabindex', '-1');
         label.setAttribute('aria-hidden', 'true');
         const hit = svgElement('rect', {
