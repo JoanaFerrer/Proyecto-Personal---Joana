@@ -97,16 +97,21 @@
     }
     .emotion-name {
       fill: var(--ink);
-      font-family: var(--anton);
-      font-size: 18px;
-      letter-spacing: .15px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0;
       text-anchor: middle;
       dominant-baseline: middle;
+      opacity: 0;
+      pointer-events: none;
     }
+    .emotion-name.is-hover,
+    .emotion-name.is-selected { opacity: 1; }
+    .emotion-flower-image { pointer-events: none; }
+    .emotion-flower-dot { fill: #E5483D; pointer-events: none; }
     .emotion-marker { cursor: pointer; }
     .emotion-marker:focus { outline: none; }
-    .emotion-name:hover:not(.is-selected),
-    .emotion-name:focus:not(.is-selected) { fill: var(--ink); text-decoration: underline; }
+    
     .emotion-marker.is-selected .emotion-stem { stroke: var(--accent); }
     .emotion-name.is-selected { fill: var(--accent); }
     body[data-view="detail"] #emotion-title {
@@ -400,6 +405,7 @@
       const hourGroup = document.getElementById('hours');
       const emotionLabelGroup = document.getElementById('emotion-labels');
       const hourMarkGroup = document.getElementById('hour-marks');
+      const emotionFlowerImages = {};
       for (let hour = 0; hour < 24; hour += 1) {
         const angle = hour * 15;
         const inner = point(tickRadius - 24, angle);
@@ -478,6 +484,23 @@
         });
         label.setAttribute('tabindex', '-1');
         label.setAttribute('aria-hidden', 'true');
+        const flower = svgElement('image', {
+          class: 'emotion-flower-image',
+          'data-emotion': emotion.id,
+          'aria-label': emotion.name,
+          role: 'img',
+          x: '0', y: '0', width: '36', height: '36',
+          preserveAspectRatio: 'xMidYMid meet',
+          href: 'assets/flor.png'
+        }, emotionLabelGroup);
+        svgElement('title', {}, flower).textContent = emotion.name;
+        const flowerDot = svgElement('circle', {
+          class: 'emotion-flower-dot',
+          'data-emotion': emotion.id,
+          cx: '0', cy: '0', r: '2.5',
+          opacity: '0'
+        }, emotionLabelGroup);
+        emotionFlowerImages[emotion.id] = { image: flower, dot: flowerDot };
         const hit = svgElement('rect', {
           class: 'emotion-marker emotion-hit',
           'data-emotion': emotion.id,
@@ -487,6 +510,8 @@
           x: '0', y: '0', width: '0', height: '0'
         }, emotionLabelGroup);
         emotionLabelGroup.insertBefore(hit, label);
+        hit.addEventListener('pointerenter', function () { label.classList.add('is-hover'); });
+        hit.addEventListener('pointerleave', function () { label.classList.remove('is-hover'); });
       });
 
       emotionLabelGroup.querySelectorAll('.emotion-hit').forEach(function (hit) {
@@ -599,17 +624,15 @@
               return delta <= 18;
             }).length;
           }
-          return neighbors(b) - neighbors(a) || b.name.length - a.name.length;
+          return neighbors(b) - neighbors(a);
         });
-
         function overlaps(a, b) {
           return a.left < b.right + gap && a.right > b.left - gap &&
             a.top < b.bottom + gap && a.bottom > b.top - gap;
         }
         sorted.forEach(function (emotion) {
-          const label = emotionLabelGroup.querySelector('.emotion-name[data-emotion="' + emotion.id + '"]');
-          label.style.fontSize = (14 / Math.max(screenScale, 0.01)) + 'px';
-          const measured = label.getBBox();
+          const flower = emotionFlowerImages[emotion.id].image;
+          const size = 45;
           let best = null;
           const offsets = [0, -6, 6, -4, 4, -2, 2];
           for (let level = 0; level < 3; level += 1) {
@@ -620,44 +643,75 @@
               const radius = tickRadius + 70 + level * 30;
               const x = centerX + radius * Math.sin(radians);
               const y = centerY - radius * Math.cos(radians);
-              const anchor = Math.sin(radians) < -0.18 ? 'end' : (Math.sin(radians) > 0.18 ? 'start' : 'middle');
-              label.setAttribute('text-anchor', anchor);
-              label.setAttribute('transform', 'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ')');
-              const measuredRect = label.getBoundingClientRect();
-              const candidateBox = {
-                left: measuredRect.left, right: measuredRect.right,
-                top: measuredRect.top, bottom: measuredRect.bottom
-              };
-              const outside = candidateBox.left < 16 || candidateBox.right > window.innerWidth - 16 ||
-                candidateBox.top < 16 || candidateBox.bottom > window.innerHeight - 16;
+              const userSize = size / Math.max(screenScale, 0.01);
+              flower.setAttribute('x', (x - userSize / 2).toFixed(2));
+              flower.setAttribute('y', (y - userSize / 2).toFixed(2));
+              flower.setAttribute('width', userSize.toFixed(2));
+              flower.setAttribute('height', userSize.toFixed(2));
+              const rect = flower.getBoundingClientRect();
+              const candidateBox = { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
+              const outside = rect.left < 16 || rect.right > window.innerWidth - 16 ||
+                rect.top < 16 || rect.bottom > window.innerHeight - 16;
               const collisionCount = hourBoxes.concat(placed.map(function (item) { return item.box; }))
                 .filter(function (other) { return overlaps(candidateBox, other); }).length;
               const score = collisionCount * 1000 + (outside ? 500 : 0) +
                 level * 2 + Math.abs(offset) / 10;
               if (!best || score < best.score) best = {
-                radius: radius, offset: offset, anchor: anchor, x: x, y: y,
-                box: candidateBox, collisions: collisionCount, outside: outside, score: score
+                radius: radius, offset: offset, x: x, y: y, box: candidateBox,
+                collisions: collisionCount, outside: outside, score: score
               };
               if (!collisionCount && !outside) {
-                best = {
-                  radius: radius, offset: offset, anchor: anchor, x: x, y: y,
-                  box: candidateBox, collisions: 0, outside: false, score: score
-                };
+                best = { radius: radius, offset: offset, x: x, y: y, box: candidateBox,
+                  collisions: 0, outside: false, score: score };
                 break;
               }
             }
             if (best && !best.collisions && !best.outside) break;
           }
           layout[emotion.id] = best;
-          label.setAttribute('text-anchor', best.anchor);
-          label.setAttribute('transform', 'translate(' + best.x.toFixed(2) + ' ' + best.y.toFixed(2) + ')');
           placed.push({ emotion: emotion, box: best.box });
-          label.dataset.layoutCollisions = String(best.collisions);
-          label.dataset.layoutInside = String(!best.outside);
-          label.dataset.measuredWidth = measured.width.toFixed(1);
+          flower.dataset.layoutCollisions = String(best.collisions);
+          flower.dataset.layoutInside = String(!best.outside);
         });
         return layout;
       }
+
+      const flowerCache = {};
+      function colorForEmotion(hex) {
+        return hex.replace('#', '').match(/.{2}/g).map(function (part) { return parseInt(part, 16); });
+      }
+      function prepareFlowerVariants() {
+        const source = new Image();
+        source.onload = function () {
+          const canvas = document.createElement('canvas');
+          canvas.width = source.naturalWidth;
+          canvas.height = source.naturalHeight;
+          const context = canvas.getContext('2d', { willReadFrequently: true });
+          context.drawImage(source, 0, 0);
+          const basePixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+          emotions.forEach(function (emotion) {
+            const base = colorForEmotion(emotion.color);
+            const dark = base.map(function (channel) { return channel * 0.55; });
+            const light = base.map(function (channel) { return channel * 0.45 + 255 * 0.55; });
+            const imageData = context.createImageData(canvas.width, canvas.height);
+            for (let i = 0; i < basePixels.length; i += 4) {
+              const luminance = (0.2126 * basePixels[i] + 0.7152 * basePixels[i + 1] + 0.0722 * basePixels[i + 2]) / 255;
+              imageData.data[i] = Math.round(dark[0] + (light[0] - dark[0]) * luminance);
+              imageData.data[i + 1] = Math.round(dark[1] + (light[1] - dark[1]) * luminance);
+              imageData.data[i + 2] = Math.round(dark[2] + (light[2] - dark[2]) * luminance);
+              imageData.data[i + 3] = basePixels[i + 3];
+            }
+            context.putImageData(imageData, 0, 0);
+            const dataUrl = canvas.toDataURL('image/png');
+            flowerCache[emotion.id] = dataUrl;
+            const image = emotionFlowerImages[emotion.id].image;
+            image.setAttribute('href', dataUrl);
+            image.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', dataUrl);
+          });
+        };
+        source.src = 'assets/flor.png';
+      }
+      prepareFlowerVariants();
 
       function updateZoomLayers(progress, scale, angle, translatedCenterY) {
         const subdivisionOpacity = smoothstep(0.25, 0.9, progress);
@@ -734,12 +788,11 @@
         emotions.forEach(function (emotion) {
           const label = emotionLabelGroup.querySelector('.emotion-name[data-emotion="' + emotion.id + '"]');
           const hit = emotionLabelGroup.querySelector('.emotion-hit[data-emotion="' + emotion.id + '"]');
+          const flower = emotionFlowerImages[emotion.id].image;
+          const dot = emotionFlowerImages[emotion.id].dot;
           const markAngle = emotion.angle + angle;
           const radians = markAngle * Math.PI / 180;
-          const base = fullClockLabelLayout[emotion.id] || {
-            radius: tickRadius + 70, offset: 0,
-            anchor: Math.sin(radians) < -0.18 ? 'end' : (Math.sin(radians) > 0.18 ? 'start' : 'middle')
-          };
+          const base = fullClockLabelLayout[emotion.id] || { radius: tickRadius + 70, offset: 0 };
           const blend = 1 - progress;
           const labelRadius = tickRadius + 44 + (base.radius - (tickRadius + 44)) * blend;
           const liveAngle = markAngle + base.offset * blend;
@@ -753,7 +806,6 @@
           const labelScreenY = clockRect.top + labelUserY * screenScale;
           const markScreenX = clockRect.left + markUserX * screenScale;
           const markScreenY = clockRect.top + markUserY * screenScale;
-
           const distance = focusEmotion
             ? Math.abs(((emotion.angle - focusEmotion.angle + 540) % 360) - 180)
             : 0;
@@ -761,28 +813,35 @@
           const markIsVisible = markScreenX >= 0 && markScreenX <= window.innerWidth &&
             markScreenY >= 0 && markScreenY <= window.innerHeight;
           const opacity = markIsVisible ? 1 - (1 - angularOpacity) * fadeProgress : 0;
-          const fontPx = 14 - 2 * progress;
+          const isSelected = Boolean(focusEmotion && emotion.id === focusEmotion.id);
+          const flowerSizePx = (36 - 12 * progress) * (isSelected ? 1.25 : 1);
+          const flowerSize = flowerSizePx / Math.max(screenScale, 0.01);
+          flower.setAttribute('x', (labelUserX - flowerSize / 2).toFixed(2));
+          flower.setAttribute('y', (labelUserY - flowerSize / 2).toFixed(2));
+          flower.setAttribute('width', flowerSize.toFixed(2));
+          flower.setAttribute('height', flowerSize.toFixed(2));
+          flower.style.opacity = String(opacity);
 
-          label.style.fontSize = (fontPx / Math.max(screenScale, 0.01)) + 'px';
-          label.style.opacity = String(opacity);
-          label.style.pointerEvents = opacity > 0.01 ? 'all' : 'none';
-          label.classList.toggle('is-selected', Boolean(focusEmotion && emotion.id === focusEmotion.id));
-          const currentAnchor = progress < 0.001 ? base.anchor : (Math.sin(liveRadians) < -0.18 ? 'end' : (Math.sin(liveRadians) > 0.18 ? 'start' : 'middle'));
-          label.setAttribute('text-anchor', currentAnchor);
-          label.setAttribute('transform',
-            'translate(' + labelUserX.toFixed(2) + ' ' + labelUserY.toFixed(2) + ')');
+          label.classList.toggle('is-selected', isSelected);
+          const showName = isSelected || label.classList.contains('is-hover');
+          label.style.fontSize = (12 / Math.max(screenScale, 0.01)) + 'px';
+          label.style.opacity = showName ? String(opacity) : '0';
+          label.style.pointerEvents = 'none';
+          label.setAttribute('text-anchor', 'middle');
+          label.setAttribute('transform', 'translate(' + labelUserX.toFixed(2) + ' ' +
+            (labelUserY + flowerSize / 2 + 14 / Math.max(screenScale, 0.01)).toFixed(2) + ')');
 
+          const hitSize = (flowerSizePx + 20) / Math.max(screenScale, 0.01);
           hit.style.opacity = String(opacity);
           hit.style.pointerEvents = opacity > 0.01 ? 'all' : 'none';
-          const labelBox = label.getBBox();
-          const hitWidth = Math.max(labelBox.width * screenScale + 12, 32);
-          const hitWidthUser = hitWidth / screenScale;
-          const hitLeft = currentAnchor === 'end' ? labelUserX - hitWidthUser :
-            (currentAnchor === 'start' ? labelUserX : labelUserX - hitWidthUser / 2);
-          hit.setAttribute('x', hitLeft.toFixed(2));
-          hit.setAttribute('y', (labelUserY - 16 / screenScale).toFixed(2));
-          hit.setAttribute('width', (hitWidth / screenScale).toFixed(2));
-          hit.setAttribute('height', (32 / screenScale).toFixed(2));
+          hit.setAttribute('x', (labelUserX - hitSize / 2).toFixed(2));
+          hit.setAttribute('y', (labelUserY - hitSize / 2).toFixed(2));
+          hit.setAttribute('width', hitSize.toFixed(2));
+          hit.setAttribute('height', hitSize.toFixed(2));
+          dot.setAttribute('cx', labelUserX.toFixed(2));
+          dot.setAttribute('cy', (labelUserY + flowerSize / 2 + 4 / Math.max(screenScale, 0.01)).toFixed(2));
+          dot.setAttribute('r', (2.5 / Math.max(screenScale, 0.01)).toFixed(2));
+          dot.style.opacity = isSelected && markIsVisible ? '1' : '0';
 
           let guide = guideGroup.querySelector('[data-emotion="' + emotion.id + '"]');
           if (!guide) {
@@ -795,11 +854,15 @@
               'stroke-width': '1'
             }, guideGroup);
           }
-          const guideEndRadius = Math.max(markRadius + 4, labelRadius - (labelBox.height / 2 + 5) / Math.max(scale, 0.01));
+          const gapFromFlower = 12 / Math.max(screenScale * scale, 0.01);
+          const guideEndRadius = Math.max(markRadius + 1, labelRadius - flowerSize / (2 * scale));
+          const guideStartRadius = Math.max(markRadius, guideEndRadius - gapFromFlower);
+          const guideStartX = centerX + guideStartRadius * scale * Math.sin(liveRadians);
+          const guideStartY = translatedCenterY - guideStartRadius * scale * Math.cos(liveRadians);
           const guideEndX = centerX + guideEndRadius * scale * Math.sin(liveRadians);
           const guideEndY = translatedCenterY - guideEndRadius * scale * Math.cos(liveRadians);
-          guide.setAttribute('x1', markUserX.toFixed(2));
-          guide.setAttribute('y1', markUserY.toFixed(2));
+          guide.setAttribute('x1', guideStartX.toFixed(2));
+          guide.setAttribute('y1', guideStartY.toFixed(2));
           guide.setAttribute('x2', guideEndX.toFixed(2));
           guide.setAttribute('y2', guideEndY.toFixed(2));
           guide.style.opacity = String(markIsVisible && opacity > 0.01 ? 1 : 0);
