@@ -584,30 +584,34 @@
       let fullClockLabelLayoutScale = 0;
 
       function calculateFullClockLabelLayout(screenScale, dialAngle) {
-        const gap = 8 / Math.max(screenScale, 0.01);
+        const gap = 8;
         const hourBoxes = Array.from(hourGroup.querySelectorAll('[data-angle][data-radius]')).map(function (hourLabel) {
-          const box = hourLabel.getBBox();
-          const radians = (Number(hourLabel.getAttribute('data-angle')) + dialAngle) * Math.PI / 180;
-          const x = centerX + Number(hourLabel.getAttribute('data-radius')) * Math.sin(radians);
-          const y = centerY - Number(hourLabel.getAttribute('data-radius')) * Math.cos(radians);
-          return { left: x - box.width / 2 - gap / 2, right: x + box.width / 2 + gap / 2,
-            top: y - box.height / 2 - gap / 2, bottom: y + box.height / 2 + gap / 2 };
+          const rect = hourLabel.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
         });
         const placed = [];
         const layout = {};
         const sorted = emotions.slice().sort(function (a, b) {
-          return b.name.length - a.name.length;
+          function neighbors(emotion) {
+            return emotions.filter(function (other) {
+              if (other.id === emotion.id) return false;
+              const delta = Math.abs(((other.angle - emotion.angle + 540) % 360) - 180);
+              return delta <= 18;
+            }).length;
+          }
+          return neighbors(b) - neighbors(a) || b.name.length - a.name.length;
         });
 
         function overlaps(a, b) {
-          return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+          return a.left < b.right + gap && a.right > b.left - gap &&
+            a.top < b.bottom + gap && a.bottom > b.top - gap;
         }
         sorted.forEach(function (emotion) {
           const label = emotionLabelGroup.querySelector('.emotion-name[data-emotion="' + emotion.id + '"]');
           label.style.fontSize = (14 / Math.max(screenScale, 0.01)) + 'px';
-          const box = label.getBBox();
+          const measured = label.getBBox();
           let best = null;
-          const offsets = [0, -2, 2, -4, 4, -6, 6];
+          const offsets = [0, -6, 6, -4, 4, -2, 2];
           for (let level = 0; level < 3; level += 1) {
             for (let oi = 0; oi < offsets.length; oi += 1) {
               const offset = offsets[oi];
@@ -617,27 +621,40 @@
               const x = centerX + radius * Math.sin(radians);
               const y = centerY - radius * Math.cos(radians);
               const anchor = Math.sin(radians) < -0.18 ? 'end' : (Math.sin(radians) > 0.18 ? 'start' : 'middle');
-              const left = (anchor === 'end' ? x - box.width : (anchor === 'start' ? x : x - box.width / 2)) - gap / 2;
-              const right = (anchor === 'end' ? x : (anchor === 'start' ? x + box.width : x + box.width / 2)) + gap / 2;
-              const top = y - box.height / 2 - gap / 2;
-              const bottom = y + box.height / 2 + gap / 2;
-              const candidateBox = { left: left, right: right, top: top, bottom: bottom };
-              const outside = left < 16 || right > 1424 || top < 16 || bottom > 1173;
-              const collisions = hourBoxes.concat(placed.map(function (item) { return item.box; }))
+              label.setAttribute('text-anchor', anchor);
+              label.setAttribute('transform', 'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ')');
+              const measuredRect = label.getBoundingClientRect();
+              const candidateBox = {
+                left: measuredRect.left, right: measuredRect.right,
+                top: measuredRect.top, bottom: measuredRect.bottom
+              };
+              const outside = candidateBox.left < 16 || candidateBox.right > window.innerWidth - 16 ||
+                candidateBox.top < 16 || candidateBox.bottom > window.innerHeight - 16;
+              const collisionCount = hourBoxes.concat(placed.map(function (item) { return item.box; }))
                 .filter(function (other) { return overlaps(candidateBox, other); }).length;
-              const candidate = { radius: radius, offset: offset, anchor: anchor, x: x, y: y,
-                box: candidateBox, collisions: collisions, level: level, outside: outside };
-              if (!best || (candidate.collisions * 100 + (candidate.outside ? 50 : 0) + level * 2 + Math.abs(offset) / 10) <
-                  (best.collisions * 100 + (best.outside ? 50 : 0) + best.level * 2 + Math.abs(best.offset) / 10)) best = candidate;
-              if (!collisions && !outside) {
-                best = candidate;
+              const score = collisionCount * 1000 + (outside ? 500 : 0) +
+                level * 2 + Math.abs(offset) / 10;
+              if (!best || score < best.score) best = {
+                radius: radius, offset: offset, anchor: anchor, x: x, y: y,
+                box: candidateBox, collisions: collisionCount, outside: outside, score: score
+              };
+              if (!collisionCount && !outside) {
+                best = {
+                  radius: radius, offset: offset, anchor: anchor, x: x, y: y,
+                  box: candidateBox, collisions: 0, outside: false, score: score
+                };
                 break;
               }
             }
             if (best && !best.collisions && !best.outside) break;
           }
           layout[emotion.id] = best;
+          label.setAttribute('text-anchor', best.anchor);
+          label.setAttribute('transform', 'translate(' + best.x.toFixed(2) + ' ' + best.y.toFixed(2) + ')');
           placed.push({ emotion: emotion, box: best.box });
+          label.dataset.layoutCollisions = String(best.collisions);
+          label.dataset.layoutInside = String(!best.outside);
+          label.dataset.measuredWidth = measured.width.toFixed(1);
         });
         return layout;
       }
