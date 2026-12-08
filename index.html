@@ -590,6 +590,11 @@
         const screenScale = clock.clientWidth / 1440;
         const clockRect = clock.getBoundingClientRect();
         const guideGroup = document.getElementById('emotion-guides');
+        const labelLevels = {
+          emocion: 0, felicidad: 1, calma: 2,
+          agotamiento: 0, indiferencia: 1, agobio: 0, alegria: 1,
+          temor: 0, desesperanza: 1, desanimo: 2, irritacion: 3, diversion: 0
+        };
         const fadeProgress = smoothstep(0.5, 1, progress);
         const focusEmotion = selectedEmotion ||
           ((body.dataset.view !== 'clock' || body.dataset.preview === 'true')
@@ -634,7 +639,9 @@
             const hit = emotionLabelGroup.querySelector('.emotion-hit[data-emotion="' + emotion.id + '"]');
             const markAngle = emotion.angle + angle;
             const radians = markAngle * Math.PI / 180;
-            const labelRadius = tickRadius + 44;
+            const labelLevel = labelLevels[emotion.id] || 0;
+            const levelMargin = labelLevel * 20 / Math.max(screenScale * scale, 0.01);
+            const labelRadius = tickRadius + 44 + levelMargin;
             const markRadius = tickRadius + 34;
 
             // Both the label and its short guide are calculated from the same live dial angle.
