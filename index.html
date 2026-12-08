@@ -406,6 +406,23 @@
       const emotionLabelGroup = document.getElementById('emotion-labels');
       const hourMarkGroup = document.getElementById('hour-marks');
       const emotionFlowerImages = {};
+      const defs = svgElement('defs', {}, clock);
+      emotions.forEach(function (emotion) {
+        const rgb = emotion.color.match(/[A-Fa-f0-9]{2}/g).map(function (part) { return parseInt(part, 16); });
+        const dark = rgb.map(function (channel) { return channel * 0.55; });
+        const light = rgb.map(function (channel) { return channel * 0.45 + 255 * 0.55; });
+        const delta = light.map(function (channel, index) { return (channel - dark[index]) / 255; });
+        const base = dark.map(function (channel) { return channel / 255; });
+        const matrix = [
+          delta[0] * 0.2126, delta[0] * 0.7152, delta[0] * 0.0722, 0, base[0],
+          delta[1] * 0.2126, delta[1] * 0.7152, delta[1] * 0.0722, 0, base[1],
+          delta[2] * 0.2126, delta[2] * 0.7152, delta[2] * 0.0722, 0, base[2],
+          0, 0, 0, 1, 0
+        ].join(' ');
+        const filter = svgElement('filter', { id: 'flower-tint-' + emotion.id, 'color-interpolation-filters': 'sRGB' }, defs);
+        svgElement('feColorMatrix', { type: 'matrix', values: matrix }, filter);
+      });
+
       for (let hour = 0; hour < 24; hour += 1) {
         const angle = hour * 15;
         const inner = point(tickRadius - 24, angle);
@@ -491,7 +508,8 @@
           role: 'img',
           x: '0', y: '0', width: '36', height: '36',
           preserveAspectRatio: 'xMidYMid meet',
-          href: 'assets/flor.png'
+          href: 'assets/flor.png',
+          filter: 'url(#flower-tint-' + emotion.id + ')'
         }, emotionLabelGroup);
         svgElement('title', {}, flower).textContent = emotion.name;
         const flowerDot = svgElement('circle', {
