@@ -610,6 +610,7 @@
 
       function calculateFullClockLabelLayout(screenScale, dialAngle) {
         const gap = 8;
+        const clockRect = clock.getBoundingClientRect();
         const hourBoxes = Array.from(hourGroup.querySelectorAll('[data-angle][data-radius]')).map(function (hourLabel) {
           const rect = hourLabel.getBoundingClientRect();
           return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
@@ -648,10 +649,13 @@
               flower.setAttribute('y', (y - userSize / 2).toFixed(2));
               flower.setAttribute('width', userSize.toFixed(2));
               flower.setAttribute('height', userSize.toFixed(2));
-              const rect = flower.getBoundingClientRect();
-              const candidateBox = { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
-              const outside = rect.left < 16 || rect.right > window.innerWidth - 16 ||
-                rect.top < 16 || rect.bottom > window.innerHeight - 16;
+              const screenX = clockRect.left + x * screenScale;
+              const screenY = clockRect.top + y * screenScale;
+              const half = size / 2;
+              const candidateBox = { left: screenX - half, right: screenX + half,
+                top: screenY - half, bottom: screenY + half };
+              const outside = candidateBox.left < 16 || candidateBox.right > window.innerWidth - 16 ||
+                candidateBox.top < 16 || candidateBox.bottom > window.innerHeight - 16;
               const collisionCount = hourBoxes.concat(placed.map(function (item) { return item.box; }))
                 .filter(function (other) { return overlaps(candidateBox, other); }).length;
               const score = collisionCount * 1000 + (outside ? 500 : 0) +
