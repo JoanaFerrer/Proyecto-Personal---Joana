@@ -1276,6 +1276,9 @@
         content.style.opacity = '';
         content.setAttribute('aria-hidden', 'false');
         window.scrollTo(0, returnScrollTop);
+        emotionScrollStart = window.scrollY;
+        clock.style.filter = 'blur(0px)';
+        clock.style.opacity = '1';
         setDialProgress(1, currentDialAngle);
         updateClockFocus();
         backButton.focus({ preventScroll: true });
