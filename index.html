@@ -1188,7 +1188,7 @@
         const measuredWidth = probe.scrollWidth;
         const measuredHeight = probe.getBoundingClientRect().height;
         probe.remove();
-        const maxWidth = Math.min(opening.clientWidth * 0.62, opening.clientWidth - 48);
+        const maxWidth = Math.min(opening.clientWidth * 0.62 - 2, opening.clientWidth - 48);
         const maxHeight = opening.clientHeight * 0.32;
         if (measuredWidth && measuredHeight) {
           const sizeByWidth = 100 * maxWidth / measuredWidth;
