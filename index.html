@@ -1099,22 +1099,14 @@
         runInertia(state.progress, state.velocity);
       }
 
-      let emotionPointerPress = null;
       document.addEventListener('pointerdown', function (event) {
         const target = event.target.closest ? event.target.closest('[data-emotion]') : null;
         if (!target || (event.pointerType === 'mouse' && event.button !== 0)) return;
         const emotion = emotions.find(function (item) { return item.id === target.getAttribute('data-emotion'); });
-        if (emotion) emotionPointerPress = { emotion: emotion, pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+        if (!emotion) return;
+        event.preventDefault();
+        chooseEmotion(emotion);
       }, true);
-      document.addEventListener('pointerup', function (event) {
-        const press = emotionPointerPress;
-        emotionPointerPress = null;
-        if (!press || press.pointerId !== event.pointerId) return;
-        const dx = event.clientX - press.x;
-        const dy = event.clientY - press.y;
-        if (Math.hypot(dx, dy) <= 6) chooseEmotion(press.emotion);
-      }, true);
-      document.addEventListener('pointercancel', function () { emotionPointerPress = null; }, true);
 
       document.addEventListener('pointerdown', function (event) {
         if (animating || (event.pointerType === 'mouse' && event.button !== 0)) return;
