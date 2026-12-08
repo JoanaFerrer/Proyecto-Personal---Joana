@@ -406,7 +406,7 @@
       const emotionLabelGroup = document.getElementById('emotion-labels');
       const hourMarkGroup = document.getElementById('hour-marks');
       const emotionFlowerImages = {};
-      const defs = svgElement('defs', {}, clock);
+      const defs = svgElement('defs', {}, document.getElementById('clock'));
       emotions.forEach(function (emotion) {
         const rgb = emotion.color.match(/[A-Fa-f0-9]{2}/g).map(function (part) { return parseInt(part, 16); });
         const dark = rgb.map(function (channel) { return channel * 0.55; });
