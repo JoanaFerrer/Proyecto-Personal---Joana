@@ -60,7 +60,7 @@
     #emotion-guides { pointer-events: none; }
     #emotion-labels .emotion-name { pointer-events: all; cursor: pointer; }
     #emotion-labels .emotion-hit { fill: transparent; stroke: transparent; pointer-events: all; cursor: pointer; }
-    body[data-view="detail"] #detail-content { pointer-events: auto !important; }
+    body[data-view="detail"] #detail-content { pointer-events: none !important; background: transparent !important; }
     body[data-view="detail"] #detail-content .detail-meta,
     body[data-view="detail"] #detail-content h1,
     body[data-view="detail"] #detail-content .detail-copy,
@@ -214,6 +214,8 @@
     }
     body[data-view="detail"] #detail-content {
       position: fixed;
+      pointer-events: none;
+      background: transparent;
       inset: 0;
       z-index: 20;
       display: block;
@@ -248,7 +250,7 @@
       overflow: visible;
       margin: 0;
     }
-    body[data-view="detail"] #clock { overflow: visible; pointer-events: none; }
+    body[data-view="detail"] #clock { overflow: visible; pointer-events: auto; }
     body[data-view="detail"] #back-to-clock { display: block; }
     body[data-view="detail"] #detail-content,
     body[data-view="transitioning"] #detail-content,
@@ -257,7 +259,7 @@
     }
     body[data-view="detail"] #detail-content { display: block; }
     body[data-view="detail"] .clock-window { z-index: 0; }
-    #detail-content .detail-intro { max-width: 1000px; min-height: 72svh; }
+    #detail-content .detail-intro { max-width: 1000px; min-height: 72svh; background: #fff; }
     #detail-content .detail-copy {
       max-width: 540px;
       margin: clamp(32px, 7vh, 78px) 0 0;
@@ -267,6 +269,7 @@
       min-height: 100svh;
       padding: 8vh 0 18vh;
       border: 0;
+      background: #fff;
     }
     #detail-content .detail-statement {
       margin: 0;
@@ -967,6 +970,7 @@
       let returnRotation = 0;
       let returnScrollTop = 0;
       let scrollFocusAttached = false;
+      let emotionTouchY = null;
       let animating = false;
       let pointerState = null;
       let selectionTimer = 0;
@@ -1752,6 +1756,25 @@
         clock.style.filter = 'blur(' + (progress * 10) + 'px)';
         clock.style.opacity = String(1 - progress * 0.65);
       }
+
+      window.addEventListener('wheel', function (event) {
+        if (body.dataset.view !== 'detail') return;
+        event.preventDefault();
+        content.scrollTop += event.deltaY;
+      }, { passive: false, capture: true });
+
+      window.addEventListener('touchstart', function (event) {
+        if (body.dataset.view === 'detail' && event.touches.length) emotionTouchY = event.touches[0].clientY;
+      }, { passive: true, capture: true });
+      window.addEventListener('touchmove', function (event) {
+        if (body.dataset.view !== 'detail' || !event.touches.length || emotionTouchY === null) return;
+        const nextY = event.touches[0].clientY;
+        event.preventDefault();
+        content.scrollTop += emotionTouchY - nextY;
+        emotionTouchY = nextY;
+      }, { passive: false, capture: true });
+      window.addEventListener('touchend', function () { emotionTouchY = null; }, { passive: true, capture: true });
+      window.addEventListener('touchcancel', function () { emotionTouchY = null; }, { passive: true, capture: true });
     }());
   
   </script>
