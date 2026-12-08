@@ -155,7 +155,6 @@
       letter-spacing: 0;
     }
     .clock-section-title { fill: var(--ink); font: 400 13px var(--font-mono); }
-    .clock-average-note { fill: var(--muted); font: 400 13px var(--font-mono); text-anchor: middle; }
     .average {
       fill: var(--ink);
       font-family: var(--font-display);
@@ -601,8 +600,7 @@
         <g id="emotion-guides"></g>
         <g id="emotion-labels"></g>
         <circle class="accent-dot" cx="720" cy="430" r="5"></circle>
-        <text class="average" x="720" y="505">12 h 30 min</text>
-        <text class="clock-average-note" x="720" y="572">de media al día con el móvil</text>
+        <text class="average" x="720" y="505">EMO TIME</text>
         <text class="project-name clock-gutter" x="24" y="48">(03)</text>
         <text class="clock-section-title clock-gutter" x="24" y="68">Reloj de emociones</text>
         <text class="project-name clock-gutter" x="24" y="96">Entre horas</text>
@@ -963,7 +961,6 @@
       const dial = document.getElementById('dial');
       const content = document.getElementById('detail-content');
       const averageText = document.querySelector('.average');
-      const averageNote = document.querySelector('.clock-average-note');
       const accentDot = document.querySelector('.accent-dot');
       const backButton = document.getElementById('back-to-clock');
       let selectedEmotion = null;
@@ -1298,9 +1295,7 @@
         });
 
         averageText.style.fontSize = (Math.max(48, Math.min(96, window.innerWidth * 0.06)) / screenScale) + 'px';
-        averageNote.style.fontSize = (13 / screenScale) + 'px';
         averageText.style.opacity = String(1 - progress);
-        averageNote.style.opacity = String(1 - progress);
         accentDot.style.opacity = String(1 - progress);
         document.querySelectorAll('.clock-gutter').forEach(function (label) {
           label.setAttribute('x', String(24 / screenScale));
