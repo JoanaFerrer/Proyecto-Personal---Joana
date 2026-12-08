@@ -1685,6 +1685,13 @@
       new MutationObserver(function () {
         if (document.body.dataset.view === 'clock') refreshEmbeddedClock();
       }).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
+      let scrollRefresh;
+      window.addEventListener('scroll', function () {
+        window.clearTimeout(scrollRefresh);
+        if (document.body.dataset.view === 'clock') {
+          scrollRefresh = window.setTimeout(refreshEmbeddedClock, 100);
+        }
+      }, { passive: true });
     }());
   </script>
 </body>
