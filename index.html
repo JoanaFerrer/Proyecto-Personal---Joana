@@ -753,7 +753,10 @@
           hit.style.pointerEvents = opacity > 0.01 ? 'all' : 'none';
           const labelBox = label.getBBox();
           const hitWidth = Math.max(labelBox.width * screenScale + 12, 32);
-          hit.setAttribute('x', (labelUserX - hitWidth / screenScale / 2).toFixed(2));
+          const hitWidthUser = hitWidth / screenScale;
+          const hitLeft = currentAnchor === 'end' ? labelUserX - hitWidthUser :
+            (currentAnchor === 'start' ? labelUserX : labelUserX - hitWidthUser / 2);
+          hit.setAttribute('x', hitLeft.toFixed(2));
           hit.setAttribute('y', (labelUserY - 16 / screenScale).toFixed(2));
           hit.setAttribute('width', (hitWidth / screenScale).toFixed(2));
           hit.setAttribute('height', (32 / screenScale).toFixed(2));
@@ -806,6 +809,12 @@
           setDialProgress(body.dataset.view === 'detail' ? 1 : 0, currentDialAngle);
         }
       });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          fullClockLabelLayout = null;
+          if (!animating && body.dataset.view === 'clock') setDialProgress(0, currentDialAngle);
+        });
+      }
 
       function setContentProgress(progress, fullHeight) {
         if (progress <= 0.62) {
