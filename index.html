@@ -614,16 +614,24 @@
             userY: userY
           };
         }
-        function oldLabelPosition(label) {
-          const baseRadius = Number(label.getAttribute('data-radius'));
-          const radius = (baseRadius + (400 - baseRadius) * progress) * scale;
-          return polarPoint(Number(label.getAttribute('data-angle')), radius);
-        }
         hourGroup.querySelectorAll('[data-angle][data-radius]').forEach(function (label) {
-          const position = oldLabelPosition(label);
-          label.setAttribute('transform', 'translate(' + position.userX.toFixed(2) + ' ' + position.userY.toFixed(2) + ')');
+          const hourAngle = Number(label.getAttribute('data-angle'));
+          const hourPosition = polarPoint(hourAngle, Number(label.getAttribute('data-radius')));
+          const hourScreenX = clockRect.left + hourPosition.userX * screenScale;
+          const hourScreenY = clockRect.top + hourPosition.userY * screenScale;
+          const distance = focusEmotion
+            ? Math.abs(((hourAngle - focusEmotion.angle + 540) % 360) - 180)
+            : 0;
+          const angularOpacity = 1 - clamp((distance - 18) / 10, 0, 1);
+          const isVisible = hourScreenX >= 0 && hourScreenX <= window.innerWidth &&
+            hourScreenY >= 0 && hourScreenY <= window.innerHeight;
+          const opacity = isVisible ? 1 - (1 - angularOpacity) * fadeProgress : 0;
+          const fontPx = 18 - 6 * progress;
+          label.setAttribute('transform', 'translate(' + hourPosition.userX.toFixed(2) + ' ' + hourPosition.userY.toFixed(2) + ')');
           label.setAttribute('text-anchor', 'middle');
-          label.style.fontSize = (18 / Math.max(screenScale, 0.01)) + 'px';
+          label.style.fontSize = (fontPx / Math.max(screenScale, 0.01)) + 'px';
+          label.style.opacity = String(opacity);
+          label.style.fill = Boolean(focusEmotion && distance < 4) ? 'var(--accent)' : '';
         });
 
         // Hide the original oblique guides; the upright guide is rebuilt from the live mark below.
