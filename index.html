@@ -1236,7 +1236,8 @@
             markScreenY >= 0 && markScreenY <= window.innerHeight;
           const opacity = markIsVisible ? 1 - (1 - angularOpacity) * fadeProgress : 0;
           const isSelected = Boolean(focusEmotion && emotion.id === focusEmotion.id);
-          const flowerSizePx = (36 - 12 * progress) * (isSelected ? 1.25 : 1);
+          const baseFlowerSize = progress > 0 ? Math.max(36 - 12 * progress, 20 / screenScale) : 36;
+          const flowerSizePx = baseFlowerSize * (isSelected ? 1.25 : 1);
           const flowerSize = flowerSizePx;
           const flowerPlacement = getFlowerPlacement(emotion);
           const flowerAngle = markAngle + flowerPlacement.angleOffset;
