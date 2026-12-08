@@ -665,7 +665,7 @@
         }
         emotions.forEach(function (emotion) {
           const placement = placements[emotion.id];
-          const radius = tickRadius + 116 + placement.level * (16 / Math.max(screenScale, 0.01));
+          const radius = tickRadius + 80 + placement.level * (16 / Math.max(screenScale, 0.01));
           const angleOffset = placement.offset;
           const radians = (emotion.angle + dialAngle + angleOffset) * Math.PI / 180;
           const x = centerX + radius * Math.sin(radians);
