@@ -1241,7 +1241,7 @@
           const flowerPlacement = getFlowerPlacement(emotion);
           const flowerAngle = markAngle + flowerPlacement.angleOffset;
           const flowerRadians = flowerAngle * Math.PI / 180;
-          const zoomedFlowerRadius = tickRadius + (flowerPlacement.radius - tickRadius) / scale;
+          const zoomedFlowerRadius = tickRadius + (16 + flowerRadialOffset[emotion.id] * 0.25) / scale;
           const flowerUserX = centerX + zoomedFlowerRadius * scale * Math.sin(flowerRadians);
           const flowerUserY = translatedCenterY - zoomedFlowerRadius * scale * Math.cos(flowerRadians);
           const flowerScreenX = clockRect.left + flowerUserX * screenScale;
