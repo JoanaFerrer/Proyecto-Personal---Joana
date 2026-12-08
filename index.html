@@ -255,7 +255,7 @@
     body[data-view="detail"] #detail-content,
     body[data-view="transitioning"] #detail-content,
     body[data-view="returning"] #detail-content {
-      padding-top: calc(var(--arc-height, 400px) + 120px);
+      padding-top: calc(var(--arc-height, 400px) + 200px);
     }
     body[data-view="detail"] #detail-content { display: block; }
     body[data-view="detail"] .clock-window { z-index: 0; }
@@ -1241,8 +1241,9 @@
           const flowerPlacement = getFlowerPlacement(emotion);
           const flowerAngle = markAngle + flowerPlacement.angleOffset;
           const flowerRadians = flowerAngle * Math.PI / 180;
-          const flowerUserX = centerX + flowerPlacement.radius * scale * Math.sin(flowerRadians);
-          const flowerUserY = translatedCenterY - flowerPlacement.radius * scale * Math.cos(flowerRadians);
+          const zoomedFlowerRadius = tickRadius + (flowerPlacement.radius - tickRadius) / scale;
+          const flowerUserX = centerX + zoomedFlowerRadius * scale * Math.sin(flowerRadians);
+          const flowerUserY = translatedCenterY - zoomedFlowerRadius * scale * Math.cos(flowerRadians);
           const flowerScreenX = clockRect.left + flowerUserX * screenScale;
           const flowerScreenY = clockRect.top + flowerUserY * screenScale;
           const flowerIsVisible = flowerScreenX >= 0 && flowerScreenX <= window.innerWidth &&
