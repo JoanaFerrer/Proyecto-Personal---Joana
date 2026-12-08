@@ -640,13 +640,13 @@
             const markAngle = emotion.angle + angle;
             const radians = markAngle * Math.PI / 180;
             const labelLevel = labelLevels[emotion.id] || 0;
-            const levelMargin = labelLevel * 20 / Math.max(screenScale * scale, 0.01);
+            
             const labelRadius = tickRadius + 44 + levelMargin;
             const markRadius = tickRadius + 34;
 
             // Both the label and its short guide are calculated from the same live dial angle.
             const labelUserX = centerX + labelRadius * scale * Math.sin(radians);
-            const labelUserY = translatedCenterY - labelRadius * scale * Math.cos(radians);
+            const labelUserY = translatedCenterY - labelRadius * scale * Math.cos(radians) - labelLevel * 20 / Math.max(screenScale, 0.01);
             const markUserY = translatedCenterY - markRadius * scale * Math.cos(radians);
             const labelScreenX = clockRect.left + labelUserX * screenScale;
             const labelScreenY = clockRect.top + labelUserY * screenScale;
