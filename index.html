@@ -1682,6 +1682,9 @@
       } else {
         window.addEventListener('load', refreshEmbeddedClock, { once: true });
       }
+      new MutationObserver(function () {
+        if (document.body.dataset.view === 'clock') refreshEmbeddedClock();
+      }).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
     }());
   </script>
 </body>
