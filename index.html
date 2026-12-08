@@ -1382,9 +1382,6 @@
         currentDialAngle = 0;
         returnRotation = 0;
         setDialProgress(0, 0);
-        document.body.style.position = '';
-        document.body.style.top = '';
-        document.body.style.width = '';
         document.body.style.overflow = '';
         document.documentElement.style.overflow = '';
         window.scrollTo(0, returnScrollTop);
@@ -1428,9 +1425,6 @@
           clock.style.filter = 'blur(0px)';
           clock.style.opacity = '1';
           body.style.setProperty('--arc-height', arcHeight + 'px');
-          document.body.style.position = 'fixed';
-          document.body.style.top = '-' + returnScrollTop + 'px';
-          document.body.style.width = '100%';
           document.body.style.overflow = 'hidden';
           document.documentElement.style.overflow = 'hidden';
         } else {
