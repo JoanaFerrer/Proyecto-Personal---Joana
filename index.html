@@ -399,14 +399,22 @@
       will-change: opacity;
     }
     .portada-nav {
-      position: absolute;
-      inset: 24px 24px auto 24px;
+      position: fixed;
+      z-index: 1000;
+      top: 0;
+      left: 50%;
+      width: 50%;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
+      padding: 24px;
+      color: #000;
       font: clamp(11px, .9vw, 16px)/1.2 var(--mono);
+      transition: color .25s ease;
     }
-    .portada-nav a { transition: color .2s ease; }
+    .portada-nav[data-tema="oscuro"] { color: #fff; }
+    .portada-nav a { transition: color .2s ease; white-space: nowrap; }
     .portada-nav a:hover { color: var(--red); }
+    .portada-nav a.is-active { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
     .portada-nav a:nth-child(1) { padding-left: 0; }
     .portada-nav a:nth-child(2) { padding-left: 8%; }
     .portada-nav a:nth-child(3) { padding-left: 15%; }
@@ -505,9 +513,24 @@
       background: var(--paper);
       color: var(--ink);
     }
+    #contacto {
+      min-height: 50vh;
+      padding: 12vh var(--gutter) 16vh;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    #contacto h2 {
+      margin: 0 0 18px;
+      font: 400 clamp(64px, 12vw, 180px)/.9 var(--font-display);
+      text-transform: uppercase;
+    }
+    #contacto a { font: 400 14px var(--font-mono); }
+    @media (max-width: 599px) {
+      .portada-nav { left: 0; width: 100%; padding: 16px; }
+      #contacto { padding-right: 16px; padding-left: 16px; }
+    }
 
     @media (max-width: 599px) {
-      .portada-nav { inset: 24px 24px auto 24px; }
       .portada-nav a:nth-child(n) { padding-left: 0; }
       .portada-datos {
         top: 49%;
@@ -537,8 +560,14 @@
   </style>
 </head>
 <body data-view="clock">
+  <nav class="portada-nav" aria-label="Navegación principal" data-tema="claro">
+    <a href="#portada" data-destino="portada">Inicio</a>
+    <a href="#pregunta" data-destino="pregunta">Pregunta</a>
+    <a href="#reloj" data-destino="reloj">Reloj</a>
+    <a href="#contacto" data-destino="contacto">Contacto</a>
+  </nav>
   <div class="site-page">
-    <section class="portada" id="portada" aria-label="Portada">
+    <section class="portada" id="portada" aria-label="Portada" data-tema="claro">
       <div class="portada-escena">
         <div class="portada-foto" id="portada-foto">
           <picture>
@@ -547,12 +576,6 @@
         </div>
         <div class="portada-blanca" id="portada-blanca">
           <div class="portada-blanco-contenido">
-            <nav class="portada-nav" aria-label="Navegación principal">
-              <a href="#pregunta">Pregunta</a>
-              <a href="#pregunta">Datos</a>
-              <a href="#reloj">Reloj</a>
-              <a href="#pregunta">Contacto</a>
-            </nav>
             <div class="portada-datos">
               <p>Un reloj<br>de emociones</p>
               <p>29 oct – 4 nov<br>2026</p>
@@ -573,7 +596,7 @@
       </div>
     </section>
 
-    <section id="pregunta" aria-label="La pregunta de investigación">
+    <section id="pregunta" aria-label="La pregunta de investigación" data-tema="claro">
       <div class="pregunta-lineas">
         <div class="pregunta-linea"><span class="pregunta-texto">¿USO MÁS</span><span class="pregunta-numero">(01)</span></div>
         <div class="pregunta-linea"><span class="pregunta-texto">EL MÓVIL</span><span class="pregunta-numero">(02)</span></div>
@@ -584,7 +607,7 @@
       </div>
     </section>
 
-    <section id="reloj" aria-label="Reloj de emociones">
+    <section id="reloj" aria-label="Reloj de emociones" data-tema="claro">
 <main id="stage" aria-label="Reloj emocional de 24 horas">
     <div class="clock-window" id="clock-window">
       <svg id="clock" viewBox="0 0 1440 1189" role="img" aria-labelledby="clock-title clock-description">
@@ -623,6 +646,10 @@
     </article>
   </main>
   </section>
+    <section id="contacto" aria-label="Contacto" data-tema="claro">
+      <h2>Contacto</h2>
+      <a href="mailto:tu-correo@ejemplo.com">tu-correo@ejemplo.com</a>
+    </section>
   </div>
   <script>
     (function () {
@@ -634,6 +661,9 @@
       const portada = document.querySelector('.portada');
       const escena = document.querySelector('.portada-escena');
       const pregunta = document.getElementById('pregunta');
+      const nav = document.querySelector('.portada-nav');
+      const navLinks = Array.from(nav.querySelectorAll('a[data-destino]'));
+      const seccionesNav = navLinks.map(function (link) { return document.getElementById(link.dataset.destino); });
       const lineasNombre = NOMBRE.trim().split(/\s+/);
       const titleCase = NOMBRE.toLowerCase().replace(/\b\p{L}/gu, function (letter) { return letter.toUpperCase(); });
       document.getElementById('nombre-linea-1').textContent = lineasNombre[0] || NOMBRE;
@@ -672,7 +702,50 @@
         const panoramic = window.innerWidth / Math.max(window.innerHeight, 1) > 1.8;
         imagen.style.transform = 'scale(' + (panoramic ? 1 : 1 + 0.08 * progress) + ')';
         updateActiveQuestion();
+        updateNavigation(progress);
       }
+
+      function updateNavigation(progress) {
+        let tema = 'claro';
+        const scroll = window.scrollY;
+        const emotionOpen = ['detail', 'transitioning', 'returning'].includes(document.body.dataset.view);
+        if (emotionOpen) {
+          tema = 'claro';
+        } else if (scroll < 300) {
+          tema = (50 - 50 * progress) > 15 ? 'claro' : 'oscuro';
+        } else if (scroll < pregunta.offsetTop) {
+          tema = 'oscuro';
+        }
+        nav.dataset.tema = tema;
+
+        let active = 'portada';
+        if (emotionOpen) {
+          active = 'reloj';
+        } else {
+          const probeY = Math.min(window.innerHeight - 1, 120);
+          const sectionAtTop = seccionesNav.slice().reverse().find(function (section) {
+            if (!section) return false;
+            const rect = section.getBoundingClientRect();
+            return rect.top <= probeY && rect.bottom > probeY;
+          });
+          if (sectionAtTop) active = sectionAtTop.id;
+          else if (scroll < pregunta.offsetTop) active = 'portada';
+        }
+        navLinks.forEach(function (link) {
+          const selected = link.dataset.destino === active;
+          link.classList.toggle('is-active', selected);
+          if (selected) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+      }
+
+      nav.addEventListener('click', function (event) {
+        const link = event.target.closest('a[data-destino]');
+        if (!link) return;
+        event.preventDefault();
+        const target = document.getElementById(link.dataset.destino);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
 
       function requestUpdate() {
         if (frameRequested) return;
@@ -699,6 +772,7 @@
 
       window.addEventListener('scroll', requestUpdate, { passive: true });
       window.addEventListener('resize', function () { sizeTitle(); requestUpdate(); });
+      new MutationObserver(requestUpdate).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeTitle);
       sizeTitle();
       updateScroll();
