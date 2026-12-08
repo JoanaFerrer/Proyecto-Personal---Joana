@@ -60,7 +60,7 @@
     #emotion-guides { pointer-events: none; }
     #emotion-labels .emotion-name { pointer-events: all; cursor: pointer; }
     #emotion-labels .emotion-hit { fill: transparent; stroke: transparent; pointer-events: all; cursor: pointer; }
-    body[data-view="detail"] #detail-content { pointer-events: none !important; }
+    body[data-view="detail"] #detail-content { pointer-events: auto !important; }
     body[data-view="detail"] #detail-content .detail-meta,
     body[data-view="detail"] #detail-content h1,
     body[data-view="detail"] #detail-content .detail-copy,
@@ -212,7 +212,23 @@
       display: block;
       transition: opacity .14s ease;
     }
-    body[data-view="detail"] #detail-content { transition: opacity .14s ease; }
+    body[data-view="detail"] #detail-content {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: block;
+      width: 100%;
+      max-width: none;
+      height: 100vh;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: none;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      transition: opacity .14s ease;
+    }
     body[data-view="transitioning"] main,
     body[data-view="returning"] main,
     body[data-view="detail"] main {
@@ -232,7 +248,7 @@
       overflow: visible;
       margin: 0;
     }
-    body[data-view="detail"] #clock { overflow: visible; }
+    body[data-view="detail"] #clock { overflow: visible; pointer-events: none; }
     body[data-view="detail"] #back-to-clock { display: block; }
     body[data-view="detail"] #detail-content,
     body[data-view="transitioning"] #detail-content,
@@ -949,7 +965,6 @@
       let selectedEmotion = null;
       let currentDialAngle = 0;
       let returnRotation = 0;
-      let emotionScrollStart = 0;
       let returnScrollTop = 0;
       let scrollFocusAttached = false;
       let animating = false;
@@ -1031,6 +1046,31 @@
           angleOffset: flowerAngleOffset[emotion.id],
           rotation: flowerRotation[emotion.id]
         };
+      }
+
+      function emotionAtPointerPoint(event) {
+        const target = event.target.closest ? event.target.closest('[data-emotion]') : null;
+        const direct = target
+          ? emotions.find(function (item) { return item.id === target.getAttribute('data-emotion'); })
+          : null;
+        if (direct) return direct;
+        if (event.clientY < 320) {
+          const flowerHit = emotions.find(function (item) {
+            const hit = emotionLabelGroup.querySelector('.emotion-hit[data-emotion="' + item.id + '"]');
+            if (!hit || Number(hit.style.opacity || 1) < 0.05) return false;
+            const rect = hit.getBoundingClientRect();
+            return event.clientX >= rect.left && event.clientX <= rect.right &&
+              event.clientY >= rect.top && event.clientY <= rect.bottom;
+          });
+          if (flowerHit) return flowerHit;
+        }
+        return emotions.find(function (item) {
+          const label = emotionLabelGroup.querySelector('.emotion-name[data-emotion="' + item.id + '"]');
+          if (!label || Number(label.style.opacity || 1) < 0.05) return false;
+          const rect = label.getBoundingClientRect();
+          return event.clientX >= rect.left - 10 && event.clientX <= rect.right + 10 &&
+            event.clientY >= rect.top - 10 && event.clientY <= rect.bottom + 10;
+        }) || null;
       }
 
       subdivisionGroup.style.opacity = '0';
@@ -1318,8 +1358,6 @@
         content.style.top = '';
         content.style.opacity = '';
         content.setAttribute('aria-hidden', 'false');
-        window.scrollTo(0, returnScrollTop);
-        emotionScrollStart = window.scrollY;
         clock.style.filter = 'blur(0px)';
         clock.style.opacity = '1';
         setDialProgress(1, currentDialAngle);
@@ -1340,17 +1378,20 @@
         content.hidden = true;
         content.setAttribute('aria-hidden', 'true');
         content.removeAttribute('style');
+        content.scrollTop = 0;
         currentDialAngle = 0;
         returnRotation = 0;
         setDialProgress(0, 0);
-        window.scrollTo({ top: returnScrollTop, behavior: 'smooth' });
+        document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
+        window.scrollTo(0, returnScrollTop);
         backButton.blur();
         animating = false;
       }
 
       function stopEmotionScrollTracking() {
         if (scrollFocusAttached) {
-          window.removeEventListener('scroll', updateClockFocus);
+          content.removeEventListener('scroll', updateClockFocus);
           scrollFocusAttached = false;
         }
         clock.style.filter = 'blur(0px)';
@@ -1472,11 +1513,12 @@
           return;
         }
         if (body.dataset.view !== 'clock') return;
-        const clockSection = document.getElementById('reloj');
-        returnScrollTop = clockSection.getBoundingClientRect().top + window.scrollY;
-        emotionScrollStart = window.scrollY;
+        returnScrollTop = window.scrollY;
+        document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
+        content.scrollTop = 0;
         stopEmotionScrollTracking();
-        window.addEventListener('scroll', updateClockFocus, { passive: true });
+        content.addEventListener('scroll', updateClockFocus, { passive: true });
         scrollFocusAttached = true;
         window.clearTimeout(selectionTimer);
         body.removeAttribute('data-preview');
@@ -1596,19 +1638,7 @@
 
       document.addEventListener('pointerdown', function (event) {
         if (event.pointerType === 'mouse' && event.button !== 0) return;
-        const target = event.target.closest ? event.target.closest('[data-emotion]') : null;
-        let emotion = target
-          ? emotions.find(function (item) { return item.id === target.getAttribute('data-emotion'); })
-          : null;
-        if (!emotion) {
-          emotion = emotions.find(function (item) {
-            const label = emotionLabelGroup.querySelector('.emotion-name[data-emotion="' + item.id + '"]');
-            if (!label || Number(label.style.opacity || 1) < 0.05) return false;
-            const rect = label.getBoundingClientRect();
-            return event.clientX >= rect.left - 10 && event.clientX <= rect.right + 10 &&
-              event.clientY >= rect.top - 10 && event.clientY <= rect.bottom + 10;
-          }) || null;
-        }
+        const emotion = emotionAtPointerPoint(event);
         if (!emotion) return;
         event.preventDefault();
         chooseEmotion(emotion);
@@ -1691,20 +1721,7 @@
           event.stopPropagation();
           return;
         }
-        let target = event.target.closest ? event.target.closest('[data-emotion]') : null;
-        let emotion = target
-          ? emotions.find(function (item) { return item.id === target.getAttribute('data-emotion'); })
-          : null;
-        if (!emotion) {
-          const labelHit = emotions.find(function (item) {
-            const label = emotionLabelGroup.querySelector('.emotion-name[data-emotion="' + item.id + '"]');
-            if (!label || Number(label.style.opacity || 1) < 0.05) return false;
-            const rect = label.getBoundingClientRect();
-            return event.clientX >= rect.left - 8 && event.clientX <= rect.right + 8 &&
-              event.clientY >= rect.top - 8 && event.clientY <= rect.bottom + 8;
-          });
-          emotion = labelHit || null;
-        }
+        const emotion = emotionAtPointerPoint(event);
         if (emotion) chooseEmotion(emotion);
       }, true);
 
@@ -1730,7 +1747,7 @@
 
       function updateClockFocus() {
         if (body.dataset.view !== 'detail') return;
-        const localScroll = Math.max(0, window.scrollY - emotionScrollStart);
+        const localScroll = Math.max(0, content.scrollTop);
         const progress = Math.max(0, Math.min(1, localScroll / 400));
         clock.style.filter = 'blur(' + (progress * 10) + 'px)';
         clock.style.opacity = String(1 - progress * 0.65);
