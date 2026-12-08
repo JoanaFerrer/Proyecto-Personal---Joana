@@ -712,6 +712,24 @@
         { id: 'irritacion', name: 'Irritación', angle: 298, x: 420, y: 230, anchor: 'start', gx: 398, gy: 245, color: '#B3261E' },
         { id: 'diversion', name: 'Diversión', angle: 330, x: 500, y: 90, anchor: 'end', gx: 519, gy: 106, color: '#6FB04A' }
       ];
+      const flowerRadialOffset = {
+        emocion: 0, felicidad: 34, calma: 12, agotamiento: 0,
+        indiferencia: 38, agobio: 12, alegria: 46, temor: 0,
+        desesperanza: 36, desanimo: 8, irritacion: 44, diversion: 20
+      };
+      const flowerAngleOffset = {
+        emocion: -4.5, felicidad: 0, calma: 4.5,
+        agotamiento: -3.5, indiferencia: 3.5,
+        agobio: -3, alegria: 3,
+        temor: -7.5, desesperanza: -2.5, desanimo: 2.5, irritacion: 7.5,
+        diversion: 0
+      };
+      const flowerRotation = {
+        emocion: -18, felicidad: 9, calma: -4, agotamiento: 16,
+        indiferencia: -22, agobio: 5, alegria: 21, temor: -11,
+        desesperanza: 24, desanimo: -3, irritacion: 12, diversion: -17
+      };
+      const flowerBaseRadius = hourLabelRadius + 40;
 
       function point(radius, degrees) {
         const radians = (degrees - 90) * Math.PI / 180;
@@ -1007,6 +1025,14 @@
         return t * t * (3 - 2 * t);
       }
 
+      function getFlowerPlacement(emotion) {
+        return {
+          radius: flowerBaseRadius + flowerRadialOffset[emotion.id],
+          angleOffset: flowerAngleOffset[emotion.id],
+          rotation: flowerRotation[emotion.id]
+        };
+      }
+
       subdivisionGroup.style.opacity = '0';
 
       let fullClockLabelLayout = null;
@@ -1168,10 +1194,21 @@
           const isSelected = Boolean(focusEmotion && emotion.id === focusEmotion.id);
           const flowerSizePx = (36 - 12 * progress) * (isSelected ? 1.25 : 1);
           const flowerSize = flowerSizePx;
-          flower.setAttribute('x', (labelUserX - flowerSize / 2).toFixed(2));
-          flower.setAttribute('y', (labelUserY - flowerSize / 2).toFixed(2));
+          const flowerPlacement = getFlowerPlacement(emotion);
+          const flowerAngle = markAngle + flowerPlacement.angleOffset;
+          const flowerRadians = flowerAngle * Math.PI / 180;
+          const flowerUserX = centerX + flowerPlacement.radius * scale * Math.sin(flowerRadians);
+          const flowerUserY = translatedCenterY - flowerPlacement.radius * scale * Math.cos(flowerRadians);
+          const flowerScreenX = clockRect.left + flowerUserX * screenScale;
+          const flowerScreenY = clockRect.top + flowerUserY * screenScale;
+          const flowerIsVisible = flowerScreenX >= 0 && flowerScreenX <= window.innerWidth &&
+            flowerScreenY >= 0 && flowerScreenY <= window.innerHeight;
+          flower.setAttribute('x', (flowerUserX - flowerSize / 2).toFixed(2));
+          flower.setAttribute('y', (flowerUserY - flowerSize / 2).toFixed(2));
           flower.setAttribute('width', flowerSize.toFixed(2));
           flower.setAttribute('height', flowerSize.toFixed(2));
+          flower.setAttribute('transform', 'rotate(' + flowerPlacement.rotation + ' ' +
+            flowerUserX.toFixed(2) + ' ' + flowerUserY.toFixed(2) + ')');
           flower.style.opacity = String(opacity);
 
           label.classList.toggle('is-selected', isSelected);
@@ -1186,12 +1223,12 @@
           const hitSize = flowerSizePx + 20;
           hit.style.opacity = String(opacity);
           hit.style.pointerEvents = opacity > 0.01 ? 'all' : 'none';
-          hit.setAttribute('x', (labelUserX - hitSize / 2).toFixed(2));
-          hit.setAttribute('y', (labelUserY - hitSize / 2).toFixed(2));
+          hit.setAttribute('x', (flowerUserX - hitSize / 2).toFixed(2));
+          hit.setAttribute('y', (flowerUserY - hitSize / 2).toFixed(2));
           hit.setAttribute('width', hitSize.toFixed(2));
           hit.setAttribute('height', hitSize.toFixed(2));
-          dot.setAttribute('cx', labelUserX.toFixed(2));
-          dot.setAttribute('cy', (labelUserY + flowerSize / 2 + 4).toFixed(2));
+          dot.setAttribute('cx', flowerUserX.toFixed(2));
+          dot.setAttribute('cy', (flowerUserY + flowerSize / 2 + 4).toFixed(2));
           dot.setAttribute('r', '2.5');
           dot.style.opacity = isSelected && markIsVisible ? '1' : '0';
 
@@ -1203,21 +1240,15 @@
               'pointer-events': 'none',
               'vector-effect': 'non-scaling-stroke',
               'stroke': '#a4a4a4',
-              'stroke-width': '1'
+              'stroke-width': '1',
+              'stroke-opacity': '0.4'
             }, guideGroup);
           }
-          const gapFromFlower = 12 / Math.max(scale, 0.01);
-          const guideEndRadius = Math.max(markRadius + 1, labelRadius - flowerSize / (2 * scale));
-          const guideStartRadius = Math.max(markRadius, guideEndRadius - gapFromFlower);
-          const guideStartX = centerX + guideStartRadius * scale * Math.sin(liveRadians);
-          const guideStartY = translatedCenterY - guideStartRadius * scale * Math.cos(liveRadians);
-          const guideEndX = centerX + guideEndRadius * scale * Math.sin(liveRadians);
-          const guideEndY = translatedCenterY - guideEndRadius * scale * Math.cos(liveRadians);
-          guide.setAttribute('x1', guideStartX.toFixed(2));
-          guide.setAttribute('y1', guideStartY.toFixed(2));
-          guide.setAttribute('x2', guideEndX.toFixed(2));
-          guide.setAttribute('y2', guideEndY.toFixed(2));
-          guide.style.opacity = String(markIsVisible && opacity > 0.01 ? 1 : 0);
+          guide.setAttribute('x1', markUserX.toFixed(2));
+          guide.setAttribute('y1', markUserY.toFixed(2));
+          guide.setAttribute('x2', flowerUserX.toFixed(2));
+          guide.setAttribute('y2', flowerUserY.toFixed(2));
+          guide.style.opacity = String(markIsVisible && flowerIsVisible && opacity > 0.01 ? 1 : 0);
         });
 
         averageText.style.opacity = String(1 - progress);
