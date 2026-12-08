@@ -646,8 +646,8 @@
           agobio: { level: 0, offset: 6 },
           alegria: { level: 2, offset: -6 },
           temor: { level: 0, offset: -6 },
-          desesperanza: { level: 1, offset: 6 },
-          desanimo: { level: 2, offset: -6 },
+          desesperanza: { level: 0, offset: 6 },
+          desanimo: { level: 3, offset: -6 },
           irritacion: { level: 3, offset: 6 },
           diversion: { level: 0, offset: -6 }
         };
@@ -665,7 +665,7 @@
         }
         emotions.forEach(function (emotion) {
           const placement = placements[emotion.id];
-          const radius = tickRadius + 90 + placement.level * (16 / Math.max(screenScale, 0.01));
+          const radius = tickRadius + 116 + placement.level * (16 / Math.max(screenScale, 0.01));
           const angleOffset = placement.offset;
           const radians = (emotion.angle + dialAngle + angleOffset) * Math.PI / 180;
           const x = centerX + radius * Math.sin(radians);
