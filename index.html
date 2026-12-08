@@ -590,11 +590,14 @@
         const screenScale = clock.clientWidth / 1440;
         const clockRect = clock.getBoundingClientRect();
         const guideGroup = document.getElementById('emotion-guides');
-        const fadeProgress = smoothstep(0.58, 0.98, progress);
-        const focusEmotion = closestEmotion(angle).emotion;
-        const focus = selectedEmotion ||
-          ((body.dataset.view !== 'clock' || body.dataset.preview === 'true') ? focusEmotion : null);
-        function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
+        const fadeProgress = smoothstep(0.5, 1, progress);
+        const focusEmotion = selectedEmotion ||
+          ((body.dataset.view !== 'clock' || body.dataset.preview === 'true')
+            ? closestEmotion(angle).emotion : null);
+
+        function clamp(value, min, max) {
+          return Math.max(min, Math.min(max, value));
+        }
         function polarPoint(angleDegrees, radius) {
           const radians = (angleDegrees + angle) * Math.PI / 180;
           const userX = centerX + radius * scale * Math.sin(radians);
@@ -617,108 +620,80 @@
           label.setAttribute('text-anchor', 'middle');
           label.style.fontSize = (18 / Math.max(screenScale, 0.01)) + 'px';
         });
+
+        // Hide the original oblique guides; the upright guide is rebuilt from the live mark below.
         dial.querySelectorAll('.emotion-guide').forEach(function (guide) {
-          guide.style.opacity = String(1 - progress);
+          guide.style.opacity = '0';
         });
 
-        const items = emotions.map(function (emotion) {
-          const label = emotionLabelGroup.querySelector('.emotion-name[data-emotion="' + emotion.id + '"]');
-          const hit = emotionLabelGroup.querySelector('.emotion-hit[data-emotion="' + emotion.id + '"]');
-          const old = oldLabelPosition(label);
-          const mark = polarPoint(emotion.angle, tickRadius + 34);
-          const relative = ((emotion.angle + angle) % 360 + 360) % 360;
-          const distance = Math.min(relative, 360 - relative);
-          const rangeOpacity = 1 - clamp((distance - 18) / 10, 0, 1);
-          const onScreen = mark.x >= 0 && mark.x <= window.innerWidth && mark.y >= 0 && mark.y <= 320;
-          const finalOpacity = onScreen ? rangeOpacity : 0;
-          const opacity = 1 + (finalOpacity - 1) * fadeProgress;
-          const isFocus = focus && emotion.id === focus.id;
-          const fontPx = (18 - 6 * progress) + (isFocus ? 2 * progress : 0);
-          label.style.fontSize = (fontPx / Math.max(screenScale, 0.01)) + 'px';
-          label.style.opacity = String(opacity);
-          label.style.pointerEvents = opacity > 0.01 ? 'all' : 'none';
-          label.classList.toggle('is-selected', Boolean(isFocus));
-          hit.style.opacity = String(opacity);
-          hit.style.pointerEvents = opacity > 0.01 ? 'all' : 'none';
-          const box = label.getBBox();
-          return {
-            emotion: emotion, label: label, hit: hit, old: old, mark: mark,
-            opacity: opacity, visible: finalOpacity > 0.001 && onScreen,
-            isFocus: Boolean(isFocus), fontPx: fontPx,
-            width: Math.max(box.width * screenScale, 32),
-            level: 0,
-            finalY: mark.y - (fontPx / 2 + 7)
-          };
-        });
+        itemsForLabels();
 
-        const visibleItems = items.filter(function (item) { return item.visible; })
-          .sort(function (a, b) { return a.mark.x - b.mark.x; });
-        const levels = [[], [], []];
-        visibleItems.forEach(function (item) {
-          let assigned = false;
-          for (let level = 0; level < 3 && !assigned; level += 1) {
-            const y = item.mark.y - (item.fontPx / 2 + 7 + 16 * level);
-            const top = y - item.fontPx / 2;
-            if (top < 16) continue;
-            const candidate = {
-              left: item.mark.x - item.width / 2,
-              right: item.mark.x + item.width / 2,
-              top: top,
-              bottom: y + item.fontPx / 2
-            };
-            const overlap = levels[level].some(function (other) {
-              return candidate.left < other.right && candidate.right > other.left &&
-                candidate.top < other.bottom && candidate.bottom > other.top;
-            });
-            if (!overlap) {
-              item.level = level;
-              item.finalY = y;
-              levels[level].push(candidate);
-              assigned = true;
+        function itemsForLabels() {
+          emotions.forEach(function (emotion) {
+            const label = emotionLabelGroup.querySelector('.emotion-name[data-emotion="' + emotion.id + '"]');
+            const hit = emotionLabelGroup.querySelector('.emotion-hit[data-emotion="' + emotion.id + '"]');
+            const markAngle = emotion.angle + angle;
+            const radians = markAngle * Math.PI / 180;
+            const labelRadius = tickRadius + 44;
+            const markRadius = tickRadius + 34;
+
+            // Both the label and its short guide are calculated from the same live dial angle.
+            const labelUserX = centerX + labelRadius * scale * Math.sin(radians);
+            const labelUserY = translatedCenterY - labelRadius * scale * Math.cos(radians);
+            const markUserY = translatedCenterY - markRadius * scale * Math.cos(radians);
+            const labelScreenX = clockRect.left + labelUserX * screenScale;
+            const labelScreenY = clockRect.top + labelUserY * screenScale;
+            const markScreenX = clockRect.left + (centerX + markRadius * scale * Math.sin(radians)) * screenScale;
+            const markScreenY = clockRect.top + markUserY * screenScale;
+
+            const distance = focusEmotion
+              ? Math.abs(((emotion.angle - focusEmotion.angle + 540) % 360) - 180)
+              : 0;
+            const angularOpacity = 1 - clamp((distance - 18) / 10, 0, 1);
+            const markIsVisible = markScreenX >= 0 && markScreenX <= window.innerWidth &&
+              markScreenY >= 0 && markScreenY <= window.innerHeight;
+            const visibleOpacity = markIsVisible ? angularOpacity : 0;
+            const opacity = 1 - (1 - visibleOpacity) * fadeProgress;
+            const fontPx = 18 - 6 * progress;
+
+            label.style.fontSize = (fontPx / Math.max(screenScale, 0.01)) + 'px';
+            label.style.opacity = String(opacity);
+            label.style.pointerEvents = opacity > 0.01 ? 'all' : 'none';
+            label.classList.toggle('is-selected', Boolean(focusEmotion && emotion.id === focusEmotion.id));
+            label.setAttribute('text-anchor', 'middle');
+            label.setAttribute('transform',
+              'translate(' + labelUserX.toFixed(2) + ' ' + labelUserY.toFixed(2) + ')');
+
+            hit.style.opacity = String(opacity);
+            hit.style.pointerEvents = opacity > 0.01 ? 'all' : 'none';
+            const labelBox = label.getBBox();
+            const hitWidth = Math.max(labelBox.width * screenScale + 12, 32);
+            hit.setAttribute('x', (labelUserX - hitWidth / screenScale / 2).toFixed(2));
+            hit.setAttribute('y', (labelUserY - 16 / screenScale).toFixed(2));
+            hit.setAttribute('width', (hitWidth / screenScale).toFixed(2));
+            hit.setAttribute('height', (32 / screenScale).toFixed(2));
+
+            let guide = guideGroup.querySelector('[data-emotion="' + emotion.id + '"]');
+            if (!guide) {
+              guide = svgElement('line', {
+                class: 'emotion-guide-vertical',
+                'data-emotion': emotion.id,
+                'pointer-events': 'none'
+              }, guideGroup);
             }
-          }
-          if (!assigned) {
-            item.level = 2;
-            item.finalY = Math.max(16 + item.fontPx / 2,
-              item.mark.y - (item.fontPx / 2 + 7 + 32));
-          }
-        });
-
-        items.forEach(function (item) {
-          const moveProgress = smoothstep(0.55, 0.98, progress);
-          const xScreen = item.old.x + (item.mark.x - item.old.x) * moveProgress;
-          const yScreen = item.old.y + (item.finalY - item.old.y) * moveProgress;
-          const labelX = (xScreen - clockRect.left) / Math.max(screenScale, 0.001);
-          const labelY = (yScreen - clockRect.top) / Math.max(screenScale, 0.001);
-          item.label.setAttribute('transform', 'translate(' + labelX.toFixed(2) + ' ' + labelY.toFixed(2) + ')');
-          item.label.setAttribute('text-anchor', progress < 0.02 ? item.label.getAttribute('data-anchor') : 'middle');
-
-          const hitWidth = Math.max(item.width + 12, 32);
-          item.hit.setAttribute('x', ((xScreen - hitWidth / 2 - clockRect.left) / Math.max(screenScale, 0.001)).toFixed(2));
-          item.hit.setAttribute('y', ((yScreen - 16 - clockRect.top) / Math.max(screenScale, 0.001)).toFixed(2));
-          item.hit.setAttribute('width', (hitWidth / Math.max(screenScale, 0.001)).toFixed(2));
-          item.hit.setAttribute('height', (32 / Math.max(screenScale, 0.001)).toFixed(2));
-
-          let guide = guideGroup.querySelector('[data-emotion="' + item.emotion.id + '"]');
-          if (!guide) {
-            guide = svgElement('line', {
-              class: 'emotion-guide-vertical',
-              'data-emotion': item.emotion.id,
-              'pointer-events': 'none'
-            }, guideGroup);
-          }
-          const guideAlpha = item.visible ? item.opacity * smoothstep(0.82, 0.98, progress) : 0;
-          const lineLength = Math.min(24, Math.max(0,
-            item.mark.y - (item.finalY + item.fontPx / 2 + 2)));
-          const guideX = (item.mark.x - clockRect.left) / Math.max(screenScale, 0.001);
-          const guideY2 = (item.mark.y - clockRect.top) / Math.max(screenScale, 0.001);
-          const guideY1 = (item.mark.y - lineLength - clockRect.top) / Math.max(screenScale, 0.001);
-          guide.setAttribute('x1', guideX.toFixed(2));
-          guide.setAttribute('x2', guideX.toFixed(2));
-          guide.setAttribute('y1', guideY1.toFixed(2));
-          guide.setAttribute('y2', guideY2.toFixed(2));
-          guide.style.opacity = String(guideAlpha);
-        });
+            const fontHalf = fontPx / Math.max(screenScale, 0.01) / 2;
+            const labelBottom = labelUserY + fontHalf + 2 / Math.max(screenScale, 0.01);
+            const maximumGuideLength = 24 / Math.max(screenScale, 0.01);
+            const guideStartY = Math.max(labelBottom, markUserY - maximumGuideLength);
+            const guideLength = Math.max(0, markUserY - guideStartY);
+            const guideX = labelUserX;
+            guide.setAttribute('x1', guideX.toFixed(2));
+            guide.setAttribute('x2', guideX.toFixed(2));
+            guide.setAttribute('y1', guideStartY.toFixed(2));
+            guide.setAttribute('y2', markUserY.toFixed(2));
+            guide.style.opacity = String(markIsVisible && guideLength > 0 ? opacity : 0);
+          });
+        }
 
         averageText.style.opacity = String(1 - progress);
         accentDot.style.opacity = String(1 - progress);
