@@ -602,7 +602,7 @@
         <g id="emotion-labels"></g>
         <circle class="accent-dot" cx="720" cy="430" r="5"></circle>
         <text class="average" x="720" y="505">12 h 30 min</text>
-        <text class="clock-average-note" x="720" y="548">de media al día con el móvil</text>
+        <text class="clock-average-note" x="720" y="572">de media al día con el móvil</text>
         <text class="project-name clock-gutter" x="24" y="48">(03)</text>
         <text class="clock-section-title clock-gutter" x="24" y="68">Reloj de emociones</text>
         <text class="project-name clock-gutter" x="24" y="96">Entre horas</text>
@@ -1186,8 +1186,8 @@
             ? Math.abs(((hourAngle - focusEmotion.angle + 540) % 360) - 180)
             : 0;
           const angularOpacity = 1 - clamp((distance - 18) / 10, 0, 1);
-          const isVisible = hourScreenX >= 0 && hourScreenX <= window.innerWidth &&
-            hourScreenY >= 0 && hourScreenY <= window.innerHeight;
+          const isVisible = progress === 0 || (hourScreenX >= 0 && hourScreenX <= window.innerWidth &&
+            hourScreenY >= 0 && hourScreenY <= window.innerHeight);
           const opacity = isVisible ? 1 - (1 - angularOpacity) * fadeProgress : 0;
           const fontPx = (Math.max(14, Math.min(22, window.innerWidth * 0.013)) - 6 * progress) / screenScale;
           label.setAttribute('transform', 'translate(' + hourPosition.userX.toFixed(2) + ' ' + hourPosition.userY.toFixed(2) + ')');
@@ -1232,8 +1232,8 @@
             ? Math.abs(((emotion.angle - focusEmotion.angle + 540) % 360) - 180)
             : 0;
           const angularOpacity = 1 - clamp((distance - 18) / 10, 0, 1);
-          const markIsVisible = markScreenX >= 0 && markScreenX <= window.innerWidth &&
-            markScreenY >= 0 && markScreenY <= window.innerHeight;
+          const markIsVisible = progress === 0 || (markScreenX >= 0 && markScreenX <= window.innerWidth &&
+            markScreenY >= 0 && markScreenY <= window.innerHeight);
           const opacity = markIsVisible ? 1 - (1 - angularOpacity) * fadeProgress : 0;
           const isSelected = Boolean(focusEmotion && emotion.id === focusEmotion.id);
           const baseFlowerSize = progress > 0 ? Math.max(36 - 12 * progress, 20 / screenScale) : 36;
