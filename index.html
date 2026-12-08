@@ -709,8 +709,6 @@
           guide.style.opacity = '0';
         });
 
-        itemsForLabels();
-
         if (!fullClockLabelLayout || Math.abs(fullClockLabelLayoutScale - screenScale) > 0.001) {
           fullClockLabelLayout = calculateFullClockLabelLayout(screenScale, angle);
           fullClockLabelLayoutScale = screenScale;
@@ -807,12 +805,7 @@
           'scale(' + scale + ') ' +
           'translate(' + (-centerX) + ' ' + (-centerY) + ')';
         dial.setAttribute('transform', transform);
-        try {
-          updateZoomLayers(progress, scale, angle, translatedCenterY);
-        } catch (error) {
-          document.title = 'Zoom error: ' + error.name + ' ' + error.message;
-          console.error('Error al actualizar el dial', error);
-        }
+        updateZoomLayers(progress, scale, angle, translatedCenterY);
       }
       subdivisionGroup.style.opacity = '0';
       setDialProgress(0);
