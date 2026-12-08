@@ -615,7 +615,7 @@
       document.querySelector('meta[name="description"]').setAttribute('content', titleCase + ': una semana de emociones y uso del móvil, del 29 de octubre al 4 de noviembre de 2026.');
 
       function sizeTitle() {
-        const panelWidth = blanco.getBoundingClientRect().width - window.innerWidth * 0.027;
+        const panelWidth = blanco.getBoundingClientRect().width;
         const probe = document.createElement('canvas').getContext('2d');
         const mobile = window.matchMedia('(max-width: 767px)').matches;
         const usableWidth = mobile ? window.innerWidth * 0.92 : panelWidth;
