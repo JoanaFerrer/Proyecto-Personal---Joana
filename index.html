@@ -1193,9 +1193,20 @@
           event.stopPropagation();
           return;
         }
-        const target = event.target.closest ? event.target.closest('[data-emotion]') : null;
-        if (!target) return;
-        const emotion = emotions.find(function (item) { return item.id === target.getAttribute('data-emotion'); });
+        let target = event.target.closest ? event.target.closest('[data-emotion]') : null;
+        let emotion = target
+          ? emotions.find(function (item) { return item.id === target.getAttribute('data-emotion'); })
+          : null;
+        if (!emotion) {
+          const labelHit = emotions.find(function (item) {
+            const label = emotionLabelGroup.querySelector('.emotion-name[data-emotion="' + item.id + '"]');
+            if (!label || Number(label.style.opacity || 1) < 0.05) return false;
+            const rect = label.getBoundingClientRect();
+            return event.clientX >= rect.left - 8 && event.clientX <= rect.right + 8 &&
+              event.clientY >= rect.top - 8 && event.clientY <= rect.bottom + 8;
+          });
+          emotion = labelHit || null;
+        }
         if (emotion) chooseEmotion(emotion);
       }, true);
 
