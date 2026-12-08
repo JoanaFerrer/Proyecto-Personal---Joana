@@ -1667,6 +1667,23 @@
     }());
   
   </script>
+  <script>
+    // Recalcula la geometría del reloj histórico dentro de esta página anfitriona.
+    (function () {
+      function refreshEmbeddedClock() {
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            window.dispatchEvent(new Event('resize'));
+          });
+        });
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(refreshEmbeddedClock);
+      } else {
+        window.addEventListener('load', refreshEmbeddedClock, { once: true });
+      }
+    }());
+  </script>
 </body>
 </html>
 
