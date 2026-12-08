@@ -28,21 +28,33 @@
     html, body { min-height: 100%; }
     body { margin: 0; background: var(--paper); color: var(--ink); }
     main {
-      display: grid;
-      min-height: 100svh;
-      place-items: center;
-      padding: 8px;
-      overflow: hidden;
+      display: block;
+      width: 100%;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
     }
     .clock-window {
       position: relative;
-      left: calc(50vw - 8px);
-      width: min(110vw, 1584px, calc(100svh * 1.08));
-      transform: translateX(-50%);
-      margin: 0 auto;
+      width: 100%;
+      height: var(--clock-stage-height, 1189px);
+      display: flex;
+      justify-content: center;
+      margin: 0;
       background: var(--paper);
     }
-    #clock { display: block; width: 100%; height: auto; overflow: visible; touch-action: none; cursor: grab; }
+    #clock {
+      display: block;
+      flex: none;
+      width: 1440px;
+      height: 1189px;
+      overflow: visible;
+      touch-action: none;
+      cursor: grab;
+      transform: scale(var(--clock-scale, 1));
+      transform-origin: top center;
+    }
     #clock:active { cursor: grabbing; }
     body[data-view="detail"] #clock { touch-action: pan-y; }
     #emotion-guides { pointer-events: none; }
@@ -152,7 +164,7 @@
       border: 0;
       background: transparent;
       color: var(--ink);
-      font: 14px var(--mono);
+      font: clamp(11px, .9vw, 16px) var(--mono);
       cursor: pointer;
     }
     #back-to-clock:hover { color: var(--accent); }
@@ -186,7 +198,7 @@
     #detail-content .detail-meta {
       margin: 0 0 24px;
       color: var(--muted);
-      font: 12px var(--mono);
+      font: clamp(11px, .9vw, 16px) var(--mono);
       letter-spacing: .12em;
       text-transform: uppercase;
     }
@@ -213,10 +225,10 @@
       position: fixed;
       z-index: 0;
       top: 0;
-      left: 50%;
-      width: min(110vw, 1584px, calc(100svh * 1.08));
-      height: auto;
-      transform: translateX(-50%);
+      left: 0;
+      width: 100vw;
+      height: var(--clock-stage-height, 1189px);
+      transform: none;
       overflow: visible;
       margin: 0;
     }
@@ -340,7 +352,7 @@
     }
     .portada-foto img {
       object-fit: cover;
-      object-position: center 30%;
+      object-position: center 25%;
       transform: scale(1);
       transform-origin: center;
       will-change: transform;
@@ -369,7 +381,7 @@
       inset: 24px 24px auto 24px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      font: 12px/1.2 var(--mono);
+      font: clamp(11px, .9vw, 16px)/1.2 var(--mono);
     }
     .portada-nav a { transition: color .2s ease; }
     .portada-nav a:hover { color: var(--red); }
@@ -385,7 +397,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 24px;
-      font: 13px/1.45 var(--mono);
+      font: clamp(11px, .9vw, 16px)/1.45 var(--mono);
     }
     .portada-datos p { margin: 0; }
     .portada-titulo-wrap {
@@ -396,7 +408,7 @@
     }
     .portada-subtitulo {
       margin: 0 0 1.2vh;
-      font: 13px/1.3 var(--mono);
+      font: clamp(11px, .9vw, 16px)/1.3 var(--mono);
       letter-spacing: -.025em;
     }
     .portada-titulo {
@@ -417,7 +429,7 @@
       top: 18px;
       left: 16px;
       color: white;
-      font: 12px/1 var(--mono);
+      font: clamp(11px, .9vw, 16px)/1 var(--mono);
     }
     .foto-leyenda {
       position: absolute;
@@ -427,7 +439,7 @@
       display: grid;
       gap: 7px;
       color: white;
-      font: 12px/1.25 var(--mono);
+      font: clamp(11px, .9vw, 16px)/1.25 var(--mono);
       mix-blend-mode: difference;
     }
     .foto-leyenda span { display: block; }
@@ -480,23 +492,19 @@
     }
 
     @media (max-width: 599px) {
-      .portada-nav {
-        inset: 24px 24px auto 24px;
-        font-size: 10px;
-      }
+      .portada-nav { inset: 24px 24px auto 24px; }
       .portada-nav a:nth-child(n) { padding-left: 0; }
       .portada-datos {
         top: 49%;
         left: 24px;
         right: 24px;
         gap: 12px;
-        font-size: 11px;
       }
       .portada-titulo-wrap { left: 24px; right: 24px; bottom: 12px; }
-      .portada-subtitulo { margin-bottom: 16px; font-size: 11px; }
+      .portada-subtitulo { margin-bottom: 16px; }
       .portada-titulo { font-size: var(--titulo-size, 36vw); }
-      .foto-indice { top: 14px; left: 14px; font-size: 10px; }
-      .foto-leyenda { top: 50%; left: 8%; font-size: 10px; }
+      .foto-indice { top: 14px; left: 14px; }
+      .foto-leyenda { top: 50%; left: 8%; }
 
     }
     @media (max-width: 767px) {
@@ -506,7 +514,7 @@
       }
       .pregunta-linea { min-height: 13.5vw; gap: 1vw; }
       .pregunta-texto { font-size: 15vw; line-height: .9; }
-      .pregunta-numero { font-size: 12px; }
+      .pregunta-numero { font-size: clamp(11px, .9vw, 16px); }
     }
     @media (prefers-reduced-motion: reduce) {
       .pregunta-texto, .pregunta-numero, .portada-nav a { transition: none; }
@@ -633,7 +641,7 @@
         }
         const maxByHeight = window.innerHeight * (mobile ? 0.17 : 0.45 / 2.05);
         size = Math.min(size, maxByHeight);
-        blanco.style.setProperty('--titulo-size', size + 'px');
+        blanco.style.setProperty('--titulo-size', (size / Math.max(window.innerWidth, 1) * 100) + 'vw');
       }
 
       let frameRequested = false;
@@ -644,7 +652,8 @@
         escena.classList.toggle('is-pinned', window.scrollY >= pinStart && window.scrollY < pregunta.offsetTop);
         blanco.style.width = (50 - 50 * progress) + '%';
         blancoContenido.style.opacity = String(Math.max(0, 1 - progress * 1.6));
-        imagen.style.transform = 'scale(' + (1 + 0.08 * progress) + ')';
+        const panoramic = window.innerWidth / Math.max(window.innerHeight, 1) > 1.8;
+        imagen.style.transform = 'scale(' + (panoramic ? 1 : 1 + 0.08 * progress) + ')';
         updateActiveQuestion();
       }
 
@@ -906,6 +915,14 @@
       const main = document.getElementById('stage');
       const clockWindow = document.getElementById('clock-window');
       const clock = document.getElementById('clock');
+      let viewportClockScale = 1;
+      function updateClockScale() {
+        viewportClockScale = Math.max(window.innerWidth, 1) / 1440;
+        document.documentElement.style.setProperty('--clock-scale', String(viewportClockScale));
+        document.documentElement.style.setProperty('--clock-stage-height', (1189 * viewportClockScale) + 'px');
+      }
+      function getClockScreenScale() { return viewportClockScale; }
+      updateClockScale();
       const dial = document.getElementById('dial');
       const content = document.getElementById('detail-content');
       const averageText = document.querySelector('.average');
@@ -1029,7 +1046,7 @@
           const radians = (emotion.angle + dialAngle + angleOffset) * Math.PI / 180;
           const x = centerX + radius * Math.sin(radians);
           const y = centerY - radius * Math.cos(radians);
-          const size = 45;
+          const size = 45 * screenScale;
           const screenX = clockRect.left + x * screenScale;
           const screenY = clockRect.top + y * screenScale;
           const candidateBox = { left: screenX - size / 2, right: screenX + size / 2,
@@ -1063,7 +1080,7 @@
           tick.setAttribute('y2', outer.y.toFixed(2));
         });
 
-        const screenScale = clock.clientWidth / 1440;
+        const screenScale = getClockScreenScale();
         const clockRect = clock.getBoundingClientRect();
         const guideGroup = document.getElementById('emotion-guides');
         const labelLevels = {
@@ -1105,7 +1122,7 @@
           const fontPx = 18 - 6 * progress;
           label.setAttribute('transform', 'translate(' + hourPosition.userX.toFixed(2) + ' ' + hourPosition.userY.toFixed(2) + ')');
           label.setAttribute('text-anchor', 'middle');
-          label.style.fontSize = (fontPx / Math.max(screenScale, 0.01)) + 'px';
+          label.style.fontSize = fontPx + 'px';
           label.style.opacity = String(opacity);
           label.style.fill = Boolean(focusEmotion && distance < 4) ? 'var(--accent)' : '';
         });
@@ -1150,7 +1167,7 @@
           const opacity = markIsVisible ? 1 - (1 - angularOpacity) * fadeProgress : 0;
           const isSelected = Boolean(focusEmotion && emotion.id === focusEmotion.id);
           const flowerSizePx = (36 - 12 * progress) * (isSelected ? 1.25 : 1);
-          const flowerSize = flowerSizePx / Math.max(screenScale, 0.01);
+          const flowerSize = flowerSizePx;
           flower.setAttribute('x', (labelUserX - flowerSize / 2).toFixed(2));
           flower.setAttribute('y', (labelUserY - flowerSize / 2).toFixed(2));
           flower.setAttribute('width', flowerSize.toFixed(2));
@@ -1159,14 +1176,14 @@
 
           label.classList.toggle('is-selected', isSelected);
           const showName = isSelected || label.classList.contains('is-hover');
-          label.style.fontSize = (12 / Math.max(screenScale, 0.01)) + 'px';
+          label.style.fontSize = '12px';
           label.style.opacity = showName ? String(opacity) : '0';
           label.style.pointerEvents = 'none';
           label.setAttribute('text-anchor', 'middle');
           label.setAttribute('transform', 'translate(' + labelUserX.toFixed(2) + ' ' +
-            (labelUserY + flowerSize / 2 + 14 / Math.max(screenScale, 0.01)).toFixed(2) + ')');
+            (labelUserY + flowerSize / 2 + 14).toFixed(2) + ')');
 
-          const hitSize = (flowerSizePx + 20) / Math.max(screenScale, 0.01);
+          const hitSize = flowerSizePx + 20;
           hit.style.opacity = String(opacity);
           hit.style.pointerEvents = opacity > 0.01 ? 'all' : 'none';
           hit.setAttribute('x', (labelUserX - hitSize / 2).toFixed(2));
@@ -1174,8 +1191,8 @@
           hit.setAttribute('width', hitSize.toFixed(2));
           hit.setAttribute('height', hitSize.toFixed(2));
           dot.setAttribute('cx', labelUserX.toFixed(2));
-          dot.setAttribute('cy', (labelUserY + flowerSize / 2 + 4 / Math.max(screenScale, 0.01)).toFixed(2));
-          dot.setAttribute('r', (2.5 / Math.max(screenScale, 0.01)).toFixed(2));
+          dot.setAttribute('cy', (labelUserY + flowerSize / 2 + 4).toFixed(2));
+          dot.setAttribute('r', '2.5');
           dot.style.opacity = isSelected && markIsVisible ? '1' : '0';
 
           let guide = guideGroup.querySelector('[data-emotion="' + emotion.id + '"]');
@@ -1189,7 +1206,7 @@
               'stroke-width': '1'
             }, guideGroup);
           }
-          const gapFromFlower = 12 / Math.max(screenScale * scale, 0.01);
+          const gapFromFlower = 12 / Math.max(scale, 0.01);
           const guideEndRadius = Math.max(markRadius + 1, labelRadius - flowerSize / (2 * scale));
           const guideStartRadius = Math.max(markRadius, guideEndRadius - gapFromFlower);
           const guideStartX = centerX + guideStartRadius * scale * Math.sin(liveRadians);
@@ -1211,7 +1228,7 @@
         const scale = 1 + 2 * progress;
         const angle = typeof angleOverride === 'number' ? angleOverride : currentDialAngle;
         currentDialAngle = angle;
-        const screenScale = clock.clientWidth / 1440;
+        const screenScale = getClockScreenScale();
         const targetCenterY = detailArcTop / Math.max(screenScale, 0.01) + tickRadius * targetScale;
         const translatedCenterY = centerY + (targetCenterY - centerY) * progress;
         const transform =
@@ -1225,6 +1242,7 @@
       subdivisionGroup.style.opacity = '0';
       setDialProgress(0);
       window.addEventListener('resize', function () {
+        updateClockScale();
         fullClockLabelLayout = null;
         if (!animating) {
           setDialProgress(body.dataset.view === 'detail' ? 1 : 0, currentDialAngle);
@@ -1473,7 +1491,7 @@
 
       function pointerAngle(event, progress) {
         const local = pointerPosition(event);
-        const screenScale = clock.clientWidth / 1440;
+        const screenScale = getClockScreenScale();
         const dialCenterY = centerY + ((detailArcTop / Math.max(screenScale, 0.01) + tickRadius * targetScale) - centerY) * progress;
         return Math.atan2(local.x - centerX, -(local.y - dialCenterY)) * 180 / Math.PI;
       }
@@ -1605,7 +1623,7 @@
             if (moved >= 4) state.ignored = true;
             return;
           }
-          const screenScale = clock.clientWidth / 1440;
+          const screenScale = getClockScreenScale();
           const zoom = 1 + 2 * state.progress;
           const nextAngle = state.startRotation +
             dx / (tickRadius * zoom * Math.max(screenScale, 0.01)) * 180 / Math.PI;
