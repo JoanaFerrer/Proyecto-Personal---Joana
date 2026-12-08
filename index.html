@@ -35,7 +35,7 @@
     .clock-window {
       position: relative;
       left: calc(50vw - 8px);
-      width: min(110vw, 1584px, calc(100svh * 1.2));
+      width: min(110vw, 1584px, calc(100svh * 1.08));
       transform: translateX(-50%);
       margin: 0 auto;
       background: var(--paper);
@@ -212,7 +212,7 @@
       z-index: 0;
       top: 0;
       left: 50%;
-      width: min(110vw, 1584px, calc(100svh * 1.2));
+      width: min(110vw, 1584px, calc(100svh * 1.08));
       height: auto;
       transform: translateX(-50%);
       overflow: visible;
@@ -638,17 +638,17 @@
 
       function calculateFullClockLabelLayout(screenScale, dialAngle) {
         const placements = {
-          emocion: { level: 0, offset: -6 },
+          emocion: { level: 0, offset: -8 },
           felicidad: { level: 1, offset: 0 },
-          calma: { level: 2, offset: 6 },
+          calma: { level: 2, offset: 12 },
           agotamiento: { level: 0, offset: 6 },
           indiferencia: { level: 2, offset: -6 },
           agobio: { level: 0, offset: 6 },
           alegria: { level: 2, offset: -6 },
-          temor: { level: 0, offset: 0 },
-          desesperanza: { level: 2, offset: 6 },
-          desanimo: { level: 1, offset: 0 },
-          irritacion: { level: 0, offset: -6 },
+          temor: { level: 0, offset: -6 },
+          desesperanza: { level: 1, offset: 6 },
+          desanimo: { level: 2, offset: -6 },
+          irritacion: { level: 3, offset: 6 },
           diversion: { level: 0, offset: -6 }
         };
         const gap = 8;
@@ -665,7 +665,7 @@
         }
         emotions.forEach(function (emotion) {
           const placement = placements[emotion.id];
-          const radius = tickRadius + (24 + placement.level * 15) / Math.max(screenScale, 0.01);
+          const radius = tickRadius + 90 + placement.level * (16 / Math.max(screenScale, 0.01));
           const angleOffset = placement.offset;
           const radians = (emotion.angle + dialAngle + angleOffset) * Math.PI / 180;
           const x = centerX + radius * Math.sin(radians);
