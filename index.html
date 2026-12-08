@@ -920,6 +920,9 @@
       let selectedEmotion = null;
       let currentDialAngle = 0;
       let returnRotation = 0;
+      let emotionScrollStart = 0;
+      let returnScrollTop = 0;
+      let scrollFocusAttached = false;
       let animating = false;
       let pointerState = null;
       let selectionTimer = 0;
@@ -1285,15 +1288,26 @@
         selectedEmotion = null;
         applySelectedEmotion();
         clockWindow.removeAttribute('style');
-        clock.style.filter = '';
-        clock.style.opacity = '';
-        window.scrollTo(0, 0);
+        clock.style.filter = 'blur(0px)';
+        clock.style.opacity = '1';
         content.hidden = true;
         content.setAttribute('aria-hidden', 'true');
         content.removeAttribute('style');
-        setDialProgress(0, returnRotation);
+        currentDialAngle = 0;
+        returnRotation = 0;
+        setDialProgress(0, 0);
+        window.scrollTo({ top: returnScrollTop, behavior: 'smooth' });
         backButton.blur();
         animating = false;
+      }
+
+      function stopEmotionScrollTracking() {
+        if (scrollFocusAttached) {
+          window.removeEventListener('scroll', updateClockFocus);
+          scrollFocusAttached = false;
+        }
+        clock.style.filter = 'blur(0px)';
+        clock.style.opacity = '1';
       }
 
       function normalizeAngle(value) {
@@ -1319,8 +1333,12 @@
         const startedAt = performance.now();
         const fromAngle = currentDialAngle;
         if (toDetail) {
-          returnRotation = currentDialAngle;
+          returnRotation = 0;
+          clock.style.filter = 'blur(0px)';
+          clock.style.opacity = '1';
           body.style.setProperty('--arc-height', arcHeight + 'px');
+        } else {
+          stopEmotionScrollTracking();
         }
         const targetRotation = toDetail
           ? nearestEquivalent(-selectedEmotion.angle, fromAngle)
@@ -1407,6 +1425,12 @@
           return;
         }
         if (body.dataset.view !== 'clock') return;
+        const clockSection = document.getElementById('reloj');
+        returnScrollTop = clockSection.getBoundingClientRect().top + window.scrollY;
+        emotionScrollStart = window.scrollY;
+        stopEmotionScrollTracking();
+        window.addEventListener('scroll', updateClockFocus, { passive: true });
+        scrollFocusAttached = true;
         window.clearTimeout(selectionTimer);
         body.removeAttribute('data-preview');
         updateEmotionContent(emotion);
@@ -1659,11 +1683,11 @@
 
       function updateClockFocus() {
         if (body.dataset.view !== 'detail') return;
-        const progress = Math.max(0, Math.min(1, window.scrollY / 400));
+        const localScroll = Math.max(0, window.scrollY - emotionScrollStart);
+        const progress = Math.max(0, Math.min(1, localScroll / 400));
         clock.style.filter = 'blur(' + (progress * 10) + 'px)';
         clock.style.opacity = String(1 - progress * 0.65);
       }
-      window.addEventListener('scroll', updateClockFocus, { passive: true });
     }());
   
   </script>
