@@ -66,6 +66,7 @@
     #emotion-guides { pointer-events: none; }
     #emotion-labels .emotion-name { pointer-events: all; cursor: pointer; }
     #emotion-labels .emotion-hit { fill: transparent; stroke: transparent; pointer-events: all; cursor: pointer; }
+    /* SVG paint order is explicit: dial marks, hour labels, then emotion flowers. */
     body[data-view="detail"] #detail-content { pointer-events: none !important; background: transparent !important; }
     body[data-view="detail"] #detail-content .detail-meta,
     body[data-view="detail"] #detail-content h1,
@@ -254,7 +255,7 @@
     }
     body[data-view="detail"] .clock-window {
       position: fixed;
-      z-index: 0;
+      z-index: 10;
       top: 0;
       left: 0;
       width: 100vw;
@@ -262,14 +263,10 @@
       transform: none;
       overflow: visible;
       margin: 0;
-      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
-      mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
-      -webkit-mask-size: 100% 100%;
-      mask-size: 100% 100%;
-      -webkit-mask-repeat: no-repeat;
-      mask-repeat: no-repeat;
+      background: transparent;
     }
     body[data-view="detail"] #clock { overflow: visible; pointer-events: auto; }
+    /* The fixed clock window stays unmasked; masking it also faded flowers and hour numbers. */
     body[data-view="detail"] #back-to-clock { display: block; }
     body[data-view="detail"] #detail-content,
     body[data-view="transitioning"] #detail-content,
@@ -277,7 +274,6 @@
       padding: calc(var(--arc-height, 200px) + 180px) 0 90px;
     }
     body[data-view="detail"] #detail-content { display: block; }
-    body[data-view="detail"] .clock-window { z-index: 0; }
     .emotion-opening {
       position: relative;
       width: 100%;
