@@ -606,6 +606,110 @@
     .pregunta-linea.is-active .pregunta-texto,
     .pregunta-linea.is-active .pregunta-numero { color: #000; }
 
+    #dias {
+      padding: 48px 24px 72px;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .dias-encabezado {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+      margin: 0 0 28px;
+      font: 400 13px/1.35 var(--font-mono);
+    }
+    .dias-encabezado p { margin: 0; }
+    .dias-titulo { flex: 0 0 auto; }
+    .dias-descripcion { flex: 1 1 auto; }
+    .dias-leyenda { flex: 0 0 auto; color: var(--muted); }
+    .dias-fila {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      width: 100%;
+    }
+    .dia-tarjeta {
+      appearance: none;
+      flex: 0 0 calc((100vw - 48px - 72px) / 7);
+      width: calc((100vw - 48px - 72px) / 7);
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+      scroll-snap-align: start;
+    }
+    .dia-foto {
+      position: relative;
+      width: 100%;
+      height: var(--dia-altura, 22vh);
+      margin: 0 0 12px;
+      overflow: visible;
+    }
+    .dia-foto-arte {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #281a1d;
+      transition: transform .25s ease, filter .25s ease;
+      transform-origin: center top;
+    }
+    .dia-foto-arte img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 25%;
+      filter: grayscale(1) contrast(1.12) brightness(1.1);
+    }
+    .dia-capa { position: absolute; inset: 0; pointer-events: none; }
+    .dia-capa-color {
+      background: linear-gradient(135deg, rgb(112,52,104) 0%, rgb(170,98,88) 55%, rgb(228,164,118) 100%);
+      mix-blend-mode: color;
+      opacity: .92;
+    }
+    .dia-capa-sombras { background: rgb(80,20,50); mix-blend-mode: multiply; opacity: .3; }
+    .dia-capa-luz {
+      background: radial-gradient(circle at 70% 30%, rgb(255,210,150), transparent 60%);
+      mix-blend-mode: soft-light;
+      opacity: .35;
+    }
+    .dia-capa-grano {
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+      opacity: .25;
+    }
+    .dia-pie {
+      display: grid;
+      gap: 4px;
+      font: 400 12px/1.25 var(--font-mono);
+    }
+    .dia-pie strong { font-weight: 500; text-transform: uppercase; }
+    .dia-tarjeta:hover .dia-foto-arte,
+    .dia-tarjeta:focus-visible .dia-foto-arte {
+      transform: scale(1.03);
+      filter: brightness(1.08);
+    }
+    .dia-tarjeta:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
+    @media (max-width: 700px) {
+      #dias { padding-inline: 24px; }
+      .dias-encabezado { display: grid; grid-template-columns: 1fr; gap: 6px; }
+      .dias-fila {
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        padding: 0 3px 12px;
+        margin: 0 -3px;
+      }
+      .dias-fila::-webkit-scrollbar { display: none; }
+      .dia-tarjeta { flex-basis: 38vw; width: 38vw; }
+    }
+
     #reloj {
       min-height: 100vh;
       background: var(--paper);
@@ -661,7 +765,7 @@
   <nav class="portada-nav" aria-label="Navegación principal" data-tema="claro">
     <a href="#portada" data-destino="portada">Inicio</a>
     <a href="#pregunta" data-destino="pregunta">Pregunta</a>
-    <a href="#reloj" data-destino="reloj">Reloj</a>
+    <a href="#dias" data-destino="dias">Días</a>
     <a href="#contacto" data-destino="contacto">Contacto</a>
   </nav>
   <div class="site-page">
@@ -705,7 +809,18 @@
       </div>
     </section>
 
+    <section id="dias" aria-label="Datos de cada día de la semana" data-tema="claro">
+      <header class="dias-encabezado">
+        <p class="dias-titulo">(02) Días</p>
+        <p class="dias-descripcion">Cada foto mide lo que dura el móvil ese día</p>
+        <p class="dias-leyenda">Más larga = más horas de móvil</p>
+      </header>
+      <div class="dias-fila" id="dias-fila" aria-label="Siete días de registro"></div>
+    </section>
+
     <section id="reloj" aria-label="Reloj de emociones" data-tema="claro">
+      <div id="clock-mount"></div>
+      <template id="clock-template">
 <main id="stage" aria-label="Reloj emocional de 24 horas">
     <div class="clock-window" id="clock-window">
       <svg id="clock" viewBox="0 0 1440 1189" role="img" aria-labelledby="clock-title clock-description">
@@ -750,12 +865,14 @@
       </section>
     </article>
   </main>
+      </template>
   </section>
     <section id="contacto" aria-label="Contacto" data-tema="claro">
       <h2>Contacto</h2>
       <a href="mailto:tu-correo@ejemplo.com">tu-correo@ejemplo.com</a>
     </section>
   </div>
+  <script src="data/dias.js"></script>
   <script>
     (function () {
       const NOMBRE = 'EMO TIME';
@@ -769,6 +886,53 @@
       const nav = document.querySelector('.portada-nav');
       const navLinks = Array.from(nav.querySelectorAll('a[data-destino]'));
       const seccionesNav = navLinks.map(function (link) { return document.getElementById(link.dataset.destino); });
+      const diasFila = document.getElementById('dias-fila');
+      const dias = Array.isArray(window.DIAS) ? window.DIAS : [];
+      const mobileMinutes = dias.map(function (day) { return day.minutosMovil; });
+      const shortestDay = Math.min.apply(null, mobileMinutes);
+      const longestDay = Math.max.apply(null, mobileMinutes);
+      function formatMobileDuration(minutes) {
+        const hours = Math.floor(minutes / 60);
+        const remainder = minutes % 60;
+        return String(hours).padStart(2, '0') + ' h ' + String(remainder).padStart(2, '0') + ' min';
+      }
+      dias.forEach(function (day) {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'dia-tarjeta';
+        card.dataset.dia = day.id;
+        card.setAttribute('aria-label', day.nombre + ' ' + day.fecha + ', ' + formatMobileDuration(day.minutosMovil) + ' de móvil');
+        const ratio = longestDay === shortestDay ? 0 : (day.minutosMovil - shortestDay) / (longestDay - shortestDay);
+        card.style.setProperty('--dia-altura', (22 + ratio * 30) + 'vh');
+
+        const photo = document.createElement('span');
+        photo.className = 'dia-foto';
+        const art = document.createElement('span');
+        art.className = 'dia-foto-arte';
+        const image = document.createElement('img');
+        image.src = day.foto || 'assets/portada.jpg';
+        image.alt = '';
+        image.loading = 'lazy';
+        image.draggable = false;
+        art.appendChild(image);
+        ['color', 'sombras', 'luz', 'grano'].forEach(function (layer) {
+          const overlay = document.createElement('span');
+          overlay.className = 'dia-capa dia-capa-' + layer;
+          art.appendChild(overlay);
+        });
+        photo.appendChild(art);
+
+        const caption = document.createElement('span');
+        caption.className = 'dia-pie';
+        const label = document.createElement('strong');
+        label.textContent = day.nombre + ' ' + day.fecha;
+        const duration = document.createElement('span');
+        duration.textContent = formatMobileDuration(day.minutosMovil);
+        caption.append(label, duration);
+        card.append(photo, caption);
+        card.addEventListener('click', function () { console.log(day.id); });
+        diasFila.appendChild(card);
+      });
       const lineasNombre = NOMBRE.trim().split(/\s+/);
       const titleCase = NOMBRE.toLowerCase().replace(/\b\p{L}/gu, function (letter) { return letter.toUpperCase(); });
       document.getElementById('nombre-linea-1').textContent = lineasNombre[0] || NOMBRE;
@@ -814,7 +978,7 @@
         let tema = 'claro';
         const scroll = window.scrollY;
         const emotionOpen = ['detail', 'transitioning', 'returning'].includes(document.body.dataset.view);
-        const limite = document.getElementById('reloj').offsetTop - window.innerHeight * 0.1;
+        const limite = document.getElementById('dias').offsetTop - window.innerHeight * 0.1;
         nav.classList.toggle('is-hidden', emotionOpen || scroll >= limite);
         if (emotionOpen) {
           tema = 'claro';
@@ -884,8 +1048,12 @@
     }());
   </script>
   <script>
-
-    (function () {
+    function montarReloj(contenedor, datos) {
+      const template = document.getElementById('clock-template');
+      if (!contenedor || !template) return null;
+      contenedor.appendChild(template.content.cloneNode(true));
+      const datosReloj = datos || {};
+      (function () {
       const NS = 'http://www.w3.org/2000/svg';
       const centerX = 720;
       const centerY = 470;
@@ -893,7 +1061,7 @@
       const hourLabelRadius = 392;
       const targetScale = 3;
       const detailArcTop = 200;
-      const hourlyUse = [44,52,50,39,22,1,0,3,27,31,35,37,39,29,33,32,35,48,39,36,39,23,26,30];
+      const hourlyUse = Array.isArray(datosReloj.minutosMovilPorHora) ? datosReloj.minutosMovilPorHora : [44,52,50,39,22,1,0,3,27,31,35,37,39,29,33,32,35,48,39,36,39,23,26,30];
       const emotions = [
         { id: 'emocion', name: 'Emoción', angle: 0, x: 665, y: 112, anchor: 'end', gx: 681, gy: 98, color: '#A5C93D' },
         { id: 'felicidad', name: 'Felicidad', angle: 2, x: 840, y: 154, anchor: 'start', gx: 824, gy: 137, color: '#F2D44A' },
@@ -2014,8 +2182,10 @@
       }, { passive: false, capture: true });
       window.addEventListener('touchend', function () { emotionTouchY = null; }, { passive: true, capture: true });
       window.addEventListener('touchcancel', function () { emotionTouchY = null; }, { passive: true, capture: true });
-    }());
-  
+      }());
+      return contenedor;
+    }
+    montarReloj(document.getElementById('clock-mount'), window.DATOS_SEMANA);
   </script>
 </body>
 </html>
