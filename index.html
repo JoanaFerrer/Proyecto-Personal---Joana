@@ -166,6 +166,12 @@
       text-transform: uppercase;
       letter-spacing: -.025em;
     }
+    .average-caption {
+      fill: var(--muted);
+      font: 400 13px var(--font-mono);
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
     .accent-dot { fill: var(--accent); }
     #back-to-clock {
       display: none;
@@ -705,10 +711,81 @@
       filter: brightness(1.08);
     }
     .dia-tarjeta:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
+    .day-overlay {
+      position: fixed;
+      z-index: 500;
+      inset: 0;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .3s ease, visibility 0s linear .3s;
+    }
+    .day-overlay.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity .3s ease;
+    }
+    .day-overlay-header {
+      position: absolute;
+      z-index: 50;
+      top: 24px;
+      left: 24px;
+      right: 24px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      font: 400 13px/1.3 var(--font-mono);
+      pointer-events: none;
+      transition: opacity .15s ease;
+    }
+    .day-overlay-header button {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .day-overlay-header button:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .day-overlay-title { text-align: right; }
+    .day-clock-mount {
+      position: absolute;
+      top: calc(50% - var(--clock-stage-height, 1189px) / 2);
+      left: 0;
+      right: 0;
+    }
+    .day-example {
+      position: absolute;
+      z-index: 50;
+      left: 24px;
+      bottom: 20px;
+      margin: 0;
+      color: var(--muted);
+      font: 400 11px/1.3 var(--font-mono);
+    }
+    body[data-view="detail"] .day-overlay-header,
+    body[data-view="transitioning"] .day-overlay-header,
+    body[data-view="returning"] .day-overlay-header,
+    body[data-view="detail"] .day-example,
+    body[data-view="transitioning"] .day-example,
+    body[data-view="returning"] .day-example { opacity: 0; pointer-events: none; }
+    body[data-day-open="true"] .portada-nav { opacity: 0; visibility: hidden; pointer-events: none; }
+    body[data-view="detail"] #day-overlay .day-overlay-header,
+    body[data-view="detail"] #day-overlay .day-example { opacity: 0; pointer-events: none; }
     @media (min-width: 600px) and (max-width: 899px) {
       .dia-pie { font-size: 11px; }
     }
     @media (max-width: 599px) {
+      .day-overlay-header { top: 16px; left: 16px; right: 16px; gap: 8px; font-size: 12px; }
+      .day-overlay-title { white-space: nowrap; }
+      .day-example { left: 16px; bottom: 14px; }
       #dias { padding-top: 24px; padding-right: 0; }
       .dias-encabezado { display: grid; grid-template-columns: 1fr; gap: 6px; }
       .dias-fila {
@@ -851,6 +928,7 @@
         <g id="emotion-labels"></g>
         <circle class="accent-dot" cx="720" cy="430" r="5"></circle>
         <text class="average" x="720" y="505">EMO TIME</text>
+        <text class="average-caption" x="720" y="552"></text>
         <text class="project-name clock-gutter" x="24" y="48">(03)</text>
         <text class="clock-section-title clock-gutter" x="24" y="68">Reloj de emociones</text>
         <text class="project-name clock-gutter" x="24" y="96">Entre horas</text>
@@ -886,7 +964,15 @@
       <a href="mailto:tu-correo@ejemplo.com">tu-correo@ejemplo.com</a>
     </section>
   </div>
-  <script src="data/dias.js?v=step1-adjustments"></script>
+  <section class="day-overlay" id="day-overlay" aria-label="Reloj del día" aria-hidden="true" inert>
+    <header class="day-overlay-header">
+      <button id="back-to-days" type="button">← Volver a los días</button>
+      <span class="day-overlay-title" id="day-overlay-title">(02) JUE 29 OCT</span>
+    </header>
+    <div class="day-clock-mount" id="day-clock-mount"></div>
+    <p class="day-example" id="day-example" hidden>Datos de ejemplo</p>
+  </section>
+  <script src="data/dias.js?v=step2-day-clocks"></script>
   <script>
     (function () {
       const NOMBRE = 'EMO TIME';
@@ -901,6 +987,12 @@
       const navLinks = Array.from(nav.querySelectorAll('a[data-destino]'));
       const seccionesNav = navLinks.map(function (link) { return document.getElementById(link.dataset.destino); });
       const diasFila = document.getElementById('dias-fila');
+      const dayOverlay = document.getElementById('day-overlay');
+      const dayClockMount = document.getElementById('day-clock-mount');
+      const dayOverlayTitle = document.getElementById('day-overlay-title');
+      const dayExample = document.getElementById('day-example');
+      let activeDay = null;
+      let dayCloseTimer = 0;
       const dias = Array.isArray(window.DIAS) ? window.DIAS : [];
       const mobileMinutes = dias.map(function (day) { return day.minutosMovil; });
       const shortestDay = Math.min.apply(null, mobileMinutes);
@@ -949,8 +1041,55 @@
         duration.textContent = formatMobileDuration(day.minutosMovil);
         caption.append(label, duration);
         card.append(photo, caption);
-        card.addEventListener('click', function () { console.log(day.id); });
+        card.addEventListener('click', function () { openDayLayer(day); });
         diasFila.appendChild(card);
+      });
+      function openDayLayer(day) {
+        if (activeDay || typeof window.montarReloj !== 'function') return;
+        window.clearTimeout(dayCloseTimer);
+        activeDay = day;
+        window.acquirePageLayer('day');
+        document.body.dataset.dayOpen = 'true';
+        document.body.dataset.activeClock = 'day-clock-mount';
+        dayOverlayTitle.textContent = '(02) ' + day.nombre + ' ' + day.fecha;
+        dayExample.hidden = !day.datosEjemplo;
+        if (dayClockMount.destroyClock) dayClockMount.destroyClock();
+        dayClockMount.replaceChildren();
+        window.montarReloj(dayClockMount, {
+          minutosMovil: day.minutosMovil,
+          minutosPorHora: day.minutosPorHora,
+          emociones: day.emociones,
+          datosEjemplo: day.datosEjemplo
+        });
+        dayOverlay.inert = false;
+        dayOverlay.setAttribute('aria-hidden', 'false');
+        requestAnimationFrame(function () { dayOverlay.classList.add('is-open'); });
+      }
+      function closeDayLayer() {
+        if (!activeDay || document.body.dataset.view !== 'clock') return;
+        activeDay = null;
+        dayOverlay.classList.remove('is-open');
+        dayOverlay.inert = true;
+        dayOverlay.setAttribute('aria-hidden', 'true');
+        document.body.removeAttribute('data-day-open');
+        document.body.dataset.activeClock = 'clock-mount';
+        dayCloseTimer = window.setTimeout(function () {
+          if (dayClockMount.destroyClock) dayClockMount.destroyClock();
+          dayClockMount.replaceChildren();
+          window.releasePageLayer('day');
+        }, 320);
+      }
+      document.getElementById('back-to-days').addEventListener('click', closeDayLayer);
+      document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape') return;
+        if (['transitioning', 'returning'].includes(document.body.dataset.view)) return;
+        if (document.body.dataset.view === 'detail') {
+          const activeMount = document.body.dataset.activeClock === 'day-clock-mount' ? dayClockMount : document.getElementById('clock-mount');
+          const emotionBack = activeMount.querySelector('#back-to-clock');
+          if (emotionBack) emotionBack.click();
+        } else {
+          closeDayLayer();
+        }
       });
       function updateDayHeights() {
         const range = window.matchMedia('(max-width: 599px)').matches ? 18 : 30;
@@ -1007,7 +1146,7 @@
         const scroll = window.scrollY;
         const emotionOpen = ['detail', 'transitioning', 'returning'].includes(document.body.dataset.view);
         const limite = document.getElementById('dias').getBoundingClientRect().top + scroll;
-        nav.classList.toggle('is-hidden', emotionOpen || scroll >= limite);
+        nav.classList.toggle('is-hidden', emotionOpen || document.body.dataset.dayOpen === 'true' || scroll >= limite);
         if (emotionOpen) {
           tema = 'claro';
         } else if (scroll < 300) {
@@ -1076,10 +1215,42 @@
     }());
   </script>
   <script>
+    (function () {
+      const locks = new Set();
+      let savedScrollY = 0;
+      window.acquirePageLayer = function (key) {
+        if (locks.has(key)) return;
+        if (locks.size === 0) {
+          savedScrollY = window.scrollY;
+          document.body.style.overflow = 'hidden';
+          document.documentElement.style.overflow = 'hidden';
+        }
+        locks.add(key);
+      };
+      window.releasePageLayer = function (key) {
+        locks.delete(key);
+        if (locks.size > 0) return;
+        document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
+        window.scrollTo(0, savedScrollY);
+      };
+    }());
+
     function montarReloj(contenedor, datos) {
       const template = document.getElementById('clock-template');
       if (!contenedor || !template) return null;
       contenedor.appendChild(template.content.cloneNode(true));
+      const byId = function (id) { return contenedor.querySelector('#' + id); };
+      const query = function (selector) { return contenedor.querySelector(selector); };
+      const queryAll = function (selector) { return contenedor.querySelectorAll(selector); };
+      window.__clockInstanceCount = (window.__clockInstanceCount || 0) + 1;
+      const clockInstanceId = contenedor.id || ('clock-instance-' + window.__clockInstanceCount);
+      const emotionLockToken = 'emotion:' + clockInstanceId;
+      const mountController = new AbortController();
+      const mountSignal = mountController.signal;
+      if (!document.body.dataset.activeClock) document.body.dataset.activeClock = clockInstanceId;
+      function isActiveClock() { return document.body.dataset.activeClock === clockInstanceId; }
+      contenedor.destroyClock = function () { mountController.abort(); };
       const datosReloj = datos || {};
       (function () {
       const NS = 'http://www.w3.org/2000/svg';
@@ -1089,8 +1260,9 @@
       const hourLabelRadius = 392;
       const targetScale = 3;
       const detailArcTop = 200;
-      const hourlyUse = Array.isArray(datosReloj.minutosMovilPorHora) ? datosReloj.minutosMovilPorHora : [44,52,50,39,22,1,0,3,27,31,35,37,39,29,33,32,35,48,39,36,39,23,26,30];
-      const emotions = [
+      const hourlyUse = Array.isArray(datosReloj.minutosPorHora) ? datosReloj.minutosPorHora :
+        (Array.isArray(datosReloj.minutosMovilPorHora) ? datosReloj.minutosMovilPorHora : [44,52,50,39,22,1,0,3,27,31,35,37,39,29,33,32,35,48,39,36,39,23,26,30]);
+      const emotionCatalog = [
         { id: 'emocion', name: 'Emoción', angle: 0, x: 665, y: 112, anchor: 'end', gx: 681, gy: 98, color: '#A5C93D' },
         { id: 'felicidad', name: 'Felicidad', angle: 2, x: 840, y: 154, anchor: 'start', gx: 824, gy: 137, color: '#F2D44A' },
         { id: 'calma', name: 'Calma', angle: 5, x: 790, y: 45, anchor: 'start', gx: 778, gy: 59, color: '#B7AEE6' },
@@ -1104,6 +1276,27 @@
         { id: 'irritacion', name: 'Irritación', angle: 298, x: 420, y: 230, anchor: 'start', gx: 398, gy: 245, color: '#B3261E' },
         { id: 'diversion', name: 'Diversión', angle: 330, x: 500, y: 90, anchor: 'end', gx: 519, gy: 106, color: '#6FB04A' }
       ];
+      const emotions = Array.isArray(datosReloj.emociones)
+        ? datosReloj.emociones.map(function (entry, index) {
+          const base = emotionCatalog.find(function (item) { return item.name === entry.emocion; });
+          if (!base) return null;
+          const angle = (((Number(entry.hora) || 0) % 24) + 24) % 24 * 15;
+          const labelPoint = point(tickRadius + 65, angle);
+          return Object.assign({}, base, {
+            id: base.id + '-entry-' + index,
+            baseId: base.id,
+            angle: angle,
+            x: labelPoint.x,
+            y: labelPoint.y,
+            gx: labelPoint.x,
+            gy: labelPoint.y,
+            anchor: labelPoint.x < centerX ? 'end' : 'start',
+            hora: Number(entry.hora) || 0,
+            inventada: Boolean(entry.inventada)
+          });
+        }).filter(Boolean)
+        : emotionCatalog;
+      function baseEmotionId(emotion) { return emotion.baseId || emotion.id; }
       const flowerRadialOffset = {
         emocion: 0, felicidad: 34, calma: 12, agotamiento: 0,
         indiferencia: 38, agobio: 12, alegria: 46, temor: 0,
@@ -1140,7 +1333,7 @@
         return element;
       }
 
-      const subdivisionGroup = document.getElementById('subdivision-ticks');
+      const subdivisionGroup = byId('subdivision-ticks');
       for (let hour = 0; hour < 24; hour += 1) {
         for (let quarter = 0; quarter < 4; quarter += 1) {
           for (let subdivision = 1; subdivision <= 3; subdivision += 1) {
@@ -1160,7 +1353,7 @@
         }
       }
 
-      const tickGroup = document.getElementById('ticks');
+      const tickGroup = byId('ticks');
       for (let hour = 0; hour < 24; hour += 1) {
         for (let quarter = 0; quarter < 4; quarter += 1) {
           const angle = hour * 15 + quarter * 3.75;
@@ -1177,11 +1370,11 @@
         }
       }
 
-      const hourGroup = document.getElementById('hours');
-      const emotionLabelGroup = document.getElementById('emotion-labels');
-      const hourMarkGroup = document.getElementById('hour-marks');
+      const hourGroup = byId('hours');
+      const emotionLabelGroup = byId('emotion-labels');
+      const hourMarkGroup = byId('hour-marks');
       const emotionFlowerImages = {};
-      const defs = svgElement('defs', {}, document.getElementById('clock'));
+      const defs = svgElement('defs', {}, byId('clock'));
       emotions.forEach(function (emotion) {
         const rgb = emotion.color.match(/[A-Fa-f0-9]{2}/g).map(function (part) { return parseInt(part, 16); });
         const dark = rgb.map(function (channel) { return channel * 0.55; });
@@ -1194,7 +1387,7 @@
           delta[2] * 0.2126, delta[2] * 0.7152, delta[2] * 0.0722, 0, base[2],
           0, 0, 0, 1, 0
         ].join(' ');
-        const filter = svgElement('filter', { id: 'flower-tint-' + emotion.id, 'color-interpolation-filters': 'sRGB' }, defs);
+        const filter = svgElement('filter', { id: 'flower-tint-' + clockInstanceId + '-' + emotion.id, 'color-interpolation-filters': 'sRGB' }, defs);
         svgElement('feColorMatrix', { type: 'matrix', values: matrix }, filter);
       });
 
@@ -1224,7 +1417,7 @@
         label.textContent = String(hour);
       }
 
-      const emotionGroup = document.getElementById('emotions');
+      const emotionGroup = byId('emotions');
       emotions.forEach(function (emotion) {
         const marker = svgElement('g', {
           class: 'emotion-marker',
@@ -1284,7 +1477,7 @@
           x: '0', y: '0', width: '36', height: '36',
           preserveAspectRatio: 'xMidYMid meet',
           href: 'assets/flor.png',
-          filter: 'url(#flower-tint-' + emotion.id + ')'
+          filter: 'url(#flower-tint-' + clockInstanceId + '-' + emotion.id + ')'
         }, emotionLabelGroup);
         svgElement('title', {}, flower).textContent = emotion.name;
         const flowerDot = svgElement('circle', {
@@ -1322,9 +1515,9 @@
       });
 
       const body = document.body;
-      const main = document.getElementById('stage');
-      const clockWindow = document.getElementById('clock-window');
-      const clock = document.getElementById('clock');
+      const main = byId('stage');
+      const clockWindow = byId('clock-window');
+      const clock = byId('clock');
       let viewportClockScale = 1;
       function updateClockScale() {
         viewportClockScale = Math.max(window.innerWidth, 1) / 1440;
@@ -1333,11 +1526,21 @@
       }
       function getClockScreenScale() { return viewportClockScale; }
       updateClockScale();
-      const dial = document.getElementById('dial');
-      const content = document.getElementById('detail-content');
-      const averageText = document.querySelector('.average');
-      const accentDot = document.querySelector('.accent-dot');
-      const backButton = document.getElementById('back-to-clock');
+      const dial = byId('dial');
+      const content = byId('detail-content');
+      const averageText = query('.average');
+      const averageCaption = query('.average-caption');
+      const accentDot = query('.accent-dot');
+      const backButton = byId('back-to-clock');
+      const dailyClock = Number.isFinite(Number(datosReloj.minutosMovil));
+      function formatClockDuration(minutes) {
+        const rounded = Math.round(Number(minutes) || 0);
+        return String(Math.floor(rounded / 60)) + ' h ' + String(rounded % 60).padStart(2, '0') + ' min';
+      }
+      if (dailyClock) {
+        averageText.textContent = formatClockDuration(datosReloj.minutosMovil);
+        averageCaption.textContent = 'de móvil este día';
+      }
       let selectedEmotion = null;
       let currentDialAngle = 0;
       let returnRotation = 0;
@@ -1346,12 +1549,12 @@
       let animating = false;
       let pointerState = null;
       let selectionTimer = 0;
-      const emotionTitle = document.getElementById('emotion-title');
-      const emotionTitleLight = document.getElementById('emotion-title-light');
-      const emotionNumber = document.getElementById('emotion-number');
-      const emotionSmallName = document.getElementById('emotion-small-name');
-      const emotionFacts = document.getElementById('emotion-facts');
-      const emotionPhoto = document.getElementById('emotion-photo');
+      const emotionTitle = byId('emotion-title');
+      const emotionTitleLight = byId('emotion-title-light');
+      const emotionNumber = byId('emotion-number');
+      const emotionSmallName = byId('emotion-small-name');
+      const emotionFacts = byId('emotion-facts');
+      const emotionPhoto = byId('emotion-photo');
       const emotionMeta = content.querySelector('.detail-meta');
       const emotionCopy = content.querySelector('.detail-footnote');
       const openingFlowerRotation = {
@@ -1392,7 +1595,7 @@
       }
 
       function applySelectedEmotion() {
-        document.querySelectorAll('.emotion-marker').forEach(function (element) {
+        queryAll('.emotion-marker').forEach(function (element) {
           element.classList.toggle('is-selected', Boolean(selectedEmotion) &&
             element.getAttribute('data-emotion') === selectedEmotion.id);
         });
@@ -1413,8 +1616,9 @@
         emotionFacts.innerHTML = 'Ejemplo: 3 registros · hora: ' + hourForEmotion(emotion) + ' h<br>' + hourlyUse[frequentHour] + ' min de móvil de media';
         emotionCopy.textContent = 'Durante una semana registré esta emoción, junto con mi estado de ánimo y los minutos de uso del móvil en cada hora del día. Forma parte de los 27 apuntes.';
         emotionPhoto.alt = 'Flor prensada para ' + emotion.name;
-        content.style.setProperty('--opening-flower-rotation', (openingFlowerRotation[emotion.id] || 0) + 'deg');
-        content.style.setProperty('--opening-flower-size', (openingFlowerScale[emotion.id] || 80) + '%');
+        const baseId = baseEmotionId(emotion);
+        content.style.setProperty('--opening-flower-rotation', (openingFlowerRotation[baseId] || 0) + 'deg');
+        content.style.setProperty('--opening-flower-size', (openingFlowerScale[baseId] || 80) + '%');
         const rgb = emotion.color.match(/[A-Fa-f0-9]{2}/g).map(function (part) { return parseInt(part, 16) / 255; });
         const luminance = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
         const darkenedLuminance = luminance * 0.85;
@@ -1424,7 +1628,7 @@
         requestAnimationFrame(fitEmotionTitle);
       }
 
-      window.addEventListener('resize', fitEmotionTitle);
+      window.addEventListener('resize', fitEmotionTitle, { signal: mountSignal });
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitEmotionTitle);
 
       function clearRotationSelection(progress) {
@@ -1473,9 +1677,9 @@
 
       function getFlowerPlacement(emotion) {
         return {
-          radius: flowerBaseRadius + flowerRadialOffset[emotion.id],
-          angleOffset: flowerAngleOffset[emotion.id],
-          rotation: flowerRotation[emotion.id]
+          radius: flowerBaseRadius + (flowerRadialOffset[baseEmotionId(emotion)] || 0),
+          angleOffset: flowerAngleOffset[baseEmotionId(emotion)] || 0,
+          rotation: flowerRotation[baseEmotionId(emotion)] || 0
         };
       }
 
@@ -1537,7 +1741,7 @@
             a.top < b.bottom + gap && a.bottom > b.top - gap;
         }
         emotions.forEach(function (emotion) {
-          const placement = placements[emotion.id];
+          const placement = placements[baseEmotionId(emotion)] || { level: 0, offset: 0 };
           const radius = tickRadius + 40;
           const angleOffset = placement.offset;
           const radians = (emotion.angle + dialAngle + angleOffset) * Math.PI / 180;
@@ -1579,7 +1783,7 @@
 
         const screenScale = getClockScreenScale();
         const clockRect = clock.getBoundingClientRect();
-        const guideGroup = document.getElementById('emotion-guides');
+        const guideGroup = byId('emotion-guides');
         const labelLevels = {
           emocion: 0, felicidad: 1, calma: 2,
           agotamiento: 0, indiferencia: 1, agobio: 0, alegria: 1,
@@ -1669,7 +1873,7 @@
           const flowerPlacement = getFlowerPlacement(emotion);
           const flowerAngle = markAngle + flowerPlacement.angleOffset;
           const flowerRadians = flowerAngle * Math.PI / 180;
-          const zoomedFlowerRadius = tickRadius + (16 + flowerRadialOffset[emotion.id] * 0.25) / scale;
+          const zoomedFlowerRadius = tickRadius + (16 + (flowerRadialOffset[baseEmotionId(emotion)] || 0) * 0.25) / scale;
           const flowerUserX = centerX + zoomedFlowerRadius * scale * Math.sin(flowerRadians);
           const flowerUserY = translatedCenterY - zoomedFlowerRadius * scale * Math.cos(flowerRadians);
           const flowerScreenX = clockRect.left + flowerUserX * screenScale;
@@ -1726,12 +1930,14 @@
 
         averageText.style.fontSize = (Math.max(48, Math.min(96, window.innerWidth * 0.06)) / screenScale) + 'px';
         averageText.style.opacity = String(1 - progress);
+        averageCaption.style.fontSize = (13 / screenScale) + 'px';
+        averageCaption.style.opacity = dailyClock ? String(1 - progress) : '0';
         accentDot.style.opacity = String(1 - progress);
-        document.querySelectorAll('.clock-gutter').forEach(function (label) {
+        queryAll('.clock-gutter').forEach(function (label) {
           label.setAttribute('x', String(24 / screenScale));
           label.style.fontSize = (13 / screenScale) + 'px';
         });
-        document.querySelector('.clock-section-title').style.fontSize = (13 / screenScale) + 'px';
+        query('.clock-section-title').style.fontSize = (13 / screenScale) + 'px';
       }
 
       function setDialProgress(progress, angleOverride) {
@@ -1757,7 +1963,7 @@
         if (!animating) {
           setDialProgress(body.dataset.view === 'detail' ? 1 : 0, currentDialAngle);
         }
-      });
+      }, { signal: mountSignal });
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(function () {
           fullClockLabelLayout = null;
@@ -1821,9 +2027,7 @@
         currentDialAngle = 0;
         returnRotation = 0;
         setDialProgress(0, 0);
-        document.body.style.overflow = '';
-        document.documentElement.style.overflow = '';
-        window.scrollTo(0, returnScrollTop);
+        window.releasePageLayer(emotionLockToken);
         backButton.blur();
         animating = false;
       }
@@ -1850,7 +2054,7 @@
       }
 
       function transition(toDetail) {
-        if (animating || (toDetail && !selectedEmotion)) return;
+        if (!isActiveClock() || animating || (toDetail && !selectedEmotion)) return;
         const rect = clockWindow.getBoundingClientRect();
         const width = rect.width;
         const fullHeight = width * 1189 / 1440;
@@ -1864,8 +2068,7 @@
           clock.style.filter = 'blur(0px)';
           clock.style.opacity = '1';
           body.style.setProperty('--arc-height', arcHeight + 'px');
-          document.body.style.overflow = 'hidden';
-          document.documentElement.style.overflow = 'hidden';
+          window.acquirePageLayer(emotionLockToken);
         } else {
           stopEmotionScrollTracking();
         }
@@ -1948,7 +2151,7 @@
       }
 
       function chooseEmotion(emotion) {
-        if (animating || !emotion) return;
+        if (!isActiveClock() || animating || !emotion) return;
         if (body.dataset.view === 'detail') {
           switchEmotionInDetail(emotion);
           return;
@@ -2076,14 +2279,16 @@
       }
 
       document.addEventListener('pointerdown', function (event) {
+        if (!isActiveClock()) return;
         if (event.pointerType === 'mouse' && event.button !== 0) return;
         const emotion = emotionAtPointerPoint(event);
         if (!emotion) return;
         event.preventDefault();
         chooseEmotion(emotion);
-      }, true);
+      }, { capture: true, signal: mountSignal });
 
       document.addEventListener('pointerdown', function (event) {
+        if (!isActiveClock()) return;
         if (animating || (event.pointerType === 'mouse' && event.button !== 0)) return;
         if (event.target.closest && event.target.closest('a,button,[role="button"]')) return;
         const progress = viewProgress();
@@ -2109,9 +2314,10 @@
           velocity: 0
         };
         try { clock.setPointerCapture(event.pointerId); } catch (error) {}
-      }, true);
+      }, { capture: true, signal: mountSignal });
 
       document.addEventListener('pointermove', function (event) {
+        if (!isActiveClock()) return;
         if (!pointerState || pointerState.pointerId !== event.pointerId || pointerState.ignored) return;
         const state = pointerState;
         const dx = event.clientX - state.startX;
@@ -2150,11 +2356,12 @@
         setDialProgress(state.progress, currentDialAngle);
         selectionAtRotation(state.progress, false);
         event.preventDefault();
-      }, true);
+      }, { capture: true, signal: mountSignal });
 
-      document.addEventListener('pointerup', function (event) { finishPointer(event, false); }, true);
-      document.addEventListener('pointercancel', function (event) { finishPointer(event, true); }, true);
+      document.addEventListener('pointerup', function (event) { if (isActiveClock()) finishPointer(event, false); }, { capture: true, signal: mountSignal });
+      document.addEventListener('pointercancel', function (event) { if (isActiveClock()) finishPointer(event, true); }, { capture: true, signal: mountSignal });
       document.addEventListener('click', function (event) {
+        if (!isActiveClock()) return;
         if (performance.now() < suppressClickUntil) {
           event.preventDefault();
           event.stopPropagation();
@@ -2162,9 +2369,9 @@
         }
         const emotion = emotionAtPointerPoint(event);
         if (emotion) chooseEmotion(emotion);
-      }, true);
+      }, { capture: true, signal: mountSignal });
 
-      document.querySelectorAll('.emotion-marker[data-emotion]').forEach(function (emotionMarker) {
+      queryAll('.emotion-marker[data-emotion]').forEach(function (emotionMarker) {
         const emotion = emotions.find(function (item) { return item.id === emotionMarker.getAttribute('data-emotion'); });
         emotionMarker.setAttribute('tabindex', '0');
         emotionMarker.setAttribute('role', 'button');
@@ -2182,7 +2389,7 @@
           }
         });
       });
-      backButton.addEventListener('click', function () { transition(false); });
+      backButton.addEventListener('click', function () { if (isActiveClock()) transition(false); });
 
       function updateClockFocus() {
         if (body.dataset.view !== 'detail') return;
@@ -2193,23 +2400,23 @@
       }
 
       window.addEventListener('wheel', function (event) {
-        if (body.dataset.view !== 'detail') return;
+        if (!isActiveClock() || body.dataset.view !== 'detail') return;
         event.preventDefault();
         content.scrollTop += event.deltaY;
-      }, { passive: false, capture: true });
+      }, { passive: false, capture: true, signal: mountSignal });
 
       window.addEventListener('touchstart', function (event) {
-        if (body.dataset.view === 'detail' && event.touches.length) emotionTouchY = event.touches[0].clientY;
-      }, { passive: true, capture: true });
+        if (isActiveClock() && body.dataset.view === 'detail' && event.touches.length) emotionTouchY = event.touches[0].clientY;
+      }, { passive: true, capture: true, signal: mountSignal });
       window.addEventListener('touchmove', function (event) {
-        if (body.dataset.view !== 'detail' || !event.touches.length || emotionTouchY === null) return;
+        if (!isActiveClock() || body.dataset.view !== 'detail' || !event.touches.length || emotionTouchY === null) return;
         const nextY = event.touches[0].clientY;
         event.preventDefault();
         content.scrollTop += emotionTouchY - nextY;
         emotionTouchY = nextY;
-      }, { passive: false, capture: true });
-      window.addEventListener('touchend', function () { emotionTouchY = null; }, { passive: true, capture: true });
-      window.addEventListener('touchcancel', function () { emotionTouchY = null; }, { passive: true, capture: true });
+      }, { passive: false, capture: true, signal: mountSignal });
+      window.addEventListener('touchend', function () { emotionTouchY = null; }, { passive: true, capture: true, signal: mountSignal });
+      window.addEventListener('touchcancel', function () { emotionTouchY = null; }, { passive: true, capture: true, signal: mountSignal });
       }());
       return contenedor;
     }
