@@ -645,6 +645,7 @@
     }
     .dia-foto {
       position: relative;
+      display: block;
       width: 100%;
       height: var(--dia-altura, 22vh);
       margin: 0 0 12px;
@@ -978,7 +979,7 @@
         let tema = 'claro';
         const scroll = window.scrollY;
         const emotionOpen = ['detail', 'transitioning', 'returning'].includes(document.body.dataset.view);
-        const limite = document.getElementById('dias').offsetTop - window.innerHeight * 0.1;
+        const limite = document.getElementById('dias').offsetTop;
         nav.classList.toggle('is-hidden', emotionOpen || scroll >= limite);
         if (emotionOpen) {
           tema = 'claro';
