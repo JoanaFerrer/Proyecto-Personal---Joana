@@ -573,30 +573,11 @@
     .foto-leyenda span { display: block; }
 
     #pregunta {
-      position: relative;
-      z-index: 1;
-      height: 340vh;
-      min-height: 340vh;
-      padding: 0;
-      background: transparent;
-    }
-    .pregunta-pantalla {
-      position: sticky;
-      top: 0;
-      z-index: 1;
-      height: 100vh;
-      overflow-x: hidden;
-      overflow-y: auto;
-      padding: 8vh 1.5vw 10vh;
+      min-height: calc(8vh + 6 * 15.3vw);
+      padding: 8vh 1.5vw 0;
       background: var(--paper);
-      scrollbar-width: none;
     }
-    .pregunta-pantalla::-webkit-scrollbar { display: none; }
-    .pregunta-pantalla .pregunta-lineas { min-height: 100%; }
     #pregunta { scroll-margin-top: 0; }
-    .pregunta-pantalla {
-      -webkit-overflow-scrolling: touch;
-    }
     .pregunta-lineas {
       display: grid;
       gap: 0;
@@ -625,12 +606,8 @@
     .pregunta-linea.is-active .pregunta-numero { color: #000; }
 
     #dias {
-      position: relative;
-      z-index: 2;
       min-height: 100vh;
       margin-top: 0;
-      margin-bottom: -100vh;
-      transform: translateY(-100vh);
       padding: 24px 24px 72px;
       background: var(--paper);
       color: var(--ink);
@@ -744,8 +721,7 @@
       .dias-fila::-webkit-scrollbar { display: none; }
       .dia-tarjeta { flex-basis: 42vw; width: 42vw; }
       .dia-pie { font-size: 12px; }
-      #pregunta { height: 340vh; min-height: 340vh; }
-      .pregunta-pantalla { padding-right: 4vw; padding-left: 4vw; }
+      #pregunta { padding-right: 4vw; padding-left: 4vw; }
     }
 
     #reloj {
@@ -788,11 +764,6 @@
 
     }
     @media (max-width: 767px) {
-      #pregunta {
-        height: 340vh;
-        min-height: 340vh;
-        padding: 0;
-      }
       .pregunta-linea { min-height: 13.5vw; gap: 1vw; }
       .pregunta-texto { font-size: 15vw; line-height: .9; }
       .pregunta-numero { font-size: clamp(11px, .9vw, 16px); }
@@ -840,15 +811,13 @@
     </section>
 
     <section id="pregunta" aria-label="La pregunta de investigación" data-tema="claro">
-      <div class="pregunta-pantalla">
-        <div class="pregunta-lineas">
+      <div class="pregunta-lineas">
           <div class="pregunta-linea"><span class="pregunta-texto">¿USO MÁS</span><span class="pregunta-numero">(01)</span></div>
           <div class="pregunta-linea"><span class="pregunta-texto">EL MÓVIL</span><span class="pregunta-numero">(02)</span></div>
           <div class="pregunta-linea"><span class="pregunta-texto">LOS DÍAS</span><span class="pregunta-numero">(03)</span></div>
           <div class="pregunta-linea"><span class="pregunta-texto">QUE ME</span><span class="pregunta-numero">(04)</span></div>
           <div class="pregunta-linea"><span class="pregunta-texto">SIENTO</span><span class="pregunta-numero">(05)</span></div>
           <div class="pregunta-linea"><span class="pregunta-texto">PEOR?</span><span class="pregunta-numero">(06)</span></div>
-        </div>
       </div>
     </section>
 
@@ -926,7 +895,6 @@
       const portada = document.querySelector('.portada');
       const escena = document.querySelector('.portada-escena');
       const pregunta = document.getElementById('pregunta');
-      const preguntaPantalla = document.querySelector('.pregunta-pantalla');
       const nav = document.querySelector('.portada-nav');
       const navLinks = Array.from(nav.querySelectorAll('a[data-destino]'));
       const seccionesNav = navLinks.map(function (link) { return document.getElementById(link.dataset.destino); });
@@ -1098,7 +1066,6 @@
       }
 
       window.addEventListener('scroll', requestUpdate, { passive: true });
-      preguntaPantalla.addEventListener('scroll', requestUpdate, { passive: true });
       window.addEventListener('resize', function () { sizeTitle(); requestUpdate(); });
       new MutationObserver(requestUpdate).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeTitle);
