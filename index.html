@@ -574,10 +574,28 @@
 
     #pregunta {
       position: relative;
-      z-index: 5;
-      min-height: calc(8vh + 40vh + 6 * 15.3vw);
-      padding: 8vh 1.5vw 40vh;
+      z-index: 1;
+      height: 140vh;
+      min-height: 140vh;
+      padding: 0;
+      background: transparent;
+    }
+    .pregunta-pantalla {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      height: 100vh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: 8vh 1.5vw 10vh;
       background: var(--paper);
+      scrollbar-width: none;
+    }
+    .pregunta-pantalla::-webkit-scrollbar { display: none; }
+    .pregunta-pantalla .pregunta-lineas { min-height: 100%; }
+    #pregunta { scroll-margin-top: 0; }
+    .pregunta-pantalla {
+      -webkit-overflow-scrolling: touch;
     }
     .pregunta-lineas {
       display: grid;
@@ -607,7 +625,11 @@
     .pregunta-linea.is-active .pregunta-numero { color: #000; }
 
     #dias {
-      padding: 48px 24px 72px;
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      margin-top: -100vh;
+      padding: 24px 24px 72px;
       background: var(--paper);
       color: var(--ink);
     }
@@ -655,10 +677,13 @@
       position: absolute;
       inset: 0;
       overflow: hidden;
-      background: #281a1d;
-      transition: transform .25s ease, filter .25s ease;
+      background: #e4e4e4;
+      transition: transform .25s ease, filter .25s ease, background-color .25s ease;
       transform-origin: center top;
     }
+    .dia-foto-arte.is-placeholder { background: #e4e4e4; }
+    .dia-tarjeta:hover .dia-foto-arte.is-placeholder,
+    .dia-tarjeta:focus-visible .dia-foto-arte.is-placeholder { background: #d6d6d6; }
     .dia-foto-arte img {
       display: block;
       width: 100%;
@@ -693,11 +718,17 @@
     .dia-tarjeta:hover .dia-foto-arte,
     .dia-tarjeta:focus-visible .dia-foto-arte {
       transform: scale(1.03);
+    }
+    .dia-tarjeta:hover .dia-foto-arte:not(.is-placeholder),
+    .dia-tarjeta:focus-visible .dia-foto-arte:not(.is-placeholder) {
       filter: brightness(1.08);
     }
     .dia-tarjeta:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
-    @media (max-width: 700px) {
-      #dias { padding-inline: 24px; }
+    @media (min-width: 600px) and (max-width: 899px) {
+      .dia-pie { font-size: 11px; }
+    }
+    @media (max-width: 599px) {
+      #dias { padding-top: 24px; padding-right: 0; }
       .dias-encabezado { display: grid; grid-template-columns: 1fr; gap: 6px; }
       .dias-fila {
         overflow-x: auto;
@@ -705,10 +736,14 @@
         scroll-snap-type: x mandatory;
         scrollbar-width: none;
         padding: 0 3px 12px;
-        margin: 0 -3px;
+        margin: 0 0 0 -3px;
+        width: calc(100% + 3px);
       }
       .dias-fila::-webkit-scrollbar { display: none; }
-      .dia-tarjeta { flex-basis: 38vw; width: 38vw; }
+      .dia-tarjeta { flex-basis: 42vw; width: 42vw; }
+      .dia-pie { font-size: 12px; }
+      #pregunta { height: 140vh; min-height: 140vh; }
+      .pregunta-pantalla { padding-right: 4vw; padding-left: 4vw; }
     }
 
     #reloj {
@@ -731,6 +766,7 @@
     @media (max-width: 599px) {
       .portada-nav { left: 0; width: 100%; padding: 16px; }
       #contacto { padding-right: 16px; padding-left: 16px; }
+      .portada-nav { font-size: 12px; }
     }
 
     @media (max-width: 599px) {
@@ -750,8 +786,9 @@
     }
     @media (max-width: 767px) {
       #pregunta {
-        min-height: auto;
-        padding: 8vh 1.5vw 40vh;
+        height: 140vh;
+        min-height: 140vh;
+        padding: 0;
       }
       .pregunta-linea { min-height: 13.5vw; gap: 1vw; }
       .pregunta-texto { font-size: 15vw; line-height: .9; }
@@ -800,13 +837,15 @@
     </section>
 
     <section id="pregunta" aria-label="La pregunta de investigación" data-tema="claro">
-      <div class="pregunta-lineas">
-        <div class="pregunta-linea"><span class="pregunta-texto">¿USO MÁS</span><span class="pregunta-numero">(01)</span></div>
-        <div class="pregunta-linea"><span class="pregunta-texto">EL MÓVIL</span><span class="pregunta-numero">(02)</span></div>
-        <div class="pregunta-linea"><span class="pregunta-texto">LOS DÍAS</span><span class="pregunta-numero">(03)</span></div>
-        <div class="pregunta-linea"><span class="pregunta-texto">QUE ME</span><span class="pregunta-numero">(04)</span></div>
-        <div class="pregunta-linea"><span class="pregunta-texto">SIENTO</span><span class="pregunta-numero">(05)</span></div>
-        <div class="pregunta-linea"><span class="pregunta-texto">PEOR?</span><span class="pregunta-numero">(06)</span></div>
+      <div class="pregunta-pantalla">
+        <div class="pregunta-lineas">
+          <div class="pregunta-linea"><span class="pregunta-texto">¿USO MÁS</span><span class="pregunta-numero">(01)</span></div>
+          <div class="pregunta-linea"><span class="pregunta-texto">EL MÓVIL</span><span class="pregunta-numero">(02)</span></div>
+          <div class="pregunta-linea"><span class="pregunta-texto">LOS DÍAS</span><span class="pregunta-numero">(03)</span></div>
+          <div class="pregunta-linea"><span class="pregunta-texto">QUE ME</span><span class="pregunta-numero">(04)</span></div>
+          <div class="pregunta-linea"><span class="pregunta-texto">SIENTO</span><span class="pregunta-numero">(05)</span></div>
+          <div class="pregunta-linea"><span class="pregunta-texto">PEOR?</span><span class="pregunta-numero">(06)</span></div>
+        </div>
       </div>
     </section>
 
@@ -884,6 +923,7 @@
       const portada = document.querySelector('.portada');
       const escena = document.querySelector('.portada-escena');
       const pregunta = document.getElementById('pregunta');
+      const preguntaPantalla = document.querySelector('.pregunta-pantalla');
       const nav = document.querySelector('.portada-nav');
       const navLinks = Array.from(nav.querySelectorAll('a[data-destino]'));
       const seccionesNav = navLinks.map(function (link) { return document.getElementById(link.dataset.destino); });
@@ -904,23 +944,28 @@
         card.dataset.dia = day.id;
         card.setAttribute('aria-label', day.nombre + ' ' + day.fecha + ', ' + formatMobileDuration(day.minutosMovil) + ' de móvil');
         const ratio = longestDay === shortestDay ? 0 : (day.minutosMovil - shortestDay) / (longestDay - shortestDay);
-        card.style.setProperty('--dia-altura', (22 + ratio * 30) + 'vh');
+        card.dataset.heightRatio = String(ratio);
 
         const photo = document.createElement('span');
         photo.className = 'dia-foto';
         const art = document.createElement('span');
         art.className = 'dia-foto-arte';
-        const image = document.createElement('img');
-        image.src = day.foto || 'assets/portada.jpg';
-        image.alt = '';
-        image.loading = 'lazy';
-        image.draggable = false;
-        art.appendChild(image);
-        ['color', 'sombras', 'luz', 'grano'].forEach(function (layer) {
-          const overlay = document.createElement('span');
-          overlay.className = 'dia-capa dia-capa-' + layer;
-          art.appendChild(overlay);
-        });
+        if (day.foto) {
+          const image = document.createElement('img');
+          image.src = day.foto;
+          image.alt = '';
+          image.loading = 'lazy';
+          image.draggable = false;
+          art.appendChild(image);
+          ['color', 'sombras', 'luz', 'grano'].forEach(function (layer) {
+            const overlay = document.createElement('span');
+            overlay.className = 'dia-capa dia-capa-' + layer;
+            art.appendChild(overlay);
+          });
+        } else {
+          art.classList.add('is-placeholder');
+          art.setAttribute('aria-hidden', 'true');
+        }
         photo.appendChild(art);
 
         const caption = document.createElement('span');
@@ -934,6 +979,15 @@
         card.addEventListener('click', function () { console.log(day.id); });
         diasFila.appendChild(card);
       });
+      function updateDayHeights() {
+        const range = window.matchMedia('(max-width: 599px)').matches ? 18 : 30;
+        diasFila.querySelectorAll('.dia-tarjeta').forEach(function (card) {
+          const ratio = Number(card.dataset.heightRatio) || 0;
+          card.style.setProperty('--dia-altura', (22 + ratio * range) + 'vh');
+        });
+      }
+      window.addEventListener('resize', updateDayHeights);
+      updateDayHeights();
       const lineasNombre = NOMBRE.trim().split(/\s+/);
       const titleCase = NOMBRE.toLowerCase().replace(/\b\p{L}/gu, function (letter) { return letter.toUpperCase(); });
       document.getElementById('nombre-linea-1').textContent = lineasNombre[0] || NOMBRE;
@@ -979,7 +1033,7 @@
         let tema = 'claro';
         const scroll = window.scrollY;
         const emotionOpen = ['detail', 'transitioning', 'returning'].includes(document.body.dataset.view);
-        const limite = document.getElementById('dias').offsetTop;
+        const limite = document.getElementById('dias').getBoundingClientRect().top + scroll;
         nav.classList.toggle('is-hidden', emotionOpen || scroll >= limite);
         if (emotionOpen) {
           tema = 'claro';
@@ -1041,6 +1095,7 @@
       }
 
       window.addEventListener('scroll', requestUpdate, { passive: true });
+      preguntaPantalla.addEventListener('scroll', requestUpdate, { passive: true });
       window.addEventListener('resize', function () { sizeTitle(); requestUpdate(); });
       new MutationObserver(requestUpdate).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeTitle);
