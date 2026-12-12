@@ -803,11 +803,6 @@
       #pregunta { padding-right: 4vw; padding-left: 4vw; }
     }
 
-    #reloj {
-      min-height: 100vh;
-      background: var(--paper);
-      color: var(--ink);
-    }
     #contacto {
       min-height: 50vh;
       padding: 12vh var(--gutter) 16vh;
@@ -909,9 +904,7 @@
       <div class="dias-fila" id="dias-fila" aria-label="Siete días de registro"></div>
     </section>
 
-    <section id="reloj" aria-label="Reloj de emociones" data-tema="claro">
-      <div id="clock-mount"></div>
-      <template id="clock-template">
+    <template id="clock-template">
 <main id="stage" aria-label="Reloj emocional de 24 horas">
     <div class="clock-window" id="clock-window">
       <svg id="clock" viewBox="0 0 1440 1189" role="img" aria-labelledby="clock-title clock-description">
@@ -957,8 +950,7 @@
       </section>
     </article>
   </main>
-      </template>
-  </section>
+    </template>
     <section id="contacto" aria-label="Contacto" data-tema="claro">
       <h2>Contacto</h2>
       <a href="mailto:tu-correo@ejemplo.com">tu-correo@ejemplo.com</a>
@@ -972,7 +964,7 @@
     <div class="day-clock-mount" id="day-clock-mount"></div>
     <p class="day-example" id="day-example" hidden>Datos de ejemplo</p>
   </section>
-  <script src="data/dias.js?v=step2-day-clocks"></script>
+  <script src="data/dias.js?v=step3-day-data"></script>
   <script>
     (function () {
       const NOMBRE = 'EMO TIME';
@@ -993,8 +985,8 @@
       const dayExample = document.getElementById('day-example');
       let activeDay = null;
       let dayCloseTimer = 0;
-      const dias = Array.isArray(window.DIAS) ? window.DIAS : [];
-      const mobileMinutes = dias.map(function (day) { return day.minutosMovil; });
+      const dias = window.EMO_TIME_DATA && Array.isArray(window.EMO_TIME_DATA.dias) ? window.EMO_TIME_DATA.dias : [];
+      const mobileMinutes = dias.map(function (day) { return day.minutosTotales; });
       const shortestDay = Math.min.apply(null, mobileMinutes);
       const longestDay = Math.max.apply(null, mobileMinutes);
       function formatMobileDuration(minutes) {
@@ -1007,8 +999,8 @@
         card.type = 'button';
         card.className = 'dia-tarjeta';
         card.dataset.dia = day.id;
-        card.setAttribute('aria-label', day.nombre + ' ' + day.fecha + ', ' + formatMobileDuration(day.minutosMovil) + ' de móvil');
-        const ratio = longestDay === shortestDay ? 0 : (day.minutosMovil - shortestDay) / (longestDay - shortestDay);
+        card.setAttribute('aria-label', day.nombre + ' ' + day.fecha + ', ' + formatMobileDuration(day.minutosTotales) + ' de móvil');
+        const ratio = longestDay === shortestDay ? 0 : (day.minutosTotales - shortestDay) / (longestDay - shortestDay);
         card.dataset.heightRatio = String(ratio);
 
         const photo = document.createElement('span');
@@ -1038,7 +1030,7 @@
         const label = document.createElement('strong');
         label.textContent = day.nombre + ' ' + day.fecha;
         const duration = document.createElement('span');
-        duration.textContent = formatMobileDuration(day.minutosMovil);
+        duration.textContent = formatMobileDuration(day.minutosTotales);
         caption.append(label, duration);
         card.append(photo, caption);
         card.addEventListener('click', function () { openDayLayer(day); });
@@ -1053,14 +1045,9 @@
         document.body.dataset.activeClock = 'day-clock-mount';
         dayOverlayTitle.textContent = '(02) ' + day.nombre + ' ' + day.fecha;
         dayExample.hidden = !day.datosEjemplo;
-        if (dayClockMount.destroyClock) dayClockMount.destroyClock();
+      if (dayClockMount.destroyClock) dayClockMount.destroyClock();
         dayClockMount.replaceChildren();
-        window.montarReloj(dayClockMount, {
-          minutosMovil: day.minutosMovil,
-          minutosPorHora: day.minutosPorHora,
-          emociones: day.emociones,
-          datosEjemplo: day.datosEjemplo
-        });
+        window.montarReloj(dayClockMount, day);
         dayOverlay.inert = false;
         dayOverlay.setAttribute('aria-hidden', 'false');
         requestAnimationFrame(function () { dayOverlay.classList.add('is-open'); });
@@ -1100,6 +1087,27 @@
       }
       window.addEventListener('resize', updateDayHeights);
       updateDayHeights();
+      let dayWheelTarget = 0;
+      let dayWheelFrame = 0;
+      diasFila.addEventListener('wheel', function (event) {
+        const maxScroll = diasFila.scrollWidth - diasFila.clientWidth;
+        if (maxScroll < 1) return;
+        const delta = Math.abs(event.deltaY) > Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+        if (!delta) return;
+        event.preventDefault();
+        dayWheelTarget = Math.max(0, Math.min(maxScroll, (dayWheelFrame ? dayWheelTarget : diasFila.scrollLeft) + delta));
+        function advanceDayWheel() {
+          const difference = dayWheelTarget - diasFila.scrollLeft;
+          if (Math.abs(difference) < 0.75) {
+            diasFila.scrollLeft = dayWheelTarget;
+            dayWheelFrame = 0;
+            return;
+          }
+          diasFila.scrollLeft += difference * 0.22;
+          dayWheelFrame = window.requestAnimationFrame(advanceDayWheel);
+        }
+        if (!dayWheelFrame) dayWheelFrame = window.requestAnimationFrame(advanceDayWheel);
+      }, { passive: false });
       const lineasNombre = NOMBRE.trim().split(/\s+/);
       const titleCase = NOMBRE.toLowerCase().replace(/\b\p{L}/gu, function (letter) { return letter.toUpperCase(); });
       document.getElementById('nombre-linea-1').textContent = lineasNombre[0] || NOMBRE;
@@ -1286,6 +1294,8 @@
             id: base.id + '-entry-' + index,
             baseId: base.id,
             angle: angle,
+            minutosMovil: Number(entry.minutosMovil),
+            inventada: Boolean(entry.inventada),
             x: labelPoint.x,
             y: labelPoint.y,
             gx: labelPoint.x,
@@ -1532,14 +1542,21 @@
       const averageCaption = query('.average-caption');
       const accentDot = query('.accent-dot');
       const backButton = byId('back-to-clock');
-      const dailyClock = Number.isFinite(Number(datosReloj.minutosMovil));
+      const dailyTotal = datosReloj.minutosTotales !== undefined ? datosReloj.minutosTotales : datosReloj.minutosMovil;
+      const dailyClock = Number.isFinite(Number(dailyTotal));
       function formatClockDuration(minutes) {
         const rounded = Math.round(Number(minutes) || 0);
         return String(Math.floor(rounded / 60)) + ' h ' + String(rounded % 60).padStart(2, '0') + ' min';
       }
       if (dailyClock) {
-        averageText.textContent = formatClockDuration(datosReloj.minutosMovil);
+        averageText.textContent = formatClockDuration(dailyTotal);
         averageCaption.textContent = 'de móvil este día';
+        byId('clock-title').textContent = 'Reloj emocional · ' + (datosReloj.nombre || '') + ' ' + (datosReloj.fecha || '');
+        byId('clock-description').textContent = 'Reloj de 24 horas con los minutos de uso del móvil por hora y las emociones registradas durante este día.';
+        query('.clock-section-title').textContent = 'Reloj del día';
+        queryAll('.project-name')[0].textContent = '(02)';
+        queryAll('.project-name')[1].textContent = (datosReloj.nombre || '').toLocaleUpperCase('es');
+        query('.project-date').textContent = datosReloj.fecha || '';
       }
       let selectedEmotion = null;
       let currentDialAngle = 0;
@@ -1557,6 +1574,8 @@
       const emotionPhoto = byId('emotion-photo');
       const emotionMeta = content.querySelector('.detail-meta');
       const emotionCopy = content.querySelector('.detail-footnote');
+      const emotionStatement = content.querySelector('.detail-statement');
+      const emotionAverage = content.querySelector('.detail-average');
       const openingFlowerRotation = {
         emocion: -18, felicidad: 16, calma: -5, agotamiento: 12,
         indiferencia: -24, agobio: 5, alegria: 22, temor: -13,
@@ -1611,10 +1630,16 @@
         emotionTitleLight.textContent = emotion.name;
         emotionNumber.textContent = '(' + String(emotions.indexOf(emotion) + 1).padStart(2, '0') + ')';
         emotionSmallName.textContent = emotion.name;
-        emotionMeta.textContent = 'Hora más frecuente · ' + hourForEmotion(emotion) + ' h';
-        const frequentHour = Number(hourForEmotion(emotion));
-        emotionFacts.innerHTML = 'Ejemplo: 3 registros · hora: ' + hourForEmotion(emotion) + ' h<br>' + hourlyUse[frequentHour] + ' min de móvil de media';
-        emotionCopy.textContent = 'Durante una semana registré esta emoción, junto con mi estado de ánimo y los minutos de uso del móvil en cada hora del día. Forma parte de los 27 apuntes.';
+        const hourLabel = Number(emotion.hora);
+        const hourWhole = Math.floor(hourLabel);
+        const hourMinutes = Math.round((hourLabel - hourWhole) * 60);
+        const hourString = String(hourWhole).padStart(2, '0') + ':' + String(hourMinutes).padStart(2, '0');
+        const mobileMinutesAtEmotion = Number.isFinite(Number(emotion.minutosMovil)) ? Number(emotion.minutosMovil) : hourlyUse[hourWhole];
+        emotionMeta.textContent = (datosReloj.nombre || '') + ' ' + (datosReloj.fecha || '') + ' · ' + hourString;
+        emotionFacts.innerHTML = (emotion.inventada ? 'Dato de ejemplo · ' : '') + (datosReloj.fecha || '') + '<br>' + hourString + ' · ' + mobileMinutesAtEmotion + ' min de móvil';
+        emotionStatement.textContent = 'Uso del móvil en esta hora';
+        emotionAverage.innerHTML = mobileMinutesAtEmotion + ' <span>min</span>';
+        emotionCopy.textContent = (emotion.inventada ? 'Dato de ejemplo. ' : '') + 'En esta hora usé el móvil durante ' + mobileMinutesAtEmotion + ' minutos.';
         emotionPhoto.alt = 'Flor prensada para ' + emotion.name;
         const baseId = baseEmotionId(emotion);
         content.style.setProperty('--opening-flower-rotation', (openingFlowerRotation[baseId] || 0) + 'deg');
@@ -2420,7 +2445,7 @@
       }());
       return contenedor;
     }
-    montarReloj(document.getElementById('clock-mount'), window.DATOS_SEMANA);
+    window.montarReloj = montarReloj;
   </script>
 </body>
 </html>
