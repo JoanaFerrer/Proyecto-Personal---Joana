@@ -815,6 +815,12 @@
       pointer-events: none;
       transition: opacity .3s ease, visibility 0s linear .3s;
     }
+    #day-overlay.is-emotion-open .day-selector {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .3s ease, visibility 0s linear .3s;
+    }
     .day-clock-mount {
       position: absolute;
       inset: 0;
@@ -1694,6 +1700,7 @@
       const main = byId('stage');
       const clockWindow = byId('clock-window');
       const clock = byId('clock');
+      const dayOverlayLayer = contenedor.closest('#day-overlay');
       let viewportClockScale = 1;
       let dailyNaturalSize = null;
       function updateClockScale() {
@@ -2246,6 +2253,7 @@
 
       function finishToClock() {
         body.dataset.view = 'clock';
+        if (dayOverlayLayer) dayOverlayLayer.classList.remove('is-emotion-open');
         body.removeAttribute('data-preview');
         body.style.removeProperty('--arc-height');
         selectedEmotion = null;
@@ -2316,6 +2324,7 @@
         if (toDetail) {
           content.hidden = false;
           content.setAttribute('aria-hidden', 'false');
+          if (dayOverlayLayer) dayOverlayLayer.classList.add('is-emotion-open');
         }
         Object.assign(clockWindow.style, {
           position: 'fixed',
