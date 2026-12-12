@@ -318,28 +318,24 @@
     .emotion-opening-photo {
       position: absolute;
       inset: 0 0 0 50%;
-      overflow: hidden;
-      background: var(--emotion-color, #fff);
+      overflow: visible;
+      background: #fff;
       z-index: 0;
     }
     .emotion-opening-photo::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      background: color-mix(in srgb, var(--emotion-color, #fff) 85%, black);
-      filter: saturate(1.15);
+      display: none;
     }
     .emotion-opening-photo img {
       position: absolute;
-      top: 54%;
+      top: 50%;
       left: 50%;
-      width: var(--opening-flower-size, 80%);
+      width: min(70%, 36vw, 62vh);
       height: auto;
       object-fit: contain;
       transform: translate(-50%, -50%) rotate(var(--opening-flower-rotation, 0deg));
       transform-origin: center;
-      filter: grayscale(1) contrast(1.25) brightness(.95);
+      max-width: 70%;
+      filter: grayscale(1) contrast(1.15) brightness(1);
       mix-blend-mode: multiply;
       z-index: 1;
     }
@@ -355,19 +351,19 @@
       z-index: 2;
       left: 24px;
       bottom: 24px;
-      width: calc(100% - 48px);
+      width: calc(50% - 48px);
       max-width: none !important;
       margin: 0 !important;
       overflow: visible;
-      white-space: nowrap;
+      white-space: normal;
       font: 400 var(--emotion-title-size, 20vw)/.8 var(--font-display) !important;
       letter-spacing: -.025em;
       pointer-events: auto;
     }
-    #emotion-title { color: #000 !important; clip-path: inset(0 50% 0 0); }
+    #emotion-title { color: #000 !important; clip-path: none; }
     #emotion-title-light {
       color: var(--emotion-title-right-color, #fff) !important;
-      clip-path: inset(0 0 0 50%);
+      display: none !important;
       pointer-events: none !important;
     }
     #detail-content .detail-intro { max-width: none; min-height: 0; background: transparent; }
@@ -1957,7 +1953,7 @@
         const measuredWidth = probe.scrollWidth;
         const measuredHeight = probe.getBoundingClientRect().height;
         probe.remove();
-        const maxWidth = Math.min(opening.clientWidth * 0.62 - 2, opening.clientWidth - 48);
+        const maxWidth = Math.max(100, opening.clientWidth * 0.5 - 48);
         const maxHeight = opening.clientHeight * 0.32;
         if (measuredWidth && measuredHeight) {
           const sizeByWidth = 100 * maxWidth / measuredWidth;
