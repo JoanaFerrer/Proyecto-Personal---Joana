@@ -755,6 +755,53 @@
     }
     .day-overlay-header button:hover { text-decoration: underline; text-underline-offset: 4px; }
     .day-overlay-title { text-align: right; }
+    .day-selector {
+      position: absolute;
+      z-index: 60;
+      top: 58px;
+      left: 24px;
+      right: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .day-thumb {
+      position: relative;
+      display: grid;
+      flex: 0 0 48px;
+      width: 48px;
+      grid-template-rows: auto auto;
+      gap: 4px;
+      padding: 0 0 5px;
+      border: 0;
+      border-bottom: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      opacity: .35;
+      text-align: left;
+      cursor: pointer;
+      scroll-snap-align: center;
+      transition: opacity .25s ease, border-color .25s ease;
+    }
+    .day-thumb.is-active { opacity: 1; border-bottom-color: var(--ink); }
+    .day-thumb-photo {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: var(--day-thumb-height, 24px);
+      overflow: hidden;
+    }
+    .day-thumb .dia-foto-arte { position: absolute; inset: 0; }
+    .day-thumb-date {
+      display: block;
+      overflow: hidden;
+      font: 400 8px/1.1 var(--font-mono);
+      white-space: nowrap;
+    }
+    .day-clock-mount { transition: opacity .2s ease; }
+    .day-clock-mount.is-switching { opacity: 0; pointer-events: none; }
     .day-clock-mount {
       position: absolute;
       inset: 0;
@@ -801,6 +848,21 @@
     @media (max-width: 599px) {
       .day-overlay-header { top: 16px; left: 16px; right: 16px; gap: 8px; font-size: 12px; }
       .day-overlay-title { white-space: nowrap; }
+      .day-selector {
+        top: 48px;
+        left: 12px;
+        right: 12px;
+        justify-content: flex-start;
+        gap: 6px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        scroll-snap-type: x mandatory;
+        padding: 0 4px 5px;
+      }
+      .day-selector::-webkit-scrollbar { display: none; }
+      .day-thumb { flex-basis: 42px; width: 42px; }
+      .day-thumb-date { font-size: 7px; }
       .day-example { left: 16px; bottom: 14px; }
       #dias { padding-top: 24px; padding-right: 0; }
       .dias-encabezado { display: grid; grid-template-columns: 1fr; gap: 6px; }
@@ -977,6 +1039,7 @@
       <button id="back-to-days" type="button">← Volver a los días</button>
       <span class="day-overlay-title" id="day-overlay-title">(02) JUE 29 OCT</span>
     </header>
+    <nav class="day-selector" id="day-selector" aria-label="Cambiar de día"></nav>
     <div class="day-clock-mount" id="day-clock-mount"></div>
     <p class="day-example" id="day-example" hidden>Datos de ejemplo</p>
   </section>
@@ -999,8 +1062,10 @@
       const dayClockMount = document.getElementById('day-clock-mount');
       const dayOverlayTitle = document.getElementById('day-overlay-title');
       const dayExample = document.getElementById('day-example');
+      const daySelector = document.getElementById('day-selector');
       let activeDay = null;
       let dayCloseTimer = 0;
+      let daySwitchTimer = 0;
       const dias = window.EMO_TIME_DATA && Array.isArray(window.EMO_TIME_DATA.dias) ? window.EMO_TIME_DATA.dias : [];
       const mobileMinutes = dias.map(function (day) { return day.minutosTotales; });
       const shortestDay = Math.min.apply(null, mobileMinutes);
@@ -1010,17 +1075,7 @@
         const remainder = minutes % 60;
         return String(hours).padStart(2, '0') + ' h ' + String(remainder).padStart(2, '0') + ' min';
       }
-      dias.forEach(function (day) {
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'dia-tarjeta';
-        card.dataset.dia = day.id;
-        card.setAttribute('aria-label', day.nombre + ' ' + day.fecha + ', ' + formatMobileDuration(day.minutosTotales) + ' de móvil');
-        const ratio = longestDay === shortestDay ? 0 : (day.minutosTotales - shortestDay) / (longestDay - shortestDay);
-        card.dataset.heightRatio = String(ratio);
-
-        const photo = document.createElement('span');
-        photo.className = 'dia-foto';
+      function createDayPhotoArt(day) {
         const art = document.createElement('span');
         art.className = 'dia-foto-arte';
         if (day.foto) {
@@ -1039,7 +1094,20 @@
           art.classList.add('is-placeholder');
           art.setAttribute('aria-hidden', 'true');
         }
-        photo.appendChild(art);
+        return art;
+      }
+      dias.forEach(function (day) {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'dia-tarjeta';
+        card.dataset.dia = day.id;
+        card.setAttribute('aria-label', day.nombre + ' ' + day.fecha + ', ' + formatMobileDuration(day.minutosTotales) + ' de móvil');
+        const ratio = longestDay === shortestDay ? 0 : (day.minutosTotales - shortestDay) / (longestDay - shortestDay);
+        card.dataset.heightRatio = String(ratio);
+
+        const photo = document.createElement('span');
+        photo.className = 'dia-foto';
+        photo.appendChild(createDayPhotoArt(day));
 
         const caption = document.createElement('span');
         caption.className = 'dia-pie';
@@ -1052,24 +1120,84 @@
         card.addEventListener('click', function () { openDayLayer(day); });
         diasFila.appendChild(card);
       });
+      function centerDayThumb(day) {
+        const thumb = daySelector.querySelector('[data-dia="' + day.id + '"]');
+        if (!thumb) return;
+        const centeredLeft = thumb.offsetLeft - (daySelector.clientWidth - thumb.offsetWidth) / 2;
+        daySelector.scrollTo({ left: Math.max(0, centeredLeft), behavior: 'smooth' });
+      }
+      function updateDaySelector(day, center) {
+        daySelector.querySelectorAll('.day-thumb').forEach(function (thumb) {
+          const isActive = thumb.dataset.dia === day.id;
+          thumb.classList.toggle('is-active', isActive);
+          thumb.setAttribute('aria-pressed', String(isActive));
+        });
+        if (center) centerDayThumb(day);
+      }
+      function renderDaySelector() {
+        daySelector.replaceChildren();
+        dias.forEach(function (day) {
+          const thumb = document.createElement('button');
+          thumb.type = 'button';
+          thumb.className = 'day-thumb';
+          thumb.dataset.dia = day.id;
+          thumb.setAttribute('aria-label', day.nombre + ' ' + day.fecha);
+          thumb.setAttribute('aria-pressed', 'false');
+          const ratio = longestDay === shortestDay ? 0 : (day.minutosTotales - shortestDay) / (longestDay - shortestDay);
+          const photo = document.createElement('span');
+          photo.className = 'day-thumb-photo';
+          photo.style.setProperty('--day-thumb-height', (18 + ratio * 30) + 'px');
+          photo.appendChild(createDayPhotoArt(day));
+          const date = document.createElement('span');
+          date.className = 'day-thumb-date';
+          date.textContent = day.fecha;
+          thumb.append(photo, date);
+          thumb.addEventListener('click', function () { switchDay(day); });
+          daySelector.appendChild(thumb);
+        });
+      }
+      renderDaySelector();
       function openDayLayer(day) {
         if (activeDay || typeof window.montarReloj !== 'function') return;
         window.clearTimeout(dayCloseTimer);
+        window.clearTimeout(daySwitchTimer);
         activeDay = day;
         window.acquirePageLayer('day');
         document.body.dataset.dayOpen = 'true';
         document.body.dataset.activeClock = 'day-clock-mount';
         dayOverlayTitle.textContent = '(02) ' + day.nombre + ' ' + day.fecha;
         dayExample.hidden = !day.datosEjemplo;
-      if (dayClockMount.destroyClock) dayClockMount.destroyClock();
+        updateDaySelector(day, true);
+        if (dayClockMount.destroyClock) dayClockMount.destroyClock();
         dayClockMount.replaceChildren();
         window.montarReloj(dayClockMount, day);
         dayOverlay.inert = false;
         dayOverlay.setAttribute('aria-hidden', 'false');
         requestAnimationFrame(function () { dayOverlay.classList.add('is-open'); });
       }
+      function switchDay(day) {
+        if (!activeDay || document.body.dataset.view !== 'clock' || typeof window.montarReloj !== 'function') return;
+        if (activeDay.id === day.id) {
+          updateDaySelector(day, true);
+          return;
+        }
+        window.clearTimeout(daySwitchTimer);
+        activeDay = day;
+        dayOverlayTitle.textContent = '(02) ' + day.nombre + ' ' + day.fecha;
+        dayExample.hidden = !day.datosEjemplo;
+        updateDaySelector(day, true);
+        dayClockMount.classList.add('is-switching');
+        daySwitchTimer = window.setTimeout(function () {
+          if (!activeDay || document.body.dataset.view !== 'clock') return;
+          if (dayClockMount.destroyClock) dayClockMount.destroyClock();
+          dayClockMount.replaceChildren();
+          window.montarReloj(dayClockMount, day);
+          requestAnimationFrame(function () { dayClockMount.classList.remove('is-switching'); });
+        }, 200);
+      }
       function closeDayLayer() {
         if (!activeDay || document.body.dataset.view !== 'clock') return;
+        window.clearTimeout(daySwitchTimer);
         activeDay = null;
         dayOverlay.classList.remove('is-open');
         dayOverlay.inert = true;
@@ -1084,6 +1212,16 @@
       }
       document.getElementById('back-to-days').addEventListener('click', closeDayLayer);
       document.addEventListener('keydown', function (event) {
+        if (activeDay && document.body.dataset.view === 'clock' &&
+            (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+          event.preventDefault();
+          const currentIndex = dias.findIndex(function (day) { return day.id === activeDay.id; });
+          const nextIndex = (currentIndex + (event.key === 'ArrowRight' ? 1 : -1) + dias.length) % dias.length;
+          switchDay(dias[nextIndex]);
+          const nextThumb = daySelector.querySelector('[data-dia="' + dias[nextIndex].id + '"]');
+          if (nextThumb) nextThumb.focus({ preventScroll: true });
+          return;
+        }
         if (event.key !== 'Escape') return;
         if (['transitioning', 'returning'].includes(document.body.dataset.view)) return;
         if (document.body.dataset.view === 'detail') {
@@ -1549,6 +1687,7 @@
       function updateClockScale() {
         const totalMinutes = datosReloj.minutosTotales !== undefined ? datosReloj.minutosTotales : datosReloj.minutosMovil;
         const isDailyClock = Number.isFinite(Number(totalMinutes));
+        let stageTop = 0;
         if (isDailyClock) {
           const bounds = [byId('dial'), byId('hours'), byId('emotion-labels')]
             .filter(Boolean)
@@ -1571,14 +1710,16 @@
           }
           const header = document.querySelector('.day-overlay-header');
           const footer = document.getElementById('day-example');
+          const selector = document.getElementById('day-selector');
           const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
+          const selectorBottom = selector ? selector.getBoundingClientRect().bottom : 0;
           const footerTop = footer && !footer.hidden ? footer.getBoundingClientRect().top : window.innerHeight;
-          const availableTop = Math.max(40, headerBottom + 40);
+          const availableTop = Math.max(40, headerBottom + 40, selectorBottom + 40);
           const availableBottom = Math.min(window.innerHeight - 40, footerTop - 40);
           const availableWidth = Math.max(1, window.innerWidth - 80);
           const availableHeight = Math.max(1, availableBottom - availableTop);
           viewportClockScale = Math.min(availableWidth / naturalWidth, availableHeight / naturalHeight);
-          const stageTop = (availableTop + availableBottom) / 2 - 470 * viewportClockScale;
+          stageTop = (availableTop + availableBottom) / 2 - 470 * viewportClockScale;
           contenedor.style.setProperty('--day-clock-top', stageTop + 'px');
         } else {
           viewportClockScale = Math.max(window.innerWidth, 1) / 1440;
