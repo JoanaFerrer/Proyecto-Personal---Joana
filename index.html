@@ -761,6 +761,11 @@
       left: 0;
       right: 0;
     }
+    /* The day overlay already has its own header; keep template section labels
+       from appearing inside the scaled dial, especially on narrow screens. */
+    #day-clock-mount .clock-gutter,
+    #day-clock-mount .project-date,
+    #day-clock-mount .clock-section-title { display: none; }
     .day-example {
       position: absolute;
       z-index: 50;
