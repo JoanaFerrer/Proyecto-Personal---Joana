@@ -72,3 +72,18 @@ window.EMO_TIME_DATA = {
     }
   ]
 };
+
+/* Ficha editable por registro de emoción; sustituye los placeholders con los datos reales. */
+window.EMO_TIME_DATA.dias.forEach(function (dia) {
+  dia.emociones.forEach(function (entrada, index) {
+    entrada.descripcion = entrada.descripcion || '[por escribir]';
+    entrada.motivo = entrada.motivo || '[por escribir]';
+    entrada.minutosMovilDia = Number.isFinite(Number(entrada.minutosMovilDia))
+      ? Number(entrada.minutosMovilDia) : dia.minutosTotales;
+    entrada.minutosMovilHora = Number.isFinite(Number(entrada.minutosMovilHora))
+      ? Number(entrada.minutosMovilHora) : entrada.minutosMovil;
+    if (typeof entrada.usandoMovil !== 'boolean') entrada.usandoMovil = (index + Math.floor(entrada.hora)) % 2 === 0;
+    entrada.foto = entrada.foto || 'assets/portada.jpg';
+    entrada.pendiente = Boolean(entrada.pendiente || entrada.descripcion === '[por escribir]' || entrada.motivo === '[por escribir]');
+  });
+});
