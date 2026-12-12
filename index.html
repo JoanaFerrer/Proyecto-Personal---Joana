@@ -377,12 +377,60 @@
       color: var(--ink);
       font: 400 clamp(14px, 1.1vw, 16px)/1.5 var(--font-mono);
     }
-    #detail-content .detail-reading {
-      min-height: 100svh;
-      padding: 8vh 0 18vh;
-      border: 0;
+    #detail-content .detail-sequence { position: relative; height: 200vh; }
+    #detail-content .emotion-scene-panel {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      min-height: 540px;
+      overflow: hidden;
       background: #fff;
+      isolation: isolate;
     }
+    #detail-content .emotion-scene {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #fff;
+      will-change: transform;
+      transition: transform .6s cubic-bezier(.22,.72,.2,1);
+    }
+    #detail-content .emotion-scene--opening { background: transparent; }
+    #detail-content .emotion-scene[data-scene="2"],
+    #detail-content .emotion-scene[data-scene="3"],
+    #detail-content .emotion-scene[data-scene="4"],
+    #detail-content .emotion-scene[data-scene="5"] { display: none; }
+    #detail-content .emotion-scene--copy,
+    #detail-content .emotion-scene--minutes,
+    #detail-content .emotion-scene--details,
+    #detail-content .emotion-scene--close { padding: clamp(24px, 5vw, 72px); }
+    .emotion-scene-kicker { margin: 0; font: 400 13px/1.4 var(--font-mono); color: var(--muted); }
+    .emotion-scene-description,
+    .emotion-scene-reason { max-width: 46ch; font: 400 clamp(16px, 1.4vw, 20px)/1.5 var(--font-mono); }
+    .emotion-scene--copy .emotion-scene-description { position: absolute; left: 12vw; top: 35vh; }
+    .emotion-scene--copy .emotion-scene-kicker { position: absolute; left: 12vw; top: 24vh; }
+    .emotion-scene--minutes { display: flex; flex-direction: column; justify-content: center; }
+    .emotion-scene--minutes .emotion-scene-kicker { margin-bottom: 4vh; }
+    .emotion-scene-giant { margin: 0; font: 400 clamp(100px, 24vw, 360px)/.8 var(--font-display); letter-spacing: -.035em; text-transform: uppercase; }
+    .emotion-reason-layout { display: grid; grid-template-columns: 1fr 1fr; height: 100%; gap: clamp(24px, 6vw, 88px); align-items: center; }
+    .emotion-reason-photo { position: relative; height: 76%; overflow: hidden; background: #eee; }
+    .emotion-reason-photo .emotion-face { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
+    .emotion-reason-photo .emotion-reason-flower { position: absolute; width: min(58%, 340px); left: 50%; top: 50%; transform: translate(-50%,-50%); mix-blend-mode: multiply; }
+    .emotion-reason-copy { max-width: 42ch; font: 400 clamp(16px, 1.3vw, 20px)/1.5 var(--font-mono); }
+    .emotion-scene--details { display: flex; flex-direction: column; justify-content: center; gap: 5vh; }
+    .emotion-detail-yesno { margin: 0; font: 400 clamp(100px, 25vw, 360px)/.8 var(--font-display); }
+    .emotion-scene--close { display: flex; flex-direction: column; justify-content: center; }
+    .emotion-scene-return { display: block; width: max-content; max-width: 100%; color: var(--ink); text-decoration: none; font: 400 clamp(72px, 17vw, 260px)/.82 var(--font-display); letter-spacing: -.03em; }
+    button.emotion-scene-return { border: 0; padding: 0; background: transparent; text-align: left; cursor: pointer; }
+    .emotion-scene-return:hover { color: var(--accent); }
+    .emotion-scene-return,
+    .emotion-scene-neighbors button { pointer-events: auto !important; }
+    .emotion-scene-neighbors { display: flex; justify-content: space-between; gap: 24px; margin-top: 6vh; }
+    .emotion-scene-neighbors button { border: 0; padding: 0; background: transparent; color: var(--ink); font: 400 13px var(--font-mono); cursor: pointer; }
+    .emotion-scene-neighbors button:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .emotion-scene-progress { position: absolute; z-index: 20; right: 28px; top: 50%; width: 7px; height: 7px; border-radius: 50%; background: #000; transform: translateY(-50%); pointer-events: none; transition: top .5s ease; }
+    #detail-content .detail-reading { display: none; }
     #detail-content .detail-statement {
       margin: 0;
       color: var(--ink);
@@ -428,8 +476,21 @@
       .emotion-opening { min-height: 540px; }
       .emotion-opening-panel { padding: 16px; }
       .emotion-opening-facts { left: 16px; right: 16px; }
-      #detail-content .detail-reading { padding-inline: 16px; }
+      #detail-content .emotion-scene--copy,
+      #detail-content .emotion-scene--minutes,
+      #detail-content .emotion-scene--details,
+      #detail-content .emotion-scene--close { padding: 20px 16px; }
+      .emotion-scene--copy .emotion-scene-description { left: 16px; right: 16px; top: 36vh; }
+      .emotion-scene--copy .emotion-scene-kicker { left: 16px; top: 27vh; }
+      .emotion-reason-layout { grid-template-columns: 1fr; grid-template-rows: 1fr auto; gap: 18px; padding: 24px 0; }
+      .emotion-reason-photo { height: 100%; min-height: 0; }
+      .emotion-reason-copy { margin: 0; font-size: 14px; }
+      .emotion-scene-giant { font-size: clamp(76px, 25vw, 150px); }
+      .emotion-detail-yesno { font-size: clamp(100px, 32vw, 190px); }
+      .emotion-scene-return { font-size: clamp(64px, 18vw, 115px); }
+      .emotion-scene-progress { right: 12px; }
     }
+    @media (prefers-reduced-motion: reduce) { #detail-content .emotion-scene { transition-duration: .08s; } }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; }
     }
@@ -1026,24 +1087,58 @@
     </div>
     <button id="back-to-clock" type="button" aria-label="Volver al reloj completo">← Volver al reloj</button>
     <article id="detail-content" aria-labelledby="emotion-title" aria-hidden="true">
-      <section class="emotion-opening" aria-label="Apertura de la emoción">
-        <div class="emotion-opening-panel">
-          <p class="emotion-opening-meta"><span id="emotion-number">(01)</span><span id="emotion-small-name">Emoción</span></p>
-          <p class="emotion-opening-facts" id="emotion-facts">Ejemplo: 3 registros · 00 h<br>32 min de móvil de media</p>
+      <div class="detail-sequence" id="emotion-sequence">
+        <div class="emotion-scene-panel" id="emotion-scene-panel">
+          <section class="emotion-scene emotion-scene--opening" data-scene="0" aria-label="Apertura de la emoción">
+            <div class="emotion-opening">
+              <div class="emotion-opening-panel">
+                <p class="emotion-opening-meta"><span id="emotion-number">(01)</span><span id="emotion-small-name">Emoción</span></p>
+                <p class="emotion-opening-facts" id="emotion-facts">Ejemplo: 3 registros · 00 h<br>32 min de móvil de media</p>
+              </div>
+              <div class="emotion-opening-photo" aria-hidden="true">
+                <img id="emotion-photo" src="assets/flor.png" alt="">
+                <div class="emotion-photo-layer emotion-photo-grain"></div>
+              </div>
+              <h1 class="emotion-opening-title" id="emotion-title">Emoción</h1>
+              <h1 class="emotion-opening-title" id="emotion-title-light" aria-hidden="true">Emoción</h1>
+            </div>
+          </section>
+          <section class="emotion-scene emotion-scene--copy" data-scene="1" aria-label="Qué es esta emoción">
+            <p class="emotion-scene-kicker">QUÉ ES</p>
+            <p class="emotion-scene-description" id="emotion-description">[por escribir]</p>
+          </section>
+          <section class="emotion-scene emotion-scene--reason" data-scene="2" aria-label="Por qué apareció esta emoción">
+            <div class="emotion-reason-layout">
+              <div class="emotion-reason-photo">
+                <img class="emotion-face" id="emotion-face" src="assets/portada.jpg" alt="Retrato">
+                <img class="emotion-reason-flower" id="emotion-reason-flower" src="assets/flor.png" alt="">
+              </div>
+              <div>
+                <p class="emotion-scene-kicker">POR QUÉ</p>
+                <p class="emotion-reason-copy" id="emotion-reason">[por escribir]</p>
+              </div>
+            </div>
+          </section>
+          <section class="emotion-scene emotion-scene--minutes" data-scene="3" aria-label="Uso del móvil en esa hora">
+            <p class="emotion-scene-kicker">MÓVIL EN ESA HORA</p>
+            <p class="emotion-scene-giant" id="emotion-hour-minutes">44 MIN</p>
+          </section>
+          <section class="emotion-scene emotion-scene--details" data-scene="4" aria-label="Detalle del móvil">
+            <p class="emotion-scene-kicker">DETALLE DEL MÓVIL</p>
+            <p class="emotion-scene-description" id="emotion-day-total">13 h 00 min en total ese día · registro a las 20:30</p>
+            <p class="emotion-scene-description">¿ESTABA MIRANDO EL MÓVIL?</p>
+            <p class="emotion-detail-yesno" id="emotion-using-mobile">SÍ</p>
+          </section>
+          <section class="emotion-scene emotion-scene--close" data-scene="5" aria-label="Cerrar y cambiar emoción">
+            <button type="button" class="emotion-scene-return" id="emotion-return">VOLVER AL RELOJ</button>
+            <nav class="emotion-scene-neighbors" aria-label="Cambiar de emoción">
+              <button type="button" id="emotion-previous">← ANTERIOR</button>
+              <button type="button" id="emotion-next">SIGUIENTE →</button>
+            </nav>
+          </section>
+          <span class="emotion-scene-progress" id="emotion-scene-progress" aria-hidden="true"></span>
         </div>
-        <div class="emotion-opening-photo" aria-hidden="true">
-          <img id="emotion-photo" src="assets/flor.png" alt="">
-          <div class="emotion-photo-layer emotion-photo-grain"></div>
-        </div>
-        <h1 class="emotion-opening-title" id="emotion-title">Emoción</h1>
-        <h1 class="emotion-opening-title" id="emotion-title-light" aria-hidden="true">Emoción</h1>
-      </section>
-      <section class="detail-reading" aria-label="Resumen del registro">
-        <p class="detail-meta">29 oct — 4 nov · 2026</p>
-        <p class="detail-statement">Un día medio</p>
-        <p class="detail-average">12 <span>h</span> 30 <span>min</span></p>
-        <p class="detail-copy detail-footnote">Tiempo medio de uso del móvil al día, según el registro de esta semana.</p>
-      </section>
+      </div>
     </article>
   </main>
     </template>
@@ -1061,7 +1156,7 @@
     <div class="day-clock-mount" id="day-clock-mount"></div>
     <p class="day-example" id="day-example" hidden>Datos de ejemplo</p>
   </section>
-  <script src="data/dias.js?v=step3-day-data"></script>
+  <script src="data/dias.js?v=emotion-scenes-1"></script>
   <script>
     (function () {
       const NOMBRE = 'EMO TIME';
@@ -1467,6 +1562,13 @@
             baseId: base.id,
             angle: angle,
             minutosMovil: Number(entry.minutosMovil),
+            minutosMovilDia: Number(entry.minutosMovilDia || datosReloj.minutosTotales || 0),
+            minutosMovilHora: Number(entry.minutosMovilHora || entry.minutosMovil || 0),
+            usandoMovil: entry.usandoMovil,
+            descripcion: entry.descripcion,
+            motivo: entry.motivo,
+            foto: entry.foto,
+            pendiente: Boolean(entry.pendiente),
             inventada: Boolean(entry.inventada),
             x: labelPoint.x,
             y: labelPoint.y,
@@ -1784,10 +1886,19 @@
       const emotionSmallName = byId('emotion-small-name');
       const emotionFacts = byId('emotion-facts');
       const emotionPhoto = byId('emotion-photo');
-      const emotionMeta = content.querySelector('.detail-meta');
-      const emotionCopy = content.querySelector('.detail-footnote');
-      const emotionStatement = content.querySelector('.detail-statement');
-      const emotionAverage = content.querySelector('.detail-average');
+      const emotionFace = byId('emotion-face');
+      const emotionReasonFlower = byId('emotion-reason-flower');
+      const emotionDescription = byId('emotion-description');
+      const emotionReason = byId('emotion-reason');
+      const emotionHourMinutes = byId('emotion-hour-minutes');
+      const emotionDayTotal = byId('emotion-day-total');
+      const emotionUsingMobile = byId('emotion-using-mobile');
+      const emotionSequence = byId('emotion-sequence');
+      const emotionScenePanel = byId('emotion-scene-panel');
+      const emotionScenes = Array.from(content.querySelectorAll('.emotion-scene[data-scene="0"], .emotion-scene[data-scene="1"]'));
+      const emotionSceneProgress = byId('emotion-scene-progress');
+      let emotionSceneFrame = 0;
+      let emotionScenePosition = 0;
       const openingFlowerRotation = {
         emocion: -18, felicidad: 16, calma: -5, agotamiento: 12,
         indiferencia: -24, agobio: 5, alegria: 22, temor: -13,
@@ -1802,6 +1913,38 @@
       function hourForEmotion(emotion) {
         const hour = Math.round((emotion.angle % 360) / 15) % 24;
         return String(hour).padStart(2, '0');
+      }
+
+      function updateEmotionScenes() {
+        emotionSceneFrame = 0;
+        if (!emotionSequence || !emotionScenePanel || !emotionScenes.length) return;
+        const viewportHeight = Math.max(1, content.clientHeight || window.innerHeight);
+        const sequenceStart = emotionSequence.getBoundingClientRect().top + content.scrollTop - content.getBoundingClientRect().top;
+        const progress = Math.max(0, Math.min(emotionScenes.length - 1,
+          (content.scrollTop - sequenceStart) / viewportHeight));
+        emotionScenePosition = progress;
+        emotionScenes.forEach(function (scene, index) {
+          scene.style.transform = 'translate3d(0,' + ((index - progress) * 100) + '%,0)';
+          scene.setAttribute('aria-hidden', Math.abs(index - progress) > 0.55 ? 'true' : 'false');
+        });
+        if (emotionSceneProgress) {
+          const inset = Math.max(24, Math.min(76, 24 + progress / Math.max(1, emotionScenes.length - 1) * 52));
+          emotionSceneProgress.style.top = inset + '%';
+        }
+      }
+
+      function requestEmotionSceneUpdate() {
+        if (emotionSceneFrame) return;
+        emotionSceneFrame = requestAnimationFrame(updateEmotionScenes);
+      }
+
+      function emotionSequenceStart() {
+        return emotionSequence.getBoundingClientRect().top + content.scrollTop - content.getBoundingClientRect().top;
+      }
+
+      function goToEmotionScene(index) {
+        const target = Math.max(0, Math.min(emotionScenes.length - 1, index));
+        content.scrollTo({ top: emotionSequenceStart() + target * Math.max(1, content.clientHeight), behavior: 'smooth' });
       }
 
       function fitEmotionTitle() {
@@ -1846,13 +1989,25 @@
         const hourWhole = Math.floor(hourLabel);
         const hourMinutes = Math.round((hourLabel - hourWhole) * 60);
         const hourString = String(hourWhole).padStart(2, '0') + ':' + String(hourMinutes).padStart(2, '0');
-        const mobileMinutesAtEmotion = Number.isFinite(Number(emotion.minutosMovil)) ? Number(emotion.minutosMovil) : hourlyUse[hourWhole];
-        emotionMeta.textContent = (datosReloj.nombre || '') + ' ' + (datosReloj.fecha || '') + ' · ' + hourString;
+        const mobileMinutesAtEmotion = Number.isFinite(Number(emotion.minutosMovilHora))
+          ? Number(emotion.minutosMovilHora)
+          : (Number.isFinite(Number(emotion.minutosMovil)) ? Number(emotion.minutosMovil) : hourlyUse[hourWhole]);
+        const detail = emotion;
+        const pending = Boolean(detail.pendiente);
+        const dayTotal = Number(detail.minutosMovilDia || datosReloj.minutosTotales || 0);
         emotionFacts.innerHTML = (emotion.inventada ? 'Dato de ejemplo · ' : '') + (datosReloj.fecha || '') + '<br>' + hourString + ' · ' + mobileMinutesAtEmotion + ' min de móvil';
-        emotionStatement.textContent = 'Uso del móvil en esta hora';
-        emotionAverage.innerHTML = mobileMinutesAtEmotion + ' <span>min</span>';
-        emotionCopy.textContent = (emotion.inventada ? 'Dato de ejemplo. ' : '') + 'En esta hora usé el móvil durante ' + mobileMinutesAtEmotion + ' minutos.';
+        emotionDescription.textContent = detail.descripcion || '[por escribir]';
+        emotionReason.textContent = detail.motivo || '[por escribir]';
+        emotionHourMinutes.textContent = mobileMinutesAtEmotion + ' MIN';
+        emotionDayTotal.textContent = formatClockDuration(dayTotal) + ' en total ese día · registro a las ' + hourString;
+        emotionUsingMobile.textContent = detail.usandoMovil === false ? 'NO' : 'SÍ';
+        emotionUsingMobile.setAttribute('aria-label', 'Estaba mirando el móvil: ' + emotionUsingMobile.textContent);
+        emotionDescription.dataset.pendiente = String(pending);
+        emotionReason.dataset.pendiente = String(pending);
+        emotionFace.src = detail.foto || 'assets/portada.jpg';
+        emotionFace.alt = 'Retrato de Joana';
         emotionPhoto.alt = 'Flor prensada para ' + emotion.name;
+        emotionReasonFlower.alt = 'Flor de ' + emotion.name;
         const baseId = baseEmotionId(emotion);
         content.style.setProperty('--opening-flower-rotation', (openingFlowerRotation[baseId] || 0) + 'deg');
         content.style.setProperty('--opening-flower-size', (openingFlowerScale[baseId] || 80) + '%');
@@ -1860,12 +2015,15 @@
         const luminance = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
         const darkenedLuminance = luminance * 0.85;
         body.style.setProperty('--emotion-title-right-color', darkenedLuminance < 0.5 ? '#fff' : '#000');
+        emotionReasonFlower.style.filter = 'url(#flower-tint-' + clockInstanceId + '-' + emotion.id + ')';
         selectedEmotion = emotion;
         applySelectedEmotion();
+        content.scrollTop = 0;
         requestAnimationFrame(fitEmotionTitle);
+        updateEmotionScenes();
       }
 
-      window.addEventListener('resize', fitEmotionTitle, { signal: mountSignal });
+      window.addEventListener('resize', function () { fitEmotionTitle(); requestEmotionSceneUpdate(); }, { signal: mountSignal });
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitEmotionTitle);
 
       function clearRotationSelection(progress) {
@@ -2282,6 +2440,28 @@
         clock.style.opacity = '1';
       }
 
+      byId('emotion-return').addEventListener('click', function () { backButton.click(); });
+      byId('emotion-previous').addEventListener('click', function () {
+        if (!selectedEmotion || !emotions.length) return;
+        const index = emotions.indexOf(selectedEmotion);
+        switchEmotionInDetail(emotions[(index - 1 + emotions.length) % emotions.length]);
+      });
+      byId('emotion-next').addEventListener('click', function () {
+        if (!selectedEmotion || !emotions.length) return;
+        const index = emotions.indexOf(selectedEmotion);
+        switchEmotionInDetail(emotions[(index + 1) % emotions.length]);
+      });
+      document.addEventListener('keydown', function (event) {
+        if (body.dataset.view !== 'detail' || !isActiveClock()) return;
+        if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          goToEmotionScene(Math.floor(emotionScenePosition + 0.5) + 1);
+        } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          goToEmotionScene(Math.ceil(emotionScenePosition - 0.5) - 1);
+        }
+      }, { signal: mountSignal });
+
       function normalizeAngle(value) {
         return ((value % 360) + 360) % 360;
       }
@@ -2324,6 +2504,7 @@
         if (toDetail) {
           content.hidden = false;
           content.setAttribute('aria-hidden', 'false');
+          requestAnimationFrame(updateEmotionScenes);
           if (dayOverlayLayer) dayOverlayLayer.classList.add('is-emotion-open');
         }
         Object.assign(clockWindow.style, {
@@ -2639,26 +2820,44 @@
         const progress = Math.max(0, Math.min(1, localScroll / 400));
         clock.style.filter = 'blur(' + (progress * 10) + 'px)';
         clock.style.opacity = String(1 - progress * 0.65);
+        requestEmotionSceneUpdate();
       }
 
+      let sceneWheelLocked = false;
       window.addEventListener('wheel', function (event) {
         if (!isActiveClock() || body.dataset.view !== 'detail') return;
         event.preventDefault();
-        content.scrollTop += event.deltaY;
+        if (sceneWheelLocked || !event.deltaY) return;
+        const nextScene = Math.max(0, Math.min(emotionScenes.length - 1,
+          Math.round(emotionScenePosition) + (event.deltaY > 0 ? 1 : -1)));
+        if (nextScene === Math.round(emotionScenePosition)) return;
+        sceneWheelLocked = true;
+        goToEmotionScene(nextScene);
+        window.setTimeout(function () { sceneWheelLocked = false; }, 680);
       }, { passive: false, capture: true, signal: mountSignal });
 
+      let emotionTouchY = null;
+      let emotionTouchStartY = null;
       window.addEventListener('touchstart', function (event) {
-        if (isActiveClock() && body.dataset.view === 'detail' && event.touches.length) emotionTouchY = event.touches[0].clientY;
+        if (isActiveClock() && body.dataset.view === 'detail' && event.touches.length) {
+          emotionTouchY = event.touches[0].clientY;
+          emotionTouchStartY = emotionTouchY;
+        }
       }, { passive: true, capture: true, signal: mountSignal });
       window.addEventListener('touchmove', function (event) {
         if (!isActiveClock() || body.dataset.view !== 'detail' || !event.touches.length || emotionTouchY === null) return;
         const nextY = event.touches[0].clientY;
         event.preventDefault();
-        content.scrollTop += emotionTouchY - nextY;
         emotionTouchY = nextY;
       }, { passive: false, capture: true, signal: mountSignal });
-      window.addEventListener('touchend', function () { emotionTouchY = null; }, { passive: true, capture: true, signal: mountSignal });
-      window.addEventListener('touchcancel', function () { emotionTouchY = null; }, { passive: true, capture: true, signal: mountSignal });
+      window.addEventListener('touchend', function () {
+        if (emotionTouchY !== null && emotionTouchStartY !== null && Math.abs(emotionTouchY - emotionTouchStartY) > 40) {
+          goToEmotionScene(Math.round(emotionScenePosition) + (emotionTouchY < emotionTouchStartY ? 1 : -1));
+        }
+        emotionTouchY = null;
+        emotionTouchStartY = null;
+      }, { passive: true, capture: true, signal: mountSignal });
+      window.addEventListener('touchcancel', function () { emotionTouchY = null; emotionTouchStartY = null; }, { passive: true, capture: true, signal: mountSignal });
       }());
       return contenedor;
     }
