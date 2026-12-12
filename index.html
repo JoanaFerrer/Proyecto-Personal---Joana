@@ -757,9 +757,20 @@
     .day-overlay-title { text-align: right; }
     .day-clock-mount {
       position: absolute;
-      top: calc(50% - var(--clock-stage-height, 1189px) / 2);
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    .day-clock-mount .clock-window {
+      position: absolute;
+      top: var(--day-clock-top, calc(50% - var(--clock-stage-height, 1189px) / 2));
       left: 0;
       right: 0;
+      width: 100%;
+      height: var(--clock-stage-height, 1189px);
+      overflow: visible;
     }
     /* The day overlay already has its own header; keep template section labels
        from appearing inside the scaled dial, especially on narrow screens. */
@@ -1534,8 +1545,42 @@
       const clockWindow = byId('clock-window');
       const clock = byId('clock');
       let viewportClockScale = 1;
+      let dailyNaturalSize = null;
       function updateClockScale() {
-        viewportClockScale = Math.max(window.innerWidth, 1) / 1440;
+        const totalMinutes = datosReloj.minutosTotales !== undefined ? datosReloj.minutosTotales : datosReloj.minutosMovil;
+        const isDailyClock = Number.isFinite(Number(totalMinutes));
+        if (isDailyClock) {
+          const bounds = [byId('dial'), byId('hours'), byId('emotion-labels')]
+            .filter(Boolean)
+            .map(function (element) {
+              try { return element.getBBox(); } catch (_) { return null; }
+            })
+            .filter(function (box) { return box && box.width > 0 && box.height > 0; });
+          let naturalWidth = dailyNaturalSize ? dailyNaturalSize.width : 900;
+          let naturalHeight = dailyNaturalSize ? dailyNaturalSize.height : 950;
+          if (bounds.length && (!dailyNaturalSize || body.dataset.view === 'clock')) {
+            const minX = Math.min.apply(null, bounds.map(function (box) { return box.x; }));
+            const minY = Math.min.apply(null, bounds.map(function (box) { return box.y; }));
+            const maxX = Math.max.apply(null, bounds.map(function (box) { return box.x + box.width; }));
+            const maxY = Math.max.apply(null, bounds.map(function (box) { return box.y + box.height; }));
+            naturalWidth = maxX - minX + 80;
+            naturalHeight = maxY - minY + 80;
+            dailyNaturalSize = { width: naturalWidth, height: naturalHeight };
+          }
+          const header = document.querySelector('.day-overlay-header');
+          const footer = byId('day-example');
+          const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
+          const footerTop = footer && !footer.hidden ? footer.getBoundingClientRect().top : window.innerHeight;
+          const availableTop = Math.max(40, headerBottom + 40);
+          const availableBottom = Math.min(window.innerHeight - 40, footerTop - 40);
+          const availableWidth = Math.max(1, window.innerWidth - 80);
+          const availableHeight = Math.max(1, availableBottom - availableTop);
+          viewportClockScale = Math.min(availableWidth / naturalWidth, availableHeight / naturalHeight);
+          const stageTop = (availableTop + availableBottom) / 2 - 470 * viewportClockScale;
+          contenedor.style.setProperty('--day-clock-top', stageTop + 'px');
+        } else {
+          viewportClockScale = Math.max(window.innerWidth, 1) / 1440;
+        }
         document.documentElement.style.setProperty('--clock-scale', String(viewportClockScale));
         document.documentElement.style.setProperty('--clock-stage-height', (1189 * viewportClockScale) + 'px');
       }
@@ -1958,7 +2003,7 @@
           guide.style.opacity = String(markIsVisible && flowerIsVisible && opacity > 0.01 ? 1 : 0);
         });
 
-        averageText.style.fontSize = (Math.max(48, Math.min(96, window.innerWidth * 0.06)) / screenScale) + 'px';
+        averageText.style.fontSize = (dailyClock ? 96 : Math.max(48, Math.min(96, window.innerWidth * 0.06)) / screenScale) + 'px';
         averageText.style.opacity = String(1 - progress);
         averageCaption.style.fontSize = (13 / screenScale) + 'px';
         averageCaption.style.opacity = dailyClock ? String(1 - progress) : '0';
@@ -1986,6 +2031,9 @@
         updateZoomLayers(progress, scale, angle, translatedCenterY);
       }
       subdivisionGroup.style.opacity = '0';
+      setDialProgress(0);
+      // Refit once all marks, hour labels and flowers have real SVG bounds.
+      updateClockScale();
       setDialProgress(0);
       window.addEventListener('resize', function () {
         updateClockScale();
@@ -2087,9 +2135,9 @@
         if (!isActiveClock() || animating || (toDetail && !selectedEmotion)) return;
         const rect = clockWindow.getBoundingClientRect();
         const width = rect.width;
-        const fullHeight = width * 1189 / 1440;
+        const fullHeight = rect.height;
         const arcHeight = detailArcTop;
-        const centeredTop = Math.max(0, (window.innerHeight - fullHeight) / 2);
+        const centeredTop = rect.top;
         const duration = 900;
         const startedAt = performance.now();
         const fromAngle = currentDialAngle;
