@@ -1563,12 +1563,14 @@
             const minY = Math.min.apply(null, bounds.map(function (box) { return box.y; }));
             const maxX = Math.max.apply(null, bounds.map(function (box) { return box.x + box.width; }));
             const maxY = Math.max.apply(null, bounds.map(function (box) { return box.y + box.height; }));
-            naturalWidth = maxX - minX + 80;
-            naturalHeight = maxY - minY + 80;
+            // The emotion flowers reach roughly 496 design px from the dial
+            // center; keep an 80 px safety margin for the outermost labels.
+            naturalWidth = Math.max(maxX - minX + 80, 1072);
+            naturalHeight = Math.max(maxY - minY + 80, 1072);
             dailyNaturalSize = { width: naturalWidth, height: naturalHeight };
           }
           const header = document.querySelector('.day-overlay-header');
-          const footer = byId('day-example');
+          const footer = document.getElementById('day-example');
           const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
           const footerTop = footer && !footer.hidden ? footer.getBoundingClientRect().top : window.innerHeight;
           const availableTop = Math.max(40, headerBottom + 40);
