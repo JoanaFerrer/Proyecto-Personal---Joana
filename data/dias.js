@@ -73,16 +73,36 @@ window.EMO_TIME_DATA = {
   ]
 };
 
+/* Descripción y cara por emoción; los retratos se pueden añadir después en assets/caras/. */
+window.EMO_TIME_DATA.emociones = {
+  'Emoción': { descripcion: '[por escribir]', cara: 'assets/caras/emocion.jpg' },
+  'Felicidad': { descripcion: '[por escribir]', cara: 'assets/caras/felicidad.jpg' },
+  'Calma': { descripcion: '[por escribir]', cara: 'assets/caras/calma.jpg' },
+  'Agotamiento': { descripcion: '[por escribir]', cara: 'assets/caras/agotamiento.jpg' },
+  'Indiferencia': { descripcion: '[por escribir]', cara: 'assets/caras/indiferencia.jpg' },
+  'Agobio': { descripcion: '[por escribir]', cara: 'assets/caras/agobio.jpg' },
+  'Alegría': { descripcion: '[por escribir]', cara: 'assets/caras/alegria.jpg' },
+  'Temor': { descripcion: '[por escribir]', cara: 'assets/caras/temor.jpg' },
+  'Desesperanza': { descripcion: '[por escribir]', cara: 'assets/caras/desesperanza.jpg' },
+  'Desánimo': { descripcion: '[por escribir]', cara: 'assets/caras/desanimo.jpg' },
+  'Irritación': { descripcion: '[por escribir]', cara: 'assets/caras/irritacion.jpg' },
+  'Diversión': { descripcion: '[por escribir]', cara: 'assets/caras/diversion.jpg' }
+};
+
 /* Ficha editable por registro de emoción; sustituye los placeholders con los datos reales. */
 window.EMO_TIME_DATA.dias.forEach(function (dia) {
   dia.emociones.forEach(function (entrada, index) {
-    entrada.descripcion = entrada.descripcion || '[por escribir]';
+    const ficha = window.EMO_TIME_DATA.emociones[entrada.emocion] || {};
+    entrada.descripcion = entrada.descripcion || ficha.descripcion || '[por escribir]';
+    entrada.cara = entrada.cara || ficha.cara || 'assets/portada.jpg';
     entrada.motivo = entrada.motivo || '[por escribir]';
     entrada.minutosMovilDia = Number.isFinite(Number(entrada.minutosMovilDia))
       ? Number(entrada.minutosMovilDia) : dia.minutosTotales;
     entrada.minutosMovilHora = Number.isFinite(Number(entrada.minutosMovilHora))
       ? Number(entrada.minutosMovilHora) : entrada.minutosMovil;
     if (typeof entrada.usandoMovil !== 'boolean') entrada.usandoMovil = (index + Math.floor(entrada.hora)) % 2 === 0;
+    entrada.minutosSeguidos = Number.isFinite(Number(entrada.minutosSeguidos))
+      ? Number(entrada.minutosSeguidos) : (entrada.usandoMovil ? entrada.minutosMovilHora : 0);
     entrada.foto = entrada.foto || 'assets/portada.jpg';
     entrada.pendiente = Boolean(entrada.pendiente || entrada.descripcion === '[por escribir]' || entrada.motivo === '[por escribir]');
   });
