@@ -761,6 +761,7 @@
       top: 58px;
       left: 24px;
       right: 24px;
+      height: 90px;
       display: flex;
       justify-content: center;
       align-items: flex-start;
@@ -785,6 +786,7 @@
       scroll-snap-align: center;
       transition: opacity .25s ease, border-color .25s ease;
     }
+    .day-thumb:hover:not(.is-active) { opacity: .7; }
     .day-thumb.is-active { opacity: 1; border-bottom-color: var(--ink); }
     .day-thumb-photo {
       position: relative;
@@ -797,7 +799,7 @@
     .day-thumb-date {
       display: block;
       overflow: hidden;
-      font: 400 8px/1.1 var(--font-mono);
+      font: 400 10px/1.1 var(--font-mono);
       white-space: nowrap;
     }
     .day-clock-mount { transition: opacity .2s ease; }
@@ -861,8 +863,7 @@
         padding: 0 4px 5px;
       }
       .day-selector::-webkit-scrollbar { display: none; }
-      .day-thumb { flex-basis: 42px; width: 42px; }
-      .day-thumb-date { font-size: 7px; }
+      .day-thumb { flex-basis: 48px; width: 48px; }
       .day-example { left: 16px; bottom: 14px; }
       #dias { padding-top: 24px; padding-right: 0; }
       .dias-encabezado { display: grid; grid-template-columns: 1fr; gap: 6px; }
@@ -1146,7 +1147,7 @@
           const ratio = longestDay === shortestDay ? 0 : (day.minutosTotales - shortestDay) / (longestDay - shortestDay);
           const photo = document.createElement('span');
           photo.className = 'day-thumb-photo';
-          photo.style.setProperty('--day-thumb-height', (18 + ratio * 30) + 'px');
+          photo.style.setProperty('--day-thumb-height', (24 + ratio * 32) + 'px');
           photo.appendChild(createDayPhotoArt(day));
           const date = document.createElement('span');
           date.className = 'day-thumb-date';
