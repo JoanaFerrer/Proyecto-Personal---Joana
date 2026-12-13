@@ -73,20 +73,20 @@ window.EMO_TIME_DATA = {
   ]
 };
 
-/* Descripción y cara por emoción; los retratos se pueden añadir después en assets/caras/. */
+/* Descripción y retrato en blanco y negro asociados a cada emoción. */
 window.EMO_TIME_DATA.emociones = {
-  'Emoción': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/emocion.jpg' },
-  'Felicidad': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/felicidad.jpg' },
-  'Calma': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/calma.jpg' },
-  'Agotamiento': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/agotamiento.jpg' },
-  'Indiferencia': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/indiferencia.jpg' },
-  'Agobio': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/agobio.jpg' },
-  'Alegría': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/alegria.jpg' },
-  'Temor': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/temor.jpg' },
-  'Desesperanza': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/desesperanza.jpg' },
-  'Desánimo': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/desanimo.jpg' },
-  'Irritación': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/irritacion.jpg' },
-  'Diversión': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/diversion.jpg' }
+  'Emoción': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara11.png' },
+  'Felicidad': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara12.png' },
+  'Calma': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara8.png' },
+  'Agotamiento': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara2.png' },
+  'Indiferencia': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara6.png' },
+  'Agobio': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara5.png' },
+  'Alegría': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara10.png' },
+  'Temor': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara7.png' },
+  'Desesperanza': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara3.png' },
+  'Desánimo': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara4.png' },
+  'Irritación': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara1.png' },
+  'Diversión': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara9.png' }
 };
 
 /* Ficha editable por registro de emoción; sustituye los placeholders con los datos reales. */
