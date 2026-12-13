@@ -413,7 +413,7 @@
     .emotion-rows { padding: 0 24px; }
     .emotion-info-row { min-height: 66vh; display: grid; grid-template-columns: 27% 12% 1fr 26%; align-items: center; gap: 1.5vw; border-top: 1px solid #111; overflow: hidden; will-change: transform, opacity; }
     .emotion-info-row:last-child { border-bottom: 1px solid #111; }
-    .emotion-row-value { align-self: end; margin: 0 0 -3vh -14px; font: 400 clamp(80px, 8vw, 150px)/.72 var(--font-display); letter-spacing: -.04em; white-space: nowrap; }
+    .emotion-row-value { align-self: end; margin: 0 0 0 -14px; font: 400 min(clamp(80px, 8vw, 150px), 40vh)/.82 var(--font-display); letter-spacing: 0; white-space: nowrap; }
     .emotion-row-label { align-self: start; margin: 12vh 0 0; font: 400 12px/1.3 var(--font-mono); }
     .emotion-row-copy { max-width: 48ch; margin: 0; font: 400 clamp(12px, .95vw, 15px)/1.5 var(--font-mono); }
     .emotion-row-visual { position: relative; width: 100%; height: min(42vh, 360px); display: grid; place-items: center; overflow: hidden; }
@@ -424,14 +424,17 @@
     .emotion-long-text-copy { width: 100%; margin: 0; font: 400 clamp(24px, 4.2vw, 66px)/1.12 var(--font-mono); }
     .emotion-long-word { color: #ececec; }
     .emotion-long-word.is-revealed { color: #000; }
-    .emotion-metrics-section { position: relative; height: 220vh; border-top: 1px solid #111; }
-    .emotion-metrics-stage { position: sticky; top: 0; height: 100vh; min-height: 520px; overflow: hidden; padding: 10vh 24px 12vh; }
+    .emotion-metrics-section { position: relative; height: 300vh; border-top: 1px solid #111; }
+    .emotion-metrics-stage { position: sticky; top: 0; height: 100vh; min-height: 520px; overflow: hidden; padding: 24px; }
     .emotion-metrics-grid { height: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .emotion-metric { min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 2.4vw; border-left: 1px solid #111; overflow: hidden; }
+    .emotion-metric { min-width: 0; display: grid; grid-template-rows: 1fr auto; padding: 24px 2vw; border-left: 1px solid #d2d2d2; overflow: hidden; }
     .emotion-metric:first-child { border-left: 0; padding-left: 0; }
-    .emotion-metric-value { max-width: 100%; margin: 0; font: 400 clamp(40px, 7.5vw, 126px)/.9 var(--font-display); letter-spacing: 0; white-space: nowrap; }
-    .emotion-metric-label { margin: 18px 0 0; font: 400 12px/1.45 var(--font-mono); }
-    .emotion-metrics .emotion-hour-track { position: absolute; left: 24px; right: 24px; bottom: 11vh; width: auto; margin: 0; gap: 4px; }
+    .emotion-metric-number-window { width: 100%; height: 40vh; max-height: 40vh; align-self: center; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+    .emotion-metric-value { max-width: 100%; margin: 0; font: 400 min(clamp(24px, 6.2vw, 96px), 40vh)/.9 var(--font-display); letter-spacing: 0; white-space: nowrap; transform: translateY(100%); will-change: transform; }
+    .emotion-metric-description { max-width: 30ch; min-height: 4.5em; margin: 0; align-self: end; font: 400 12px/1.45 var(--font-mono); }
+    .emotion-using-page { min-height: 100vh; padding: 12vh 24px; display: flex; flex-direction: column; justify-content: center; border-top: 1px solid #111; }
+    .emotion-using-phrase { max-width: 100%; margin: 0; font: 400 min(clamp(44px, 7vw, 120px), 40vh)/.9 var(--font-display); letter-spacing: 0; }
+    .emotion-using-copy { max-width: 46ch; margin: 24px 0 0; font: 400 13px/1.5 var(--font-mono); }
     .emotion-close-section { min-height: 100vh; padding: 8vh 24px 10vh; display: flex; flex-direction: column; justify-content: center; border-top: 1px solid #111; overflow: hidden; }
     .emotion-close-visual { position: relative; width: 100%; height: min(66vh, 620px); display: grid; place-items: center; }
     .emotion-close-title { position: absolute; inset: auto 0 0; margin: 0; overflow: hidden; text-align: center; font: 400 clamp(72px, 15vw, 240px)/.8 var(--font-display); letter-spacing: -.035em; white-space: nowrap; }
@@ -442,10 +445,6 @@
     .emotion-scroll-top { align-self: flex-end; margin-top: 32px; border: 0; padding: 0; background: none; color: #000; font: 400 12px/1.2 var(--font-mono); cursor: pointer; }
     .emotion-scroll-top { pointer-events: auto !important; }
     .emotion-scroll-top:hover { text-decoration: underline; text-underline-offset: 4px; }
-    .emotion-hour-track { display: grid; grid-template-columns: repeat(24, minmax(0,1fr)); gap: 4px; width: min(720px, 100%); }
-    .emotion-hour-track span { display: block; height: 2px; background: var(--line); }
-    .emotion-hour-track span.is-active { height: 4px; background: #000; transform: translateY(-1px); }
-
     .emotion-editorial-header-back { position: fixed !important; top: 20px; left: 24px !important; right: auto; z-index: 46; }
     @media (max-width: 600px) {
       .emotion-open-panel-content { width: 50vw; padding: 16px; }
@@ -455,19 +454,20 @@
       .emotion-fixed-meta { top: 42px; left: 16px; font-size: 10px; }
       .emotion-entry-runway { height: 112vh; }
       .emotion-rows { padding: 0 16px; }
-      .emotion-info-row { min-height: 68vh; grid-template-columns: 25% 1fr 28%; grid-template-rows: auto 1fr; gap: 8px 10px; }
-      .emotion-row-value { grid-row: 1 / span 2; margin: 0 0 -2vh -8px; font-size: clamp(38px, 10vw, 58px); }
+      .emotion-info-row { min-height: 68vh; grid-template-columns: 34% 1fr 30%; grid-template-rows: auto 1fr; gap: 8px 10px; }
+      .emotion-row-value { grid-row: 1 / span 2; margin: 0 0 0 -8px; font-size: min(clamp(34px, 9vw, 54px), 40vh); }
       .emotion-row-label { grid-column: 2; margin: 0; font-size: 10px; }
       .emotion-row-copy { grid-column: 2; align-self: start; font-size: 11px; }
       .emotion-row-visual { grid-column: 3; grid-row: 1 / span 2; height: 42vh; }
       .emotion-long-text { min-height: 72vh; padding: 9vh 16px; }
       .emotion-long-text-copy { font-size: clamp(22px, 6vw, 32px); }
-      .emotion-metrics-section { height: 190vh; }
-      .emotion-metrics-stage { padding: 12vh 16px 12vh; }
-      .emotion-metric { padding: 0 8px; }
-      .emotion-metric-value { font-size: clamp(21px, 7.5vw, 30px); }
-      .emotion-metric-label { font-size: 9px; }
-      .emotion-metrics .emotion-hour-track { left: 16px; right: 16px; }
+      .emotion-metrics-stage { padding: 16px; }
+      .emotion-metric { padding: 16px 8px; }
+      .emotion-metric-value { font-size: min(clamp(20px, 6vw, 28px), 40vh); }
+      .emotion-metric-description { font-size: 9px; }
+      .emotion-using-page { min-height: 90vh; padding: 10vh 16px; }
+      .emotion-using-phrase { font-size: min(clamp(32px, 9vw, 64px), 40vh); }
+      .emotion-using-copy { font-size: 11px; }
       .emotion-close-section { min-height: 90vh; padding-inline: 16px; }
       .emotion-close-visual { height: 58vh; }
       .emotion-close-title { font-size: clamp(42px, 11vw, 64px); }
@@ -1106,12 +1106,24 @@
       <section class="emotion-metrics-section" id="emotion-metrics-section" aria-label="Uso del móvil">
         <div class="emotion-metrics-stage" id="emotion-metrics-stage">
           <div class="emotion-metrics-grid">
-            <div class="emotion-metric"><p class="emotion-metric-value" id="emotion-minute-hour">40 MIN</p><p class="emotion-metric-label">ESA HORA</p></div>
-            <div class="emotion-metric" id="emotion-metric-day"><p class="emotion-metric-value" id="emotion-minute-day">13 H 00</p><p class="emotion-metric-label">TODO EL DÍA</p></div>
-            <div class="emotion-metric" id="emotion-metric-streak"><p class="emotion-metric-value" id="emotion-minute-streak">25 MIN</p><p class="emotion-metric-label">SEGUIDOS</p></div>
+            <div class="emotion-metric">
+              <div class="emotion-metric-number-window"><p class="emotion-metric-value" id="emotion-minute-hour">40 MIN</p></div>
+              <p class="emotion-metric-description">Minutos con el móvil en esa hora.</p>
+            </div>
+            <div class="emotion-metric">
+              <div class="emotion-metric-number-window"><p class="emotion-metric-value" id="emotion-minute-day">13 H 00</p></div>
+              <p class="emotion-metric-description">Tiempo de móvil durante todo el día.</p>
+            </div>
+            <div class="emotion-metric">
+              <div class="emotion-metric-number-window"><p class="emotion-metric-value" id="emotion-minute-streak">40 MIN</p></div>
+              <p class="emotion-metric-description">Minutos seguidos mirando el móvil al registrar la emoción.</p>
+            </div>
           </div>
-          <div class="emotion-hour-track" id="emotion-hour-track" role="img" aria-label="Hora registrada dentro del día"></div>
         </div>
+      </section>
+      <section class="emotion-using-page" aria-label="Uso del móvil al registrar la emoción">
+        <p class="emotion-using-phrase" id="emotion-using-phrase">ESTABA MIRANDO EL MÓVIL</p>
+        <p class="emotion-using-copy" id="emotion-using-copy">40 min seguidos al registrarla.</p>
       </section>
       <section class="emotion-close-section" aria-label="Cierre de la emoción">
         <div class="emotion-close-visual">
@@ -1890,10 +1902,11 @@
       const emotionRowHour = byId('emotion-row-hour');
       const emotionRowDay = byId('emotion-row-day');
       const emotionRowMobile = byId('emotion-row-mobile');
-      const emotionHourTrack = byId('emotion-hour-track');
       const emotionMinuteHour = byId('emotion-minute-hour');
       const emotionMinuteDay = byId('emotion-minute-day');
       const emotionMinuteStreak = byId('emotion-minute-streak');
+      const emotionUsingPhrase = byId('emotion-using-phrase');
+      const emotionUsingCopy = byId('emotion-using-copy');
       const emotionCloseTitleBack = byId('emotion-close-title-back');
       const emotionCloseTitleFront = byId('emotion-close-title-front');
       const emotionCloseCaption = byId('emotion-close-caption');
@@ -1901,8 +1914,6 @@
       const emotionOpenPanelContent = byId('emotion-open-panel-content');
       const emotionInfoRows = Array.from(content.querySelectorAll('[data-emotion-row]'));
       const emotionMetricsSection = byId('emotion-metrics-section');
-      const emotionMetricDay = byId('emotion-metric-day');
-      const emotionMetricStreak = byId('emotion-metric-streak');
       let emotionPresentationFrame = 0;
       const openingFlowerRotation = {
         emocion: -18, felicidad: 16, calma: -5, agotamiento: 12,
@@ -1934,13 +1945,14 @@
         });
 
         const metricsTop = emotionMetricsSection.getBoundingClientRect().top;
-        const metricsProgress = Math.max(0, Math.min(1, -metricsTop / (viewport * 1.2)));
+        const metricsProgress = Math.max(0, Math.min(1, -metricsTop / (viewport * 2)));
         const rise = function (start, end) {
           const phase = Math.max(0, Math.min(1, (metricsProgress - start) / (end - start)));
-          return (1 - phase) * 100;
+          return (1 - smooth(phase)) * 100;
         };
-        emotionMetricDay.style.transform = 'translateY(' + rise(0.08, 0.42) + '%)';
-        emotionMetricStreak.style.transform = 'translateY(' + rise(0.43, 0.78) + '%)';
+        emotionMinuteHour.style.transform = 'translateY(' + rise(0, 0.3) + '%)';
+        emotionMinuteDay.style.transform = 'translateY(' + rise(0.34, 0.64) + '%)';
+        emotionMinuteStreak.style.transform = 'translateY(' + rise(0.68, 0.98) + '%)';
       }
 
       function requestEmotionPresentationUpdate() {
@@ -2000,6 +2012,11 @@
         emotionMinuteHour.textContent = String(mobileMinutesAtEmotion).padStart(2, '0') + ' MIN';
         emotionMinuteDay.textContent = formatClockDuration(dayTotal).replace(' min', '').toLocaleUpperCase('es');
         emotionMinuteStreak.textContent = String(Number(detail.minutosSeguidos) || 0).padStart(2, '0') + ' MIN';
+        const wasUsingMobile = detail.usandoMovil !== false;
+        emotionUsingPhrase.textContent = wasUsingMobile ? 'ESTABA MIRANDO EL MÓVIL' : 'NO ESTABA MIRANDO EL MÓVIL';
+        emotionUsingCopy.textContent = wasUsingMobile
+          ? (Number(detail.minutosSeguidos) || 0) + ' min seguidos al registrarla.'
+          : 'No estaba mirando el móvil al registrarla.';
         emotionCloseCaption.textContent = detail.usandoMovil === false
           ? 'No estaba mirando el móvil'
           : 'Estaba mirando el móvil · ' + (Number(detail.minutosSeguidos) || 0) + ' min seguidos';
@@ -2019,13 +2036,6 @@
         emotionRowFlower.style.transform = 'rotate(' + (openingFlowerRotation[baseId] || 0) + 'deg)';
         emotionOpenPanel.style.width = '50%';
         emotionOpenPanelContent.style.opacity = '1';
-        emotionHourTrack.replaceChildren();
-        for (let hour = 0; hour < 24; hour += 1) {
-          const tick = document.createElement('span');
-          if (hour === hourWhole) tick.classList.add('is-active');
-          emotionHourTrack.appendChild(tick);
-        }
-        emotionHourTrack.setAttribute('aria-label', 'Hora registrada: ' + hourString);
         selectedEmotion = emotion;
         applySelectedEmotion();
         content.scrollTop = 0;
