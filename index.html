@@ -348,7 +348,7 @@
     body[data-view="returning"] #detail-content { padding: 0; }
     .emotion-stack { position: relative; height: 600vh; background: #fff; }
     .emotion-stack-stage { position: sticky; top: 0; height: 100vh; min-height: 560px; overflow: hidden; background: #fff; isolation: isolate; }
-    .emotion-stack-page { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; background: #fff; border-top: 1px solid #000; will-change: transform, filter; }
+    .emotion-stack-page { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; background: #fff; border-top: 1px solid #000; box-shadow: 0 -20px 40px rgba(0,0,0,.08); will-change: transform, filter; }
     .emotion-page-counter { position: fixed; z-index: 45; left: 24px; bottom: 20px; color: #000; font: 400 11px/1 var(--font-mono); pointer-events: none; }
     .emotion-backdrop { position: absolute; inset: 0; }
     .emotion-opening-photo { position: absolute; inset: 0 auto 0 0; width: 100%; height: 100%; overflow: hidden; background: #111; }
@@ -1908,11 +1908,15 @@
           const covering = index < emotionPages.length - 1
             ? Math.max(0, Math.min(1, pageProgress - index))
             : 0;
-          const vertical = 100 * (index === 0 ? 0 : 1 - incoming) - 100 * covering;
-          const scale = 1 - 0.04 * covering;
-          page.style.transform = index === 4
-            ? 'translate(' + (100 * (1 - incoming)) + 'vw, ' + vertical + 'vh) scale(' + scale + ')'
-            : 'translateY(' + vertical + 'vh) scale(' + scale + ')';
+          const scale = 1 - 0.03 * covering;
+          page.style.zIndex = String(index + 1);
+          if (index === 0 || incoming >= 1) {
+            page.style.transform = 'translateY(0) scale(' + scale + ')';
+          } else if (index === 4) {
+            page.style.transform = 'translateX(' + (100 * (1 - incoming)) + 'vw)';
+          } else {
+            page.style.transform = 'translateY(' + (100 * (1 - incoming)) + 'vh)';
+          }
           page.style.filter = 'brightness(' + (1 - 0.14 * covering) + ')';
         });
         const currentPage = Math.max(1, Math.min(5, Math.floor(pageProgress) + 1));
