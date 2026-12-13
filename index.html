@@ -335,7 +335,7 @@
       *, *::before, *::after { scroll-behavior: auto !important; }
     }
 
-    /* Emotion detail: portada panel, question rows, then a Contacto-style close. */
+    /* Emotion detail: six scroll-scrubbed, stacked editorial pages. */
     body[data-view="detail"] #detail-content {
       padding: 0 0 0;
       pointer-events: auto !important;
@@ -346,16 +346,12 @@
     }
     body[data-view="transitioning"] #detail-content,
     body[data-view="returning"] #detail-content { padding: 0; }
-    .emotion-open-runway { position: relative; height: 200vh; }
-    .emotion-open-stage {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      min-height: 480px;
-      overflow: hidden;
-      background: #000;
-      isolation: isolate;
-    }
+    .emotion-stack { position: relative; height: 600vh; background: #fff; }
+    .emotion-stack-stage { position: sticky; top: 0; height: 100vh; min-height: 560px; overflow: hidden; background: #fff; isolation: isolate; }
+    .emotion-stack-page { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; background: #fff; border-top: 1px solid #000; will-change: transform, filter; }
+    .emotion-page-counter { position: fixed; z-index: 45; left: 24px; bottom: 20px; color: #000; font: 400 11px/1 var(--font-mono); pointer-events: none; }
+    .emotion-backdrop { position: absolute; inset: 0; }
+    .emotion-opening-photo { position: absolute; inset: 0 auto 0 0; width: 100%; height: 100%; overflow: hidden; background: #111; }
     .emotion-open-face {
       position: absolute;
       inset: 0;
@@ -369,9 +365,9 @@
     .emotion-open-flower {
       position: absolute;
       z-index: 1;
-      left: 25%;
+      left: 27%;
       top: 50%;
-      width: min(28vw, 360px, 44vh);
+      width: min(30vw, 390px, 48vh);
       height: auto;
       transform: translate(-50%, -50%) rotate(var(--emotion-flower-rotation, 0deg));
       mix-blend-mode: multiply;
@@ -415,25 +411,26 @@
     }
     .emotion-open-meta { margin-top: 42px; }
     .emotion-open-date { margin-bottom: 24px; }
-
-    .emotion-text-content { background: #fff; }
-    .emotion-data-row {
-      min-height: 88vh;
-      padding: 8vh 24px 10vh;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(150px, 22%);
-      column-gap: 3vw;
-      align-content: center;
-      border-bottom: 1px solid var(--line);
-      scroll-margin-top: 0;
-    }
-    .emotion-data-heading { grid-column: 1; margin: 0; color: #ececec; font: 400 clamp(74px, 10.5vw, 164px)/.86 var(--font-display); letter-spacing: -.035em; text-transform: uppercase; transition: color .3s ease; }
-    .emotion-data-row.is-active .emotion-data-heading { color: #000; }
-    .emotion-data-index { grid-column: 2; grid-row: 1; align-self: start; color: #e0e0e0; font: 400 12px/1.4 var(--font-mono); transition: color .3s ease; }
-    .emotion-data-row.is-active .emotion-data-index { color: #000; }
-    .emotion-data-index span { display: block; margin-top: 5px; }
-    .emotion-data-copy { grid-column: 1; max-width: 62ch; margin: 16px 0 0; font: 400 clamp(13px, .95vw, 15px)/1.5 var(--font-mono); color: #111; }
-    .emotion-data-row .emotion-hour-track { grid-column: 1; width: min(100%, 760px); margin-top: 22px; gap: 3px; }
+    .emotion-open-panel-content { width: 50vw; }
+    .emotion-spread { position: absolute; inset: 0; display: grid; grid-template-columns: 33% 15% 1fr 28%; align-items: center; gap: 1.5vw; padding: 72px 24px 40px; }
+    .emotion-spread-number { align-self: end; margin: 0 0 -7vh -18px; font: 400 clamp(260px, 42vw, 680px)/.72 var(--font-display); letter-spacing: -.07em; }
+    .emotion-spread-label { align-self: start; margin: 10vh 0 0; font: 400 13px/1.3 var(--font-mono); text-transform: uppercase; }
+    .emotion-spread-copy { max-width: 54ch; margin: 0; font: 400 clamp(15px, 1.25vw, 20px)/1.45 var(--font-mono); }
+    .emotion-spread-visual { position: relative; width: 100%; height: min(58vh, 560px); display: grid; place-items: center; }
+    .emotion-spread-visual img { max-width: 100%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+    .emotion-spread-flower { width: 82%; filter: grayscale(1); }
+    .emotion-spread-face { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); }
+    .emotion-spread-reason-flower { position: absolute; z-index: 1; width: 38%; height: auto; filter: url(#emotion-flower-tint); }
+    .emotion-metrics { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr auto; padding: 12vh 24px 12vh; }
+    .emotion-metric { display: flex; flex-direction: column; justify-content: center; padding: 0 3vw; border-left: 1px solid #000; }
+    .emotion-metric:first-child { border-left: 0; padding-left: 0; }
+    .emotion-metric-value { margin: 0; font: 400 clamp(92px, 18vw, 280px)/.8 var(--font-display); letter-spacing: -.05em; white-space: nowrap; }
+    .emotion-metric-label { margin: 20px 0 0; font: 400 13px/1.4 var(--font-mono); }
+    .emotion-metrics .emotion-hour-track { grid-column: 1 / -1; width: 100%; align-self: end; margin: 0; gap: 4px; }
+    .emotion-using-page { display: grid; grid-template-columns: 56% 1fr; align-items: center; padding: 60px 24px; }
+    .emotion-using-value { margin: 0 0 0 -12px; font: 400 clamp(150px, 29vw, 450px)/.8 var(--font-display); letter-spacing: -.06em; }
+    .emotion-using-copy { max-width: 38ch; margin: 0; font: 400 clamp(16px, 1.3vw, 21px)/1.5 var(--font-mono); }
+    .emotion-close { position: absolute; inset: 0; min-height: 0; padding: 12vh 24px 8vh; display: flex; flex-direction: column; justify-content: center; background: #fff; }
     .emotion-hour-track { display: grid; grid-template-columns: repeat(24, minmax(0,1fr)); gap: 4px; width: min(720px, 100%); }
     .emotion-hour-track span { display: block; height: 2px; background: var(--line); }
     .emotion-hour-track span.is-active { height: 4px; background: #000; transform: translateY(-1px); }
@@ -446,20 +443,30 @@
     .emotion-close-nav { display: flex; justify-content: space-between; gap: 24px; max-width: 620px; margin-top: 32px; }
     .emotion-close-nav button { border: 0; padding: 0; background: transparent; color: #000; font: 400 13px/1.2 var(--font-mono); cursor: pointer; }
     .emotion-close-nav button:hover { text-decoration: underline; text-underline-offset: 4px; }
-    .emotion-editorial-header-back { position: fixed !important; top: 20px; left: 24px !important; right: auto; z-index: 41; }
+    .emotion-editorial-header-back { position: fixed !important; top: 20px; left: 24px !important; right: auto; z-index: 46; }
     @media (max-width: 600px) {
       .emotion-open-panel-content { width: 50vw; padding: 16px; }
       #detail-content .emotion-open-title { font-size: clamp(58px, 16vw, 110px); }
       .emotion-open-meta, .emotion-open-date { font-size: 10px; }
       .emotion-open-flower { width: min(42vw, 210px, 26vh); }
-      .emotion-data-row { min-height: 82vh; padding: 8vh 16px; grid-template-columns: minmax(0,1fr) auto; column-gap: 10px; }
-      .emotion-data-heading { font-size: clamp(54px, 13.5vw, 100px); }
-      .emotion-data-index { font-size: 10px; }
-      .emotion-data-copy { font-size: 11px; }
+      .emotion-stack-page { min-height: 100dvh; }
+      .emotion-spread { grid-template-columns: 18% 1fr; grid-template-rows: auto auto 1fr; gap: 10px 12px; padding: 72px 16px 28px; }
+      .emotion-spread-number { grid-row: 1 / span 2; margin: 0 0 -4vh -12px; font-size: clamp(160px, 42vw, 250px); }
+      .emotion-spread-label { grid-column: 2; margin: 0; font-size: 11px; }
+      .emotion-spread-copy { grid-column: 2; align-self: start; font-size: 12px; }
+      .emotion-spread-visual { grid-column: 1 / -1; width: 75%; height: 34vh; justify-self: end; align-self: end; }
+      .emotion-metrics { padding: 14vh 16px 12vh; }
+      .emotion-metric { padding: 0 8px; }
+      .emotion-metric-value { font-size: clamp(48px, 16vw, 76px); }
+      .emotion-metric-label { margin-top: 12px; font-size: 10px; }
+      .emotion-using-page { grid-template-columns: 1fr; align-content: center; padding: 40px 16px; }
+      .emotion-using-value { margin-left: -6px; font-size: clamp(120px, 40vw, 220px); }
+      .emotion-using-copy { margin-top: 24px; font-size: 13px; }
       .emotion-close { padding: 10vh 16px 8vh; }
       .emotion-close-link { font-size: clamp(54px, 14vw, 92px); }
       .emotion-close-nav button { font-size: 11px; }
       .emotion-editorial-header-back { top: 10px; left: 16px !important; font-size: 11px !important; }
+      .emotion-page-counter { left: 16px; bottom: 14px; }
     }
   
     /* Estilos de la portada y la pregunta. */
@@ -1054,49 +1061,61 @@
     </div>
     <button id="back-to-clock" class="emotion-editorial-header-back" type="button" aria-label="Volver al reloj completo">← Volver al reloj</button>
     <article id="detail-content" aria-labelledby="emotion-title" aria-hidden="true">
-      <section class="emotion-open-runway" id="emotion-open-runway" aria-label="Apertura de la emoción">
-        <div class="emotion-open-stage">
-          <img class="emotion-open-face" id="emotion-face" src="assets/portada.jpg" alt="Retrato de Joana en blanco y negro">
-          <img class="emotion-open-flower" id="emotion-photo" src="assets/flor.png" alt="Flor de la emoción">
-          <div class="emotion-open-panel" id="emotion-open-panel">
-            <div class="emotion-open-panel-content" id="emotion-open-panel-content">
-              <p class="emotion-open-meta"><span id="emotion-number">(01)</span> <span id="emotion-small-name">EMOCIÓN</span></p>
-              <h1 class="emotion-open-title" id="emotion-title">Emoción</h1>
-              <p class="emotion-open-date"><span id="emotion-day-label">JUE 29 OCT</span> · <span id="emotion-time-label">12:30</span></p>
+      <div class="emotion-stack" id="emotion-stack">
+        <div class="emotion-stack-stage" id="emotion-stack-stage">
+          <section class="emotion-stack-page" data-emotion-page="0" aria-label="Apertura de la emoción">
+            <div class="emotion-opening-photo">
+              <img class="emotion-open-face" id="emotion-face" src="assets/portada.jpg" alt="Retrato de Joana en blanco y negro">
+              <img class="emotion-open-flower" id="emotion-photo" src="assets/flor.png" alt="Flor de la emoción">
             </div>
-          </div>
+            <div class="emotion-open-panel" id="emotion-open-panel">
+              <div class="emotion-open-panel-content" id="emotion-open-panel-content">
+                <p class="emotion-open-meta"><span id="emotion-number">(01)</span> <span id="emotion-small-name">EMOCIÓN</span></p>
+                <h1 class="emotion-open-title" id="emotion-title">Emoción</h1>
+                <p class="emotion-open-date"><span id="emotion-day-label">JUE 29 OCT</span> · <span id="emotion-time-label">12:30</span></p>
+              </div>
+            </div>
+          </section>
+          <section class="emotion-stack-page" data-emotion-page="1" aria-label="Qué es">
+            <div class="emotion-spread">
+              <p class="emotion-spread-number">01</p><p class="emotion-spread-label">QUÉ ES</p>
+              <p class="emotion-spread-copy" id="emotion-description">[por escribir]</p>
+              <div class="emotion-spread-visual"><img class="emotion-spread-flower" src="assets/flor.png" alt=""></div>
+            </div>
+          </section>
+          <section class="emotion-stack-page" data-emotion-page="2" aria-label="Por qué me despertó esta emoción">
+            <div class="emotion-spread">
+              <p class="emotion-spread-number">02</p><p class="emotion-spread-label">POR QUÉ ME DESPERTÓ</p>
+              <p class="emotion-spread-copy" id="emotion-reason">[por escribir]</p>
+              <div class="emotion-spread-visual">
+                <img class="emotion-spread-face" id="emotion-reason-face" src="assets/portada.jpg" alt="Retrato de Joana en blanco y negro">
+                <img class="emotion-spread-reason-flower" id="emotion-reason-flower" src="assets/flor.png" alt="">
+              </div>
+            </div>
+          </section>
+          <section class="emotion-stack-page" data-emotion-page="3" aria-label="Mi móvil">
+            <div class="emotion-metrics">
+              <div class="emotion-metric"><p class="emotion-metric-value" id="emotion-minute-hour">40</p><p class="emotion-metric-label">MIN ESA HORA</p></div>
+              <div class="emotion-metric"><p class="emotion-metric-value" id="emotion-minute-day">13 H 00</p><p class="emotion-metric-label">TODO EL DÍA</p></div>
+              <div class="emotion-metric"><p class="emotion-metric-value" id="emotion-minute-streak">25</p><p class="emotion-metric-label">MIN SEGUIDOS</p></div>
+              <div class="emotion-hour-track" id="emotion-hour-track" role="img" aria-label="Hora registrada dentro del día"></div>
+            </div>
+          </section>
+          <section class="emotion-stack-page emotion-using-page" data-emotion-page="4" aria-label="¿Estaba mirando el móvil?">
+            <p class="emotion-using-value" id="emotion-using-phrase">SÍ</p><p class="emotion-using-copy" id="emotion-using-copy">[por escribir]</p>
+          </section>
+          <section class="emotion-stack-page" data-emotion-page="5" aria-label="Volver al reloj">
+            <footer class="emotion-close">
+              <button type="button" class="emotion-close-link" id="emotion-return">VOLVER AL RELOJ</button>
+              <nav class="emotion-close-nav" aria-label="Cambiar de emoción">
+                <button type="button" id="emotion-previous">← Anterior</button>
+                <button type="button" id="emotion-next">Siguiente →</button>
+              </nav>
+            </footer>
+          </section>
         </div>
-      </section>
-      <section class="emotion-text-content" id="emotion-text-content" aria-label="Información de la emoción">
-        <article class="emotion-data-row is-active" data-emotion-row>
-          <div class="emotion-data-heading" id="emotion-definition-phrase">[por escribir]</div>
-          <div class="emotion-data-index">(01)<span>QUÉ ES</span></div>
-          <p class="emotion-data-copy" id="emotion-description">[por escribir]</p>
-        </article>
-        <article class="emotion-data-row" data-emotion-row>
-          <div class="emotion-data-heading" id="emotion-reason-phrase">[por escribir]</div>
-          <div class="emotion-data-index">(02)<span>POR QUÉ</span></div>
-          <p class="emotion-data-copy" id="emotion-reason">[por escribir]</p>
-        </article>
-        <article class="emotion-data-row" data-emotion-row>
-          <div class="emotion-data-heading" id="emotion-mobile-phrase">40 MIN ESA HORA</div>
-          <div class="emotion-data-index">(03)<span>MI MÓVIL</span></div>
-          <p class="emotion-data-copy" id="emotion-mobile-summary"></p>
-          <div class="emotion-hour-track" id="emotion-hour-track" role="img" aria-label="Hora registrada dentro del día"></div>
-        </article>
-        <article class="emotion-data-row" data-emotion-row>
-          <div class="emotion-data-heading" id="emotion-using-phrase">SÍ ESTABA MIRANDO</div>
-          <div class="emotion-data-index">(04)<span>¿ESTABA MIRANDO?</span></div>
-          <p class="emotion-data-copy" id="emotion-using-copy"></p>
-        </article>
-      </section>
-      <footer class="emotion-close">
-        <button type="button" class="emotion-close-link" id="emotion-return">VOLVER AL RELOJ</button>
-        <nav class="emotion-close-nav" aria-label="Cambiar de emoción">
-          <button type="button" id="emotion-previous">← Anterior</button>
-          <button type="button" id="emotion-next">Siguiente →</button>
-        </nav>
-      </footer>
+      </div>
+      <span class="emotion-page-counter" id="emotion-page-counter" aria-live="off">01/05</span>
     </article>
   </main>
     </template>
@@ -1852,18 +1871,20 @@
       const emotionTimeLabel = byId('emotion-time-label');
       const emotionPhoto = byId('emotion-photo');
       const emotionFace = byId('emotion-face');
+      const emotionReasonFace = byId('emotion-reason-face');
+      const emotionReasonFlower = byId('emotion-reason-flower');
       const emotionDescription = byId('emotion-description');
       const emotionReason = byId('emotion-reason');
       const emotionHourTrack = byId('emotion-hour-track');
       const emotionUsingCopy = byId('emotion-using-copy');
-      const emotionMobileSummary = byId('emotion-mobile-summary');
-      const emotionDefinitionPhrase = byId('emotion-definition-phrase');
-      const emotionReasonPhrase = byId('emotion-reason-phrase');
-      const emotionMobilePhrase = byId('emotion-mobile-phrase');
+      const emotionMinuteHour = byId('emotion-minute-hour');
+      const emotionMinuteDay = byId('emotion-minute-day');
+      const emotionMinuteStreak = byId('emotion-minute-streak');
       const emotionUsingPhrase = byId('emotion-using-phrase');
       const emotionOpenPanel = byId('emotion-open-panel');
       const emotionOpenPanelContent = byId('emotion-open-panel-content');
-      const emotionTextRows = Array.from(content.querySelectorAll('[data-emotion-row]'));
+      const emotionPages = Array.from(content.querySelectorAll('[data-emotion-page]'));
+      const emotionPageCounter = byId('emotion-page-counter');
       let emotionPresentationFrame = 0;
       const openingFlowerRotation = {
         emocion: -18, felicidad: 16, calma: -5, agotamiento: 12,
@@ -1873,24 +1894,29 @@
       function updateEmotionPresentation() {
         emotionPresentationFrame = 0;
         if (!selectedEmotion) return;
-        const progress = Math.max(0, Math.min(1, content.scrollTop / 300));
-        emotionOpenPanel.style.width = (50 - 50 * progress) + '%';
-        emotionOpenPanelContent.style.opacity = String(Math.max(0, 1 - progress * 1.6));
+        const scroll = Math.max(0, content.scrollTop);
+        const viewport = Math.max(1, content.clientHeight);
+        const pageProgress = scroll / viewport;
+        const openingProgress = Math.max(0, Math.min(1, scroll / 300));
+        emotionOpenPanel.style.width = (50 - 50 * openingProgress) + '%';
+        emotionOpenPanelContent.style.opacity = String(Math.max(0, 1 - openingProgress * 1.6));
         const panoramic = window.innerWidth / Math.max(window.innerHeight, 1) > 1.8;
-        emotionFace.style.transform = 'scale(' + (panoramic ? 1 : 1 + 0.08 * progress) + ')';
+        emotionFace.style.transform = 'scale(' + (panoramic ? 1 : 1 + 0.08 * openingProgress) + ')';
 
-        const center = content.getBoundingClientRect().top + content.clientHeight / 2;
-        let closest = null;
-        let smallestDistance = Infinity;
-        emotionTextRows.forEach(function (row) {
-          const rect = row.getBoundingClientRect();
-          const distance = Math.abs(rect.top + rect.height / 2 - center);
-          if (distance < smallestDistance) {
-            smallestDistance = distance;
-            closest = row;
-          }
+        emotionPages.forEach(function (page, index) {
+          const incoming = index === 0 ? 1 : Math.max(0, Math.min(1, pageProgress - (index - 1)));
+          const covering = index < emotionPages.length - 1
+            ? Math.max(0, Math.min(1, pageProgress - index))
+            : 0;
+          const vertical = 100 * (index === 0 ? 0 : 1 - incoming) - 100 * covering;
+          const scale = 1 - 0.04 * covering;
+          page.style.transform = index === 4
+            ? 'translate(' + (100 * (1 - incoming)) + 'vw, ' + vertical + 'vh) scale(' + scale + ')'
+            : 'translateY(' + vertical + 'vh) scale(' + scale + ')';
+          page.style.filter = 'brightness(' + (1 - 0.14 * covering) + ')';
         });
-        emotionTextRows.forEach(function (row) { row.classList.toggle('is-active', row === closest); });
+        const currentPage = Math.max(1, Math.min(5, Math.floor(pageProgress) + 1));
+        emotionPageCounter.textContent = String(currentPage).padStart(2, '0') + '/05';
       }
 
       function requestEmotionPresentationUpdate() {
@@ -1925,23 +1951,27 @@
         const dayTotal = Number(detail.minutosMovilDia || datosReloj.minutosTotales || 0);
         emotionDayLabel.textContent = ((datosReloj.nombre || '') + ' ' + (datosReloj.fecha || '')).trim().toLocaleUpperCase('es');
         emotionTimeLabel.textContent = hourString;
-        emotionDefinitionPhrase.textContent = detail.fraseGigante || '[por escribir]';
-        emotionReasonPhrase.textContent = detail.motivoCorto || '[por escribir]';
         emotionDescription.textContent = detail.descripcion || '[por escribir]';
         emotionReason.textContent = detail.motivo || '[por escribir]';
-        emotionMobileSummary.textContent = mobileMinutesAtEmotion + ' min de móvil esa hora · ' + formatClockDuration(dayTotal) + ' en todo el día · ' + emotionDayLabel.textContent + ' · ' + hourString;
-        emotionMobilePhrase.textContent = mobileMinutesAtEmotion + ' MIN ESA HORA';
-        emotionUsingPhrase.textContent = detail.usandoMovil === false ? 'NO ESTABA MIRANDO' : 'SÍ ESTABA MIRANDO';
+        emotionMinuteHour.textContent = String(mobileMinutesAtEmotion).padStart(2, '0');
+        emotionMinuteDay.textContent = formatClockDuration(dayTotal).replace(' min', '').toLocaleUpperCase('es');
+        emotionMinuteStreak.textContent = String(Number(detail.minutosSeguidos) || 0).padStart(2, '0');
+        emotionUsingPhrase.textContent = detail.usandoMovil === false ? 'NO' : 'SÍ';
         emotionUsingCopy.textContent = detail.usandoMovil === false
           ? 'No estaba mirando el móvil al registrarla.'
           : 'Llevaba ' + (Number(detail.minutosSeguidos) || 0) + ' min seguidos con el móvil al registrarla.';
         emotionFace.onerror = function () { emotionFace.onerror = null; emotionFace.src = 'assets/portada.jpg'; };
         emotionFace.src = detail.cara || ('assets/caras/' + baseEmotionId(emotion) + '.jpg');
         emotionFace.alt = 'Retrato de Joana';
+        emotionReasonFace.onerror = function () { emotionReasonFace.onerror = null; emotionReasonFace.src = 'assets/portada.jpg'; };
+        emotionReasonFace.src = detail.cara || ('assets/caras/' + baseEmotionId(emotion) + '.jpg');
+        emotionReasonFace.alt = 'Retrato de Joana en blanco y negro';
         emotionPhoto.alt = 'Flor prensada para ' + emotion.name;
         const baseId = baseEmotionId(emotion);
         content.style.setProperty('--opening-flower-rotation', (openingFlowerRotation[baseId] || 0) + 'deg');
         emotionPhoto.style.filter = 'url(#flower-tint-' + clockInstanceId + '-' + emotion.id + ')';
+        emotionReasonFlower.style.filter = 'url(#flower-tint-' + clockInstanceId + '-' + emotion.id + ')';
+        emotionReasonFlower.style.transform = 'rotate(' + (openingFlowerRotation[baseId] || 0) + 'deg)';
         emotionOpenPanel.style.width = '50%';
         emotionOpenPanelContent.style.opacity = '1';
         emotionHourTrack.replaceChildren();
