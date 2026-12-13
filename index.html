@@ -2012,7 +2012,7 @@
           : 'Busqué una pausa.\nMiré la pantalla.\nVolví a mis tareas.';
         emotionRowHour.textContent = hourString;
         emotionRowDay.textContent = (datosReloj.fecha || '').toLocaleUpperCase('es') || '[por escribir]';
-        emotionRowMobile.textContent = String(mobileMinutesAtEmotion);
+        emotionRowMobile.textContent = String(mobileMinutesAtEmotion).padStart(2, '0') + ' MIN';
         emotionLongText.replaceChildren();
         description.split(/(\s+)/).filter(Boolean).forEach(function (part) {
           if (/^\s+$/.test(part)) emotionLongText.appendChild(document.createTextNode(part));
