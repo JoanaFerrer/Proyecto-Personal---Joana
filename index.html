@@ -261,7 +261,7 @@
     }
     body[data-view="detail"] .clock-window {
       position: fixed;
-      z-index: 10;
+      z-index: 30;
       top: 0;
       left: 0;
       width: 100vw;
@@ -409,38 +409,45 @@
     .emotion-open-meta { margin-top: 42px; }
     .emotion-open-date { margin-bottom: 24px; }
     .emotion-open-panel-content { width: 50vw; }
-    .emotion-fixed-meta { position: fixed; z-index: 46; top: 50px; left: 24px; max-width: 300px; color: #000; font: 400 12px/1.45 var(--font-mono); pointer-events: none; }
-    .emotion-rows { padding: 0 24px; }
-    .emotion-info-row { min-height: 66vh; display: grid; grid-template-columns: 27% 12% 1fr 26%; align-items: center; gap: 1.5vw; border-top: 1px solid #111; overflow: hidden; will-change: transform, opacity; }
-    .emotion-info-row:last-child { border-bottom: 1px solid #111; }
-    .emotion-row-value { align-self: end; margin: 0 0 0 -14px; font: 400 min(clamp(80px, 8vw, 150px), 40vh)/.82 var(--font-display); letter-spacing: 0; white-space: nowrap; }
-    .emotion-row-label { align-self: start; margin: 12vh 0 0; font: 400 12px/1.3 var(--font-mono); }
-    .emotion-row-copy { max-width: 48ch; margin: 0; font: 400 clamp(12px, .95vw, 15px)/1.5 var(--font-mono); }
-    .emotion-row-visual { position: relative; width: 100%; height: min(42vh, 360px); display: grid; place-items: center; overflow: hidden; }
-    .emotion-row-face { width: min(100%, 360px); height: min(100%, 360px); object-fit: cover; filter: grayscale(1) contrast(1.05); }
-    .emotion-row-flower { width: 76%; max-height: 100%; object-fit: contain; filter: url(#emotion-flower-tint); mix-blend-mode: multiply; }
+    .emotion-fixed-meta { position: fixed; z-index: 60; top: 50px; left: 24px; max-width: 300px; padding: 6px; background: #fff; color: #000; font: 400 12px/1.45 var(--font-mono); pointer-events: none; }
+    .emotion-rows { position: relative; width: 100vw; height: 165vh; margin-left: calc(50% - 50vw); padding: 0; background: transparent; }
+    .emotion-info-row { position: sticky; top: 76px; z-index: 1; height: 33vh; min-height: 0; display: grid; grid-template-columns: 24% 24% 24% 28%; align-items: start; gap: 0; padding: 0; border-top: 1px solid #000; overflow: visible; background: #fff; }
+    .emotion-info-row:nth-child(2) { z-index: 2; }
+    .emotion-info-row:nth-child(3) { z-index: 3; }
+    .emotion-row-value { align-self: start; margin: 0 0 0 -.5vw; font: 400 min(34vh, 8vw)/.8 var(--font-display); letter-spacing: 0; white-space: nowrap; }
+    #emotion-row-day { font-size: min(34vh, 7.4vw); }
+    #emotion-row-mobile { font-size: min(34vh, 6.8vw); }
+    .emotion-row-label { grid-column: 2; align-self: start; margin: 0; padding-top: .5vh; font: 400 13px/1.3 var(--font-mono); }
+    .emotion-row-copy { grid-column: 3; align-self: start; width: min(22vw, 100%); max-width: 22vw; margin: 0; padding-top: .5vh; white-space: pre-line; font: 400 13px/1.3 var(--font-mono); }
+    .emotion-row-visual { grid-column: 4; justify-self: end; position: relative; width: 28vw; height: 28vh; display: grid; place-items: center; overflow: hidden; }
+    .emotion-row-face { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); }
+    .emotion-row-visual--flower { background: #e4e4e4; }
+    .emotion-row-flower { width: 76%; height: 76%; object-fit: contain; filter: url(#emotion-flower-tint); mix-blend-mode: multiply; }
     .emotion-row-placeholder { width: 100%; height: 100%; background: #e4e4e4; }
-    .emotion-long-text { min-height: 82vh; padding: 10vh 24px; display: flex; align-items: center; border-top: 1px solid #111; }
-    .emotion-long-text-copy { width: 100%; margin: 0; font: 400 clamp(24px, 4.2vw, 66px)/1.12 var(--font-mono); }
+    .emotion-long-text { position: relative; z-index: 4; width: 100vw; min-height: 100vh; margin-left: calc(50% - 50vw); padding: 6vh 1vw; display: flex; align-items: center; border-top: 1px solid #000; background: #fff; }
+    .emotion-long-label { position: absolute; top: 24vh; left: 2vw; margin: 0; font: 400 13px/1.3 var(--font-mono); }
+    .emotion-long-text-copy { width: 98vw; margin: 0; font: 400 4.6vw/1.02 var(--font-display); text-indent: 25vw; }
     .emotion-long-word { color: #ececec; }
     .emotion-long-word.is-revealed { color: #000; }
-    .emotion-metrics-section { position: relative; height: 300vh; border-top: 1px solid #111; }
-    .emotion-metrics-stage { position: sticky; top: 0; height: 100vh; min-height: 520px; overflow: hidden; padding: 24px; }
+    .emotion-metrics-section { position: relative; z-index: 4; width: 100vw; height: 200vh; margin-left: calc(50% - 50vw); border-top: 1px solid #111; background: #fff; }
+    .emotion-metrics-stage { position: sticky; top: 0; height: 100vh; min-height: 520px; overflow: hidden; padding: 0; background: #fff; }
     .emotion-metrics-grid { height: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .emotion-metric { min-width: 0; display: grid; grid-template-rows: 1fr auto; padding: 24px 2vw; border-left: 1px solid #d2d2d2; overflow: hidden; }
+    .emotion-metric { position: relative; min-width: 0; padding: 0; border-left: 1px solid #d2d2d2; overflow: visible; }
     .emotion-metric:first-child { border-left: 0; padding-left: 0; }
-    .emotion-metric-number-window { width: 100%; height: 40vh; max-height: 40vh; align-self: center; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
-    .emotion-metric-value { max-width: 100%; margin: 0; font: 400 min(clamp(24px, 6.2vw, 96px), 40vh)/.9 var(--font-display); letter-spacing: 0; white-space: nowrap; transform: translateY(100%); will-change: transform; }
-    .emotion-metric-description { max-width: 30ch; min-height: 4.5em; margin: 0; align-self: end; font: 400 12px/1.45 var(--font-mono); }
+    .emotion-metric-number-window { position: absolute; top: 25vh; left: 1.5vw; width: 70%; height: 30vh; overflow: hidden; }
+    .emotion-metric-number-stack { width: max-content; transform: translateY(100%); will-change: transform; }
+    .emotion-metric-value { margin: 0; font: 400 26vh/.9 var(--font-display); letter-spacing: 0; white-space: nowrap; }
+    .emotion-metric-unit { margin: .4vh 0 0; font: 400 13px/1.2 var(--font-mono); }
+    .emotion-metric-description { position: absolute; left: 1.5vw; right: 1.5vw; bottom: 4vh; max-width: 22vw; margin: 0; font: 400 13px/1.3 var(--font-mono); }
     .emotion-using-page { min-height: 100vh; padding: 12vh 24px; display: flex; flex-direction: column; justify-content: center; border-top: 1px solid #111; }
     .emotion-using-phrase { max-width: 100%; margin: 0; font: 400 min(clamp(44px, 7vw, 120px), 40vh)/.9 var(--font-display); letter-spacing: 0; }
     .emotion-using-copy { max-width: 46ch; margin: 24px 0 0; font: 400 13px/1.5 var(--font-mono); }
     .emotion-close-section { min-height: 100vh; padding: 8vh 24px 10vh; display: flex; flex-direction: column; justify-content: center; border-top: 1px solid #111; overflow: hidden; }
     .emotion-close-visual { position: relative; width: 100%; height: min(66vh, 620px); display: grid; place-items: center; }
-    .emotion-close-title { position: absolute; inset: auto 0 0; margin: 0; overflow: hidden; text-align: center; font: 400 clamp(72px, 15vw, 240px)/.8 var(--font-display); letter-spacing: -.035em; white-space: nowrap; }
+    .emotion-close-title { position: absolute; inset: auto 0 0; margin: 0; overflow: hidden; text-align: center; font: 400 24vw/.8 var(--font-display); letter-spacing: 0; white-space: nowrap; }
     .emotion-close-title--back { color: #ececec; }
     .emotion-close-title--front { color: #000; clip-path: inset(0 0 0 50%); }
-    .emotion-close-face { position: relative; z-index: 1; width: min(68vw, 480px); height: min(68vw, 480px); object-fit: contain; filter: grayscale(1) contrast(1.05); }
+    .emotion-close-face { position: relative; z-index: 1; width: 28vw; height: 38vh; object-fit: contain; filter: grayscale(1) contrast(1.05); }
     .emotion-close-caption { margin: 18px 0 0; text-align: center; font: 400 12px/1.4 var(--font-mono); }
     .emotion-scroll-top { align-self: flex-end; margin-top: 32px; border: 0; padding: 0; background: none; color: #000; font: 400 12px/1.2 var(--font-mono); cursor: pointer; }
     .emotion-scroll-top { pointer-events: auto !important; }
@@ -453,25 +460,26 @@
       .emotion-open-flower { width: min(42vw, 210px, 26vh); }
       .emotion-fixed-meta { top: 42px; left: 16px; font-size: 10px; }
       .emotion-entry-runway { height: 112vh; }
-      .emotion-rows { padding: 0 16px; }
-      .emotion-info-row { min-height: 68vh; grid-template-columns: 34% 1fr 30%; grid-template-rows: auto 1fr; gap: 8px 10px; }
-      .emotion-row-value { grid-row: 1 / span 2; margin: 0 0 0 -8px; font-size: min(clamp(34px, 9vw, 54px), 40vh); }
-      .emotion-row-label { grid-column: 2; margin: 0; font-size: 10px; }
-      .emotion-row-copy { grid-column: 2; align-self: start; font-size: 11px; }
-      .emotion-row-visual { grid-column: 3; grid-row: 1 / span 2; height: 42vh; }
-      .emotion-long-text { min-height: 72vh; padding: 9vh 16px; }
-      .emotion-long-text-copy { font-size: clamp(22px, 6vw, 32px); }
-      .emotion-metrics-stage { padding: 16px; }
-      .emotion-metric { padding: 16px 8px; }
-      .emotion-metric-value { font-size: min(clamp(20px, 6vw, 28px), 40vh); }
-      .emotion-metric-description { font-size: 9px; }
+      .emotion-fixed-meta { top: 42px; left: 16px; font-size: 10px; }
+      .emotion-rows { height: 165vh; }
+      .emotion-info-row { top: 68px; height: 33vh; grid-template-columns: 24% 24% 24% 28%; }
+      .emotion-row-value { font-size: min(20vh, 8vw); }
+      #emotion-row-day { font-size: min(20vh, 7.4vw); }
+      #emotion-row-mobile { font-size: min(20vh, 6.8vw); }
+      .emotion-row-label, .emotion-row-copy { font-size: 10px; }
+      .emotion-row-visual { width: 28vw; height: 28vh; }
+      .emotion-long-text { min-height: 100vh; padding: 6vh 1vw; }
+      .emotion-long-label { top: 20vh; left: 2vw; font-size: 10px; }
+      .emotion-long-text-copy { font-size: 6vw; }
       .emotion-using-page { min-height: 90vh; padding: 10vh 16px; }
       .emotion-using-phrase { font-size: min(clamp(32px, 9vw, 64px), 40vh); }
       .emotion-using-copy { font-size: 11px; }
       .emotion-close-section { min-height: 90vh; padding-inline: 16px; }
       .emotion-close-visual { height: 58vh; }
-      .emotion-close-title { font-size: clamp(42px, 11vw, 64px); }
-      .emotion-close-face { width: min(72vw, 400px); height: min(72vw, 400px); }
+      .emotion-close-title { font-size: 24vw; }
+      .emotion-close-face { width: 54vw; height: 38vh; }
+      .emotion-metric-value { font-size: min(18vh, 16vw); }
+      .emotion-metric-unit, .emotion-metric-description { font-size: 10px; }
       .emotion-editorial-header-back { top: 10px; left: 16px !important; font-size: 11px !important; }
     }
   
@@ -1092,7 +1100,7 @@
         <article class="emotion-info-row" data-emotion-row>
           <p class="emotion-row-value" id="emotion-row-day">29 OCT</p><p class="emotion-row-label">Día</p>
           <p class="emotion-row-copy" id="emotion-reason">[por escribir]</p>
-          <div class="emotion-row-visual"><img class="emotion-row-flower" id="emotion-row-flower" src="assets/flor.png" alt="Flor de la emoción"></div>
+          <div class="emotion-row-visual emotion-row-visual--flower"><img class="emotion-row-flower" id="emotion-row-flower" src="assets/flor.png" alt="Flor de la emoción"></div>
         </article>
         <article class="emotion-info-row" data-emotion-row>
           <p class="emotion-row-value" id="emotion-row-mobile">40 MIN</p><p class="emotion-row-label">Móvil</p>
@@ -1101,21 +1109,22 @@
         </article>
       </section>
       <section class="emotion-long-text" aria-label="Descripción de la emoción">
+        <p class="emotion-long-label">(Qué es)</p>
         <p class="emotion-long-text-copy" id="emotion-long-text-copy">[por escribir]</p>
       </section>
       <section class="emotion-metrics-section" id="emotion-metrics-section" aria-label="Uso del móvil">
         <div class="emotion-metrics-stage" id="emotion-metrics-stage">
           <div class="emotion-metrics-grid">
             <div class="emotion-metric">
-              <div class="emotion-metric-number-window"><p class="emotion-metric-value" id="emotion-minute-hour">40 MIN</p></div>
+              <div class="emotion-metric-number-window"><div class="emotion-metric-number-stack" id="emotion-metric-stack-hour"><p class="emotion-metric-value" id="emotion-minute-hour">40</p><p class="emotion-metric-unit" id="emotion-unit-hour">MIN</p></div></div>
               <p class="emotion-metric-description">Minutos con el móvil en esa hora.</p>
             </div>
             <div class="emotion-metric">
-              <div class="emotion-metric-number-window"><p class="emotion-metric-value" id="emotion-minute-day">13 H 00</p></div>
+              <div class="emotion-metric-number-window"><div class="emotion-metric-number-stack" id="emotion-metric-stack-day"><p class="emotion-metric-value" id="emotion-minute-day">13</p><p class="emotion-metric-unit" id="emotion-unit-day">H 00</p></div></div>
               <p class="emotion-metric-description">Tiempo de móvil durante todo el día.</p>
             </div>
             <div class="emotion-metric">
-              <div class="emotion-metric-number-window"><p class="emotion-metric-value" id="emotion-minute-streak">40 MIN</p></div>
+              <div class="emotion-metric-number-window"><div class="emotion-metric-number-stack" id="emotion-metric-stack-streak"><p class="emotion-metric-value" id="emotion-minute-streak">40</p><p class="emotion-metric-unit" id="emotion-unit-streak">MIN</p></div></div>
               <p class="emotion-metric-description">Minutos seguidos mirando el móvil al registrar la emoción.</p>
             </div>
           </div>
@@ -1905,6 +1914,10 @@
       const emotionMinuteHour = byId('emotion-minute-hour');
       const emotionMinuteDay = byId('emotion-minute-day');
       const emotionMinuteStreak = byId('emotion-minute-streak');
+      const emotionMetricStackHour = byId('emotion-metric-stack-hour');
+      const emotionMetricStackDay = byId('emotion-metric-stack-day');
+      const emotionMetricStackStreak = byId('emotion-metric-stack-streak');
+      const emotionUnitDay = byId('emotion-unit-day');
       const emotionUsingPhrase = byId('emotion-using-phrase');
       const emotionUsingCopy = byId('emotion-using-copy');
       const emotionCloseTitleBack = byId('emotion-close-title-back');
@@ -1931,13 +1944,6 @@
         const panoramic = window.innerWidth / Math.max(window.innerHeight, 1) > 1.8;
         emotionFace.style.transform = 'scale(' + (panoramic ? 1 : 1 + 0.08 * openingProgress) + ')';
 
-        emotionInfoRows.forEach(function (row) {
-          const top = row.getBoundingClientRect().top;
-          const reveal = Math.max(0, Math.min(1, (viewport - top) / (viewport * 0.72)));
-          row.style.transform = 'translateY(' + ((1 - reveal) * 22) + 'px)';
-          row.style.opacity = String(0.55 + reveal * 0.45);
-        });
-
         const wordThreshold = viewport * 0.68;
         content.querySelectorAll('.emotion-long-word').forEach(function (word) {
           const rect = word.getBoundingClientRect();
@@ -1945,14 +1951,14 @@
         });
 
         const metricsTop = emotionMetricsSection.getBoundingClientRect().top;
-        const metricsProgress = Math.max(0, Math.min(1, -metricsTop / (viewport * 2)));
+        const metricsProgress = Math.max(0, Math.min(1, -metricsTop / viewport));
         const rise = function (start, end) {
           const phase = Math.max(0, Math.min(1, (metricsProgress - start) / (end - start)));
           return (1 - smooth(phase)) * 100;
         };
-        emotionMinuteHour.style.transform = 'translateY(' + rise(0, 0.3) + '%)';
-        emotionMinuteDay.style.transform = 'translateY(' + rise(0.34, 0.64) + '%)';
-        emotionMinuteStreak.style.transform = 'translateY(' + rise(0.68, 0.98) + '%)';
+        emotionMetricStackHour.style.transform = 'translateY(' + rise(0, 0.28) + '%)';
+        emotionMetricStackDay.style.transform = 'translateY(' + rise(0.34, 0.62) + '%)';
+        emotionMetricStackStreak.style.transform = 'translateY(' + rise(0.68, 0.98) + '%)';
       }
 
       function requestEmotionPresentationUpdate() {
@@ -1992,13 +1998,21 @@
         emotionFixedNumber.textContent = '(03)';
         emotionFixedName.textContent = emotion.name.toLocaleUpperCase('es');
         emotionFixedDate.textContent = (dayAndDate + ' · ' + hourString).toLocaleUpperCase('es');
-        const description = detail.descripcion || '[por escribir]';
-        emotionDescription.textContent = description;
-        emotionReason.textContent = detail.motivo || '[por escribir]';
-        emotionMobileCopy.textContent = detail.usoMovilTexto || '[por escribir]';
+        const description = detail.descripcion && detail.descripcion !== '[por escribir]'
+          ? detail.descripcion
+          : 'A veces siento que las tareas se acumulan más rápido de lo que puedo resolverlas. El agobio aparece cuando intento atenderlo todo a la vez y me cuesta encontrar un primer paso. Parar un momento me ayuda a ordenar lo urgente y recuperar algo de espacio.';
+        emotionDescription.textContent = detail.descripcion && detail.descripcion !== '[por escribir]'
+          ? detail.descripcion
+          : 'Las exigencias se acumulan.\nIntento atenderlo todo a la vez.\nMe cuesta encontrar un primer paso.';
+        emotionReason.textContent = detail.motivo && detail.motivo !== '[por escribir]'
+          ? detail.motivo
+          : 'Ese día se juntaron varias cosas.\nQuería resolverlas todas.\nNo sabía por dónde empezar.';
+        emotionMobileCopy.textContent = detail.usoMovilTexto && detail.usoMovilTexto !== '[por escribir]'
+          ? detail.usoMovilTexto
+          : 'Busqué una pausa en la pantalla.\nMiré el móvil durante un rato.\nDespués volví a lo que tenía pendiente.';
         emotionRowHour.textContent = hourString;
         emotionRowDay.textContent = (datosReloj.fecha || '').toLocaleUpperCase('es') || '[por escribir]';
-        emotionRowMobile.textContent = String(mobileMinutesAtEmotion).padStart(2, '0') + ' MIN';
+        emotionRowMobile.textContent = String(mobileMinutesAtEmotion);
         emotionLongText.replaceChildren();
         description.split(/(\s+)/).filter(Boolean).forEach(function (part) {
           if (/^\s+$/.test(part)) emotionLongText.appendChild(document.createTextNode(part));
@@ -2009,9 +2023,10 @@
             emotionLongText.appendChild(word);
           }
         });
-        emotionMinuteHour.textContent = String(mobileMinutesAtEmotion).padStart(2, '0') + ' MIN';
-        emotionMinuteDay.textContent = formatClockDuration(dayTotal).replace(' min', '').toLocaleUpperCase('es');
-        emotionMinuteStreak.textContent = String(Number(detail.minutosSeguidos) || 0).padStart(2, '0') + ' MIN';
+        emotionMinuteHour.textContent = String(mobileMinutesAtEmotion);
+        emotionMinuteDay.textContent = String(Math.floor(dayTotal / 60));
+        emotionUnitDay.textContent = 'H ' + String(dayTotal % 60).padStart(2, '0');
+        emotionMinuteStreak.textContent = String(Number(detail.minutosSeguidos) || 0);
         const wasUsingMobile = detail.usandoMovil !== false;
         emotionUsingPhrase.textContent = wasUsingMobile ? 'ESTABA MIRANDO EL MÓVIL' : 'NO ESTABA MIRANDO EL MÓVIL';
         emotionUsingCopy.textContent = wasUsingMobile
