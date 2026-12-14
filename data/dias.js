@@ -75,29 +75,28 @@ window.EMO_TIME_DATA = {
 
 /* Descripción y retrato en blanco y negro asociados a cada emoción. */
 window.EMO_TIME_DATA.emociones = {
-  'Emoción': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara11.png' },
-  'Felicidad': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara12.png' },
-  'Calma': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara8.png' },
-  'Agotamiento': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara2.png' },
-  'Indiferencia': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara6.png' },
-  'Agobio': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara5.png' },
-  'Alegría': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara10.png' },
-  'Temor': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara7.png' },
-  'Desesperanza': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara3.png' },
-  'Desánimo': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara4.png' },
-  'Irritación': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara1.png' },
-  'Diversión': { descripcion: '[por escribir]', fraseGigante: '[por escribir]', cara: 'assets/caras/cara9.png' }
+  'Desesperanza': { descripcion: 'A veces siento que nada va a cambiar, por mucho que lo intente. La desesperanza aparece cuando no veo salida y el futuro se me hace borroso. Me pesa, y cuesta imaginar algo mejor.', cara: 'assets/caras/cara3.png' },
+  'Desánimo': { descripcion: 'Es una falta de ganas que llega sin hacer ruido. Sé lo que tengo que hacer, pero todo me cuesta el doble. El desánimo aparece cuando siento que mi esfuerzo no se nota.', cara: 'assets/caras/cara4.png' },
+  'Agotamiento': { descripcion: 'Cuando el cuerpo y la cabeza dicen basta a la vez. El agotamiento llega después de dar más de lo que tenía, y lo único que pido es parar y no pensar en nada.', cara: 'assets/caras/cara2.png' },
+  'Irritación': { descripcion: 'Pequeñas cosas que normalmente no me molestan de repente me sacan de quicio. La irritación aparece cuando algo me interrumpe o me invade y no tengo paciencia para dejarlo pasar.', cara: 'assets/caras/cara1.png' },
+  'Agobio': { descripcion: 'A veces siento que las tareas se acumulan más rápido de lo que puedo resolverlas. El agobio aparece cuando intento atenderlo todo a la vez y me cuesta encontrar un primer paso. Parar un momento me ayuda a ordenar lo urgente y recuperar algo de espacio.', cara: 'assets/caras/cara5.png' },
+  'Temor': { descripcion: 'Una alerta silenciosa ante algo que todavía no ha pasado. El temor aparece cuando imagino lo que podría salir mal y mi cabeza se adelanta a todo.', cara: 'assets/caras/cara7.png' },
+  'Indiferencia': { descripcion: 'Es como si nada me tocara. La indiferencia aparece cuando estoy desconectada: ni me molesta ni me alegra, simplemente pasa, y me cuesta saber qué siento.', cara: 'assets/caras/cara6.png' },
+  'Calma': { descripcion: 'Todo va más despacio y no necesito nada más. La calma aparece cuando no tengo prisa, respiro tranquila y puedo estar donde estoy.', cara: 'assets/caras/cara8.png' },
+  'Diversión': { descripcion: 'Me río y el tiempo pasa sin darme cuenta. La diversión aparece cuando estoy ligera, con gente o con algo que me engancha, y no pienso en lo que viene después.', cara: 'assets/caras/cara9.png' },
+  'Emoción': { descripcion: 'Un cosquilleo antes de algo que espero. La emoción aparece cuando tengo ganas de que pase algo y me cuesta quedarme quieta.', cara: 'assets/caras/cara11.png' },
+  'Alegría': { descripcion: 'Una sensación ligera que se nota en el cuerpo. La alegría aparece cuando algo sale bien, o simplemente cuando el día se siente amable, y me dan ganas de compartirlo.', cara: 'assets/caras/cara10.png' },
+  'Felicidad': { descripcion: 'Una sensación de estar bien con todo, sin que falte nada. La felicidad aparece en momentos tranquilos y completos, y me gustaría que durasen más.', cara: 'assets/caras/cara12.png' }
 };
 
 /* Ficha editable por registro de emoción; sustituye los placeholders con los datos reales. */
 window.EMO_TIME_DATA.dias.forEach(function (dia) {
   dia.emociones.forEach(function (entrada, index) {
     const ficha = window.EMO_TIME_DATA.emociones[entrada.emocion] || {};
-    entrada.descripcion = entrada.descripcion || ficha.descripcion || '[por escribir]';
-    entrada.fraseGigante = entrada.fraseGigante || ficha.fraseGigante || '[por escribir]';
-    entrada.cara = entrada.cara || ficha.cara || 'assets/portada.jpg';
-    entrada.motivo = entrada.motivo || '[por escribir]';
-    entrada.motivoCorto = entrada.motivoCorto || '[por escribir]';
+    entrada.descripcion = ficha.descripcion;
+    entrada.cara = ficha.cara;
+    entrada.porque = (typeof entrada.porque === 'string' && entrada.porque.trim() && entrada.porque !== '[por escribir]')
+      ? entrada.porque.trim() : '';
     entrada.minutosMovilDia = Number.isFinite(Number(entrada.minutosMovilDia))
       ? Number(entrada.minutosMovilDia) : dia.minutosTotales;
     entrada.minutosMovilHora = Number.isFinite(Number(entrada.minutosMovilHora))
@@ -106,6 +105,6 @@ window.EMO_TIME_DATA.dias.forEach(function (dia) {
     entrada.minutosSeguidos = Number.isFinite(Number(entrada.minutosSeguidos))
       ? Number(entrada.minutosSeguidos) : (entrada.usandoMovil ? entrada.minutosMovilHora : 0);
     entrada.foto = entrada.foto || 'assets/portada.jpg';
-    entrada.pendiente = Boolean(entrada.pendiente || entrada.descripcion === '[por escribir]' || entrada.fraseGigante === '[por escribir]' || entrada.motivo === '[por escribir]' || entrada.motivoCorto === '[por escribir]');
+    entrada.pendiente = Boolean(entrada.pendiente || !entrada.descripcion || !entrada.cara);
   });
 });

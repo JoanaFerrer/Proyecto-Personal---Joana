@@ -346,9 +346,9 @@
     }
     body[data-view="transitioning"] #detail-content,
     body[data-view="returning"] #detail-content { padding: 0; }
-    .emotion-entry-runway { position: relative; height: 120vh; }
-    .emotion-open-stage { position: sticky; top: 0; height: 100vh; min-height: 520px; overflow: hidden; background: #111; isolation: isolate; }
-    .emotion-opening-photo { position: absolute; inset: 0 auto 0 0; width: 100%; height: 100%; overflow: hidden; background: #111; }
+    .emotion-entry-runway { position: relative; height: 100vh; }
+    .emotion-open-stage { position: sticky; top: 0; height: 100vh; min-height: 0; overflow: visible; background: transparent; isolation: isolate; }
+    .emotion-opening-photo { position: absolute; top: 34vh; left: 0; width: 100%; height: 66vh; overflow: hidden; background: #e4e4e4; }
     .emotion-open-face {
       position: absolute;
       inset: 0;
@@ -356,7 +356,7 @@
       height: 100%;
       object-fit: cover;
       object-position: center 25%;
-      filter: grayscale(1) contrast(1.05);
+      filter: grayscale(1);
       will-change: transform;
     }
     .emotion-open-flower {
@@ -364,7 +364,7 @@
       z-index: 1;
       left: 27%;
       top: 50%;
-      width: min(30vw, 390px, 48vh);
+      width: min(27vw, 340px, 42vh);
       height: auto;
       transform: translate(-50%, -50%) rotate(var(--emotion-flower-rotation, 0deg));
       mix-blend-mode: multiply;
@@ -373,7 +373,9 @@
     .emotion-open-panel {
       position: absolute;
       z-index: 2;
-      inset: 0 0 0 auto;
+      top: 34vh;
+      right: 0;
+      height: 66vh;
       width: 50%;
       overflow: hidden;
       background: #fff;
@@ -383,7 +385,7 @@
       position: absolute;
       inset: 0 0 0 auto;
       width: 50vw;
-      padding: 24px;
+      padding: 2vw;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
@@ -395,10 +397,10 @@
       max-width: 100%;
       margin: auto 0 12px;
       color: #000;
-      font: 400 clamp(88px, 13vw, 220px)/.82 var(--font-display);
+      font: 400 clamp(48px, 9vw, 150px)/.9 var(--font-display);
       letter-spacing: -.035em;
       text-transform: uppercase;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
     }
     .emotion-open-meta,
     .emotion-open-date {
@@ -410,76 +412,48 @@
     .emotion-open-date { margin-bottom: 24px; }
     .emotion-open-panel-content { width: 50vw; }
     .emotion-fixed-meta { position: fixed; z-index: 60; top: 50px; left: 24px; max-width: 300px; padding: 6px; background: #fff; color: #000; font: 400 12px/1.45 var(--font-mono); pointer-events: none; }
-    .emotion-rows { position: relative; width: 100vw; height: 165vh; margin-left: calc(50% - 50vw); padding: 0; background: transparent; }
-    .emotion-info-row { position: sticky; top: 108px; z-index: 1; height: 33vh; min-height: 0; display: grid; grid-template-columns: 24% 24% 24% 28%; align-items: start; gap: 0; padding: 0; border-top: 1px solid #000; overflow: visible; background: #fff; }
-    .emotion-info-row:nth-child(2) { z-index: 2; }
-    .emotion-info-row:nth-child(3) { z-index: 3; }
-    .emotion-row-value { align-self: start; margin: 0 0 0 -.5vw; font: 400 min(34vh, 8vw)/.8 var(--font-display); letter-spacing: 0; white-space: nowrap; }
-    #emotion-row-day { font-size: min(34vh, 7.4vw); }
-    #emotion-row-mobile { font-size: min(34vh, 6.8vw); }
-    .emotion-row-label { grid-column: 2; align-self: start; margin: 0; padding-top: .5vh; font: 400 13px/1.3 var(--font-mono); }
-    .emotion-row-copy { grid-column: 3; align-self: start; width: min(22vw, 100%); max-width: 22vw; margin: 0; padding-top: .5vh; white-space: pre-line; font: 400 13px/1.3 var(--font-mono); }
-    .emotion-row-visual { grid-column: 4; justify-self: end; position: relative; width: 28vw; height: 28vh; display: grid; place-items: center; overflow: hidden; }
-    .emotion-row-face { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); }
-    .emotion-row-visual--flower { background: #e4e4e4; }
-    .emotion-row-flower { width: 76%; height: 76%; object-fit: contain; filter: url(#emotion-flower-tint); mix-blend-mode: multiply; }
-    .emotion-row-placeholder { width: 100%; height: 100%; background: #e4e4e4; }
-    .emotion-long-text { position: relative; z-index: 4; width: 100vw; min-height: 100vh; margin-left: calc(50% - 50vw); padding: 6vh 1vw; display: flex; align-items: center; border-top: 1px solid #000; background: #fff; }
+    .emotion-long-text { position: relative; z-index: 4; width: 100vw; min-height: 100vh; margin-left: calc(50% - 50vw); padding: 6vh 2vw; display: flex; align-items: center; overflow: visible; border-top: 1px solid #000; background: #fff; }
+    .emotion-why-section[hidden] { display: none; }
     .emotion-long-label { position: absolute; top: 24vh; left: 2vw; margin: 0; font: 400 13px/1.3 var(--font-mono); }
-    .emotion-long-text-copy { width: 98vw; margin: 0; font: 400 4.6vw/1.02 var(--font-display); text-indent: 25vw; }
+    .emotion-long-text-copy { width: 96vw; margin: 0; font: 400 4.6vw/1.02 var(--font-display); text-indent: 25vw; overflow-wrap: anywhere; }
     .emotion-long-word { color: #ececec; }
     .emotion-long-word.is-revealed { color: #000; }
-    .emotion-metrics-section { position: relative; z-index: 4; width: 100vw; height: 200vh; margin-left: calc(50% - 50vw); border-top: 1px solid #111; background: #fff; }
-    .emotion-metrics-stage { position: sticky; top: 0; height: 100vh; min-height: 520px; overflow: hidden; padding: 0; background: #fff; }
+    .emotion-metrics-section { position: relative; z-index: 4; width: 100vw; height: 100vh; min-height: 620px; margin-left: calc(50% - 50vw); border-top: 1px solid #111; background: #fff; }
+    .emotion-metrics-stage { position: relative; height: 100%; min-height: 0; overflow: visible; padding: 0; background: #fff; }
     .emotion-metrics-grid { height: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .emotion-metric { position: relative; min-width: 0; padding: 0; border-left: 1px solid #d2d2d2; overflow: visible; }
     .emotion-metric:first-child { border-left: 0; padding-left: 0; }
-    .emotion-metric-number-window { position: absolute; top: 25vh; left: 1.5vw; width: 70%; height: 30vh; overflow: hidden; }
-    .emotion-metric-number-stack { width: max-content; transform: translateY(100%); will-change: transform; }
-    .emotion-metric-value { margin: 0; font: 400 26vh/.9 var(--font-display); letter-spacing: 0; white-space: nowrap; }
+    .emotion-metric-number-window { position: absolute; top: 25vh; left: 2vw; width: 70%; height: auto; overflow: visible; }
+    .emotion-metric-number-stack { width: max-content; transform: none; }
+    .emotion-metric-value { margin: 0; font: 400 min(26vh, 16vw)/.9 var(--font-display); letter-spacing: 0; white-space: nowrap; }
     .emotion-metric-unit { margin: .4vh 0 0; font: 400 13px/1.2 var(--font-mono); }
-    .emotion-metric-description { position: absolute; left: 1.5vw; right: 1.5vw; bottom: 4vh; max-width: 22vw; margin: 0; font: 400 13px/1.3 var(--font-mono); }
-    .emotion-using-page { min-height: 100vh; padding: 12vh 24px; display: flex; flex-direction: column; justify-content: center; border-top: 1px solid #111; }
-    .emotion-using-phrase { max-width: 100%; margin: 0; font: 400 min(clamp(44px, 7vw, 120px), 40vh)/.9 var(--font-display); letter-spacing: 0; }
-    .emotion-using-copy { max-width: 46ch; margin: 24px 0 0; font: 400 13px/1.5 var(--font-mono); }
-    .emotion-close-section { min-height: 100vh; padding: 8vh 24px 10vh; display: flex; flex-direction: column; justify-content: center; border-top: 1px solid #111; overflow: hidden; }
-    .emotion-close-visual { position: relative; width: 100%; height: min(66vh, 620px); display: grid; place-items: center; }
-    .emotion-close-title { position: absolute; inset: auto 0 0; margin: 0; overflow: hidden; text-align: center; font: 400 24vw/.8 var(--font-display); letter-spacing: 0; white-space: nowrap; }
-    .emotion-close-title--back { color: #ececec; }
-    .emotion-close-title--front { color: #000; clip-path: inset(0 0 0 50%); }
-    .emotion-close-face { position: relative; z-index: 1; width: 28vw; height: 38vh; object-fit: contain; filter: grayscale(1) contrast(1.05); }
-    .emotion-close-caption { margin: 18px 0 0; text-align: center; font: 400 12px/1.4 var(--font-mono); }
-    .emotion-scroll-top { align-self: flex-end; margin-top: 32px; border: 0; padding: 0; background: none; color: #000; font: 400 12px/1.2 var(--font-mono); cursor: pointer; }
+    .emotion-metric-description { position: absolute; left: 2vw; right: 2vw; bottom: 4vh; max-width: 22vw; margin: 0; font: 400 13px/1.3 var(--font-mono); }
+    .emotion-close-section { min-height: 100vh; padding: 8vh 2vw; display: flex; flex-direction: column; align-items: center; justify-content: center; border-top: 1px solid #111; overflow: visible; }
+    .emotion-close-visual { position: relative; width: 100%; min-height: 72vh; display: grid; place-items: center; overflow: visible; }
+    .emotion-close-face { position: relative; z-index: 1; width: min(80vw, 480px); height: min(80vw, 480px); max-width: 480px; max-height: 480px; object-fit: contain; filter: grayscale(1); }
+    .emotion-face-unavailable { visibility: hidden; }
+    .emotion-scroll-top { align-self: center; margin-top: 2vh; border: 0; padding: 0; background: none; color: #000; font: 400 13px/1.2 var(--font-mono); cursor: pointer; }
     .emotion-scroll-top { pointer-events: auto !important; }
     .emotion-scroll-top:hover { text-decoration: underline; text-underline-offset: 4px; }
     .emotion-editorial-header-back { position: fixed !important; top: 20px; left: 24px !important; right: auto; z-index: 46; }
     @media (max-width: 600px) {
-      .emotion-open-panel-content { width: 50vw; padding: 16px; }
-      #detail-content .emotion-open-title { font-size: clamp(58px, 16vw, 110px); }
+      .emotion-open-panel-content { width: 50vw; padding: 2vw; }
+      #detail-content .emotion-open-title { font-size: clamp(48px, 9vw, 100px); }
       .emotion-open-meta, .emotion-open-date { font-size: 10px; }
       .emotion-open-flower { width: min(42vw, 210px, 26vh); }
       .emotion-fixed-meta { top: 42px; left: 16px; font-size: 10px; }
-      .emotion-entry-runway { height: 112vh; }
-      .emotion-fixed-meta { top: 42px; left: 16px; font-size: 10px; }
-      .emotion-rows { height: 165vh; }
-      .emotion-info-row { top: 92px; height: 33vh; grid-template-columns: 24% 24% 24% 28%; }
-      .emotion-row-value { font-size: min(20vh, 8vw); }
-      #emotion-row-day { font-size: min(20vh, 7.4vw); }
-      #emotion-row-mobile { font-size: min(20vh, 6.8vw); }
-      .emotion-row-label, .emotion-row-copy { font-size: 10px; }
-      .emotion-row-visual { width: 28vw; height: 28vh; }
-      .emotion-long-text { min-height: 100vh; padding: 6vh 1vw; }
-      .emotion-long-label { top: 20vh; left: 2vw; font-size: 10px; }
-      .emotion-long-text-copy { font-size: 6vw; }
-      .emotion-using-page { min-height: 90vh; padding: 10vh 16px; }
-      .emotion-using-phrase { font-size: min(clamp(32px, 9vw, 64px), 40vh); }
-      .emotion-using-copy { font-size: 11px; }
-      .emotion-close-section { min-height: 90vh; padding-inline: 16px; }
-      .emotion-close-visual { height: 58vh; }
-      .emotion-close-title { font-size: 24vw; }
-      .emotion-close-face { width: 54vw; height: 38vh; }
-      .emotion-metric-value { font-size: min(18vh, 16vw); }
+      .emotion-entry-runway { height: 100vh; }
+      .emotion-long-text { min-height: 100vh; padding: 6vh 2vw; }
+      .emotion-long-label { top: 16vh; left: 2vw; font-size: 10px; }
+      .emotion-long-text-copy { width: 96vw; font-size: 7vw; text-indent: 20vw; }
+      .emotion-metrics-section { min-height: 100vh; }
+      .emotion-metric-number-window { top: 25vh; left: 2vw; width: 76%; }
+      .emotion-metric-value { font-size: min(18vh, 15vw); }
       .emotion-metric-unit, .emotion-metric-description { font-size: 10px; }
+      .emotion-metric-description { left: 2vw; right: 2vw; max-width: 29vw; }
+      .emotion-close-section { min-height: 100vh; padding-inline: 2vw; }
+      .emotion-close-visual { min-height: 72vh; }
+      .emotion-close-face { width: min(80vw, 480px); height: min(80vw, 480px); }
       .emotion-editorial-header-back { top: 10px; left: 16px !important; font-size: 11px !important; }
     }
   
@@ -1091,26 +1065,13 @@
           </div>
         </div>
       </section>
-      <section class="emotion-rows" aria-label="Datos del registro">
-        <article class="emotion-info-row" data-emotion-row>
-          <p class="emotion-row-value" id="emotion-row-hour">12:30</p><p class="emotion-row-label">Hora</p>
-          <p class="emotion-row-copy" id="emotion-description">[por escribir]</p>
-          <div class="emotion-row-visual"><img class="emotion-row-face" id="emotion-row-face" src="assets/portada.jpg" alt="Retrato de Joana en blanco y negro"></div>
-        </article>
-        <article class="emotion-info-row" data-emotion-row>
-          <p class="emotion-row-value" id="emotion-row-day">29 OCT</p><p class="emotion-row-label">Día</p>
-          <p class="emotion-row-copy" id="emotion-reason">[por escribir]</p>
-          <div class="emotion-row-visual emotion-row-visual--flower"><img class="emotion-row-flower" id="emotion-row-flower" src="assets/flor.png" alt="Flor de la emoción"></div>
-        </article>
-        <article class="emotion-info-row" data-emotion-row>
-          <p class="emotion-row-value" id="emotion-row-mobile">40 MIN</p><p class="emotion-row-label">Móvil</p>
-          <p class="emotion-row-copy" id="emotion-mobile-copy">[por escribir]</p>
-          <div class="emotion-row-visual"><div class="emotion-row-placeholder" aria-label="Imagen del día pendiente"></div></div>
-        </article>
-      </section>
       <section class="emotion-long-text" aria-label="Descripción de la emoción">
         <p class="emotion-long-label">(Qué es)</p>
         <p class="emotion-long-text-copy" id="emotion-long-text-copy">[por escribir]</p>
+      </section>
+      <section class="emotion-long-text emotion-why-section" id="emotion-why-section" aria-label="Por qué me despertó esta emoción" hidden>
+        <p class="emotion-long-label">(Por qué)</p>
+        <p class="emotion-long-text-copy" id="emotion-why-text"></p>
       </section>
       <section class="emotion-metrics-section" id="emotion-metrics-section" aria-label="Uso del móvil">
         <div class="emotion-metrics-stage" id="emotion-metrics-stage">
@@ -1130,17 +1091,10 @@
           </div>
         </div>
       </section>
-      <section class="emotion-using-page" aria-label="Uso del móvil al registrar la emoción">
-        <p class="emotion-using-phrase" id="emotion-using-phrase">ESTABA MIRANDO EL MÓVIL</p>
-        <p class="emotion-using-copy" id="emotion-using-copy">40 min seguidos al registrarla.</p>
-      </section>
       <section class="emotion-close-section" aria-label="Cierre de la emoción">
         <div class="emotion-close-visual">
-          <p class="emotion-close-title emotion-close-title--back" id="emotion-close-title-back">EMOCIÓN</p>
           <img class="emotion-close-face" id="emotion-close-face" src="assets/portada.jpg" alt="Retrato de Joana en blanco y negro">
-          <p class="emotion-close-title emotion-close-title--front" id="emotion-close-title-front">EMOCIÓN</p>
         </div>
-        <p class="emotion-close-caption" id="emotion-close-caption">[por escribir]</p>
         <button type="button" class="emotion-scroll-top" id="emotion-scroll-top">Subir ↑</button>
       </section>
     </article>
@@ -1573,10 +1527,11 @@
               ? Number(entry.minutosMovilHora) : Number(entry.minutosMovil || 0),
             minutosSeguidos: Number(entry.minutosSeguidos || 0),
             usandoMovil: entry.usandoMovil,
-            descripcion: emotionInfo.descripcion || entry.descripcion || '[por escribir]',
-            fraseGigante: entry.fraseGigante || emotionInfo.fraseGigante || '[por escribir]',
+            descripcion: emotionInfo.descripcion || entry.descripcion || '',
+            porque: entry.porque || '',
+            fraseGigante: entry.fraseGigante || emotionInfo.fraseGigante || '',
             motivo: entry.motivo,
-            motivoCorto: entry.motivoCorto || '[por escribir]',
+            motivoCorto: entry.motivoCorto || '',
             cara: emotionInfo.cara || entry.cara || '',
             foto: entry.foto,
             pendiente: Boolean(entry.pendiente),
@@ -1901,31 +1856,18 @@
       const emotionFixedDate = byId('emotion-fixed-date');
       const emotionPhoto = byId('emotion-photo');
       const emotionFace = byId('emotion-face');
-      const emotionRowFace = byId('emotion-row-face');
-      const emotionRowFlower = byId('emotion-row-flower');
       const emotionCloseFace = byId('emotion-close-face');
-      const emotionDescription = byId('emotion-description');
-      const emotionReason = byId('emotion-reason');
-      const emotionMobileCopy = byId('emotion-mobile-copy');
       const emotionLongText = byId('emotion-long-text-copy');
-      const emotionRowHour = byId('emotion-row-hour');
-      const emotionRowDay = byId('emotion-row-day');
-      const emotionRowMobile = byId('emotion-row-mobile');
+      const emotionWhySection = byId('emotion-why-section');
+      const emotionWhyText = byId('emotion-why-text');
       const emotionMinuteHour = byId('emotion-minute-hour');
       const emotionMinuteDay = byId('emotion-minute-day');
       const emotionMinuteStreak = byId('emotion-minute-streak');
-      const emotionMetricStackHour = byId('emotion-metric-stack-hour');
-      const emotionMetricStackDay = byId('emotion-metric-stack-day');
-      const emotionMetricStackStreak = byId('emotion-metric-stack-streak');
+      const emotionUnitHour = byId('emotion-unit-hour');
       const emotionUnitDay = byId('emotion-unit-day');
-      const emotionUsingPhrase = byId('emotion-using-phrase');
-      const emotionUsingCopy = byId('emotion-using-copy');
-      const emotionCloseTitleBack = byId('emotion-close-title-back');
-      const emotionCloseTitleFront = byId('emotion-close-title-front');
-      const emotionCloseCaption = byId('emotion-close-caption');
+      const emotionUnitStreak = byId('emotion-unit-streak');
       const emotionOpenPanel = byId('emotion-open-panel');
       const emotionOpenPanelContent = byId('emotion-open-panel-content');
-      const emotionInfoRows = Array.from(content.querySelectorAll('[data-emotion-row]'));
       const emotionMetricsSection = byId('emotion-metrics-section');
       let emotionPresentationFrame = 0;
       const openingFlowerRotation = {
@@ -1950,15 +1892,6 @@
           word.classList.toggle('is-revealed', rect.top + rect.height * 0.5 < wordThreshold);
         });
 
-        const metricsTop = emotionMetricsSection.getBoundingClientRect().top;
-        const metricsProgress = Math.max(0, Math.min(1, -metricsTop / viewport));
-        const rise = function (start, end) {
-          const phase = Math.max(0, Math.min(1, (metricsProgress - start) / (end - start)));
-          return (1 - smooth(phase)) * 100;
-        };
-        emotionMetricStackHour.style.transform = 'translateY(' + rise(0, 0.28) + '%)';
-        emotionMetricStackDay.style.transform = 'translateY(' + rise(0.34, 0.62) + '%)';
-        emotionMetricStackStreak.style.transform = 'translateY(' + rise(0.68, 0.98) + '%)';
       }
 
       function requestEmotionPresentationUpdate() {
@@ -1991,6 +1924,8 @@
           ? Number(emotion.minutosMovilHora)
           : (Number.isFinite(Number(emotion.minutosMovil)) ? Number(emotion.minutosMovil) : hourlyUse[hourWhole]);
         const detail = emotion;
+        const ficha = window.EMO_TIME_DATA && window.EMO_TIME_DATA.emociones
+          ? (window.EMO_TIME_DATA.emociones[emotion.name] || {}) : {};
         const dayTotal = Number(detail.minutosMovilDia || datosReloj.minutosTotales || 0);
         const dayAndDate = ((datosReloj.nombre || '') + ' ' + (datosReloj.fecha || '')).trim();
         emotionDayLabel.textContent = dayAndDate.toLocaleUpperCase('es');
@@ -1998,21 +1933,8 @@
         emotionFixedNumber.textContent = '(03)';
         emotionFixedName.textContent = emotion.name.toLocaleUpperCase('es');
         emotionFixedDate.textContent = (dayAndDate + ' · ' + hourString).toLocaleUpperCase('es');
-        const description = detail.descripcion && detail.descripcion !== '[por escribir]'
-          ? detail.descripcion
-          : 'A veces siento que las tareas se acumulan más rápido de lo que puedo resolverlas. El agobio aparece cuando intento atenderlo todo a la vez y me cuesta encontrar un primer paso. Parar un momento me ayuda a ordenar lo urgente y recuperar algo de espacio.';
-        emotionDescription.textContent = detail.descripcion && detail.descripcion !== '[por escribir]'
-          ? detail.descripcion
-          : 'Todo se me junta.\nIntento llegar a todo.\nNo sé por dónde ir.';
-        emotionReason.textContent = detail.motivo && detail.motivo !== '[por escribir]'
-          ? detail.motivo
-          : 'Se acumularon tareas.\nQuería llegar a todo.\nNo sabía priorizar.';
-        emotionMobileCopy.textContent = detail.usoMovilTexto && detail.usoMovilTexto !== '[por escribir]'
-          ? detail.usoMovilTexto
-          : 'Busqué una pausa.\nMiré la pantalla.\nVolví a mis tareas.';
-        emotionRowHour.textContent = hourString;
-        emotionRowDay.textContent = (datosReloj.fecha || '').toLocaleUpperCase('es') || '[por escribir]';
-        emotionRowMobile.textContent = String(mobileMinutesAtEmotion).padStart(2, '0') + ' MIN';
+        const description = typeof ficha.descripcion === 'string' && ficha.descripcion !== '[por escribir]'
+          ? ficha.descripcion : '';
         emotionLongText.replaceChildren();
         description.split(/(\s+)/).filter(Boolean).forEach(function (part) {
           if (/^\s+$/.test(part)) emotionLongText.appendChild(document.createTextNode(part));
@@ -2023,32 +1945,40 @@
             emotionLongText.appendChild(word);
           }
         });
+        const porque = typeof detail.porque === 'string' && detail.porque.trim() && detail.porque.trim() !== '[por escribir]'
+          ? detail.porque.trim() : '';
+        emotionWhySection.hidden = !porque;
+        emotionWhyText.replaceChildren();
+        porque.split(/(\s+)/).filter(Boolean).forEach(function (part) {
+          if (/^\s+$/.test(part)) emotionWhyText.appendChild(document.createTextNode(part));
+          else {
+            const word = document.createElement('span');
+            word.className = 'emotion-long-word';
+            word.textContent = part;
+            emotionWhyText.appendChild(word);
+          }
+        });
         emotionMinuteHour.textContent = String(mobileMinutesAtEmotion);
+        emotionUnitHour.textContent = 'MIN';
         emotionMinuteDay.textContent = String(Math.floor(dayTotal / 60));
         emotionUnitDay.textContent = 'H ' + String(dayTotal % 60).padStart(2, '0');
         emotionMinuteStreak.textContent = String(Number(detail.minutosSeguidos) || 0);
-        const wasUsingMobile = detail.usandoMovil !== false;
-        emotionUsingPhrase.textContent = wasUsingMobile ? 'ESTABA MIRANDO EL MÓVIL' : 'NO ESTABA MIRANDO EL MÓVIL';
-        emotionUsingCopy.textContent = wasUsingMobile
-          ? (Number(detail.minutosSeguidos) || 0) + ' min seguidos al registrarla.'
-          : 'No estaba mirando el móvil al registrarla.';
-        emotionCloseCaption.textContent = detail.usandoMovil === false
-          ? 'No estaba mirando el móvil'
-          : 'Estaba mirando el móvil · ' + (Number(detail.minutosSeguidos) || 0) + ' min seguidos';
-        emotionCloseTitleBack.textContent = emotion.name.toLocaleUpperCase('es');
-        emotionCloseTitleFront.textContent = emotion.name.toLocaleUpperCase('es');
-        const facePath = detail.cara || ('assets/caras/' + baseEmotionId(emotion) + '.jpg');
-        [emotionFace, emotionRowFace, emotionCloseFace].forEach(function (face) {
-          face.onerror = function () { face.onerror = null; face.src = 'assets/portada.jpg'; };
-          face.src = facePath;
+        emotionUnitStreak.textContent = 'MIN';
+        const facePath = ficha.cara || '';
+        [emotionFace, emotionCloseFace].forEach(function (face) {
+          face.onerror = function () {
+            face.classList.add('emotion-face-unavailable');
+            face.removeAttribute('src');
+          };
+          face.classList.remove('emotion-face-unavailable');
+          if (facePath) face.src = facePath;
+          else { face.removeAttribute('src'); face.classList.add('emotion-face-unavailable'); }
           face.alt = 'Retrato de Joana en blanco y negro';
         });
         emotionPhoto.alt = 'Flor prensada para ' + emotion.name;
         const baseId = baseEmotionId(emotion);
         content.style.setProperty('--opening-flower-rotation', (openingFlowerRotation[baseId] || 0) + 'deg');
         emotionPhoto.style.filter = 'url(#flower-tint-' + clockInstanceId + '-' + emotion.id + ')';
-        emotionRowFlower.style.filter = 'url(#flower-tint-' + clockInstanceId + '-' + emotion.id + ')';
-        emotionRowFlower.style.transform = 'rotate(' + (openingFlowerRotation[baseId] || 0) + 'deg)';
         emotionOpenPanel.style.width = '50%';
         emotionOpenPanelContent.style.opacity = '1';
         selectedEmotion = emotion;
@@ -2434,8 +2364,9 @@
         content.style.top = '';
         content.style.opacity = '';
         content.setAttribute('aria-hidden', 'false');
-        clock.style.filter = 'blur(0px)';
+        clock.style.filter = 'none';
         clock.style.opacity = '1';
+        clock.style.visibility = 'visible';
         setDialProgress(1, currentDialAngle);
         updateClockFocus();
         backButton.focus({ preventScroll: true });
@@ -2450,8 +2381,9 @@
         selectedEmotion = null;
         applySelectedEmotion();
         clockWindow.removeAttribute('style');
-        clock.style.filter = 'blur(0px)';
+        clock.style.filter = 'none';
         clock.style.opacity = '1';
+        clock.style.visibility = 'visible';
         content.hidden = true;
         content.setAttribute('aria-hidden', 'true');
         content.removeAttribute('style');
@@ -2469,8 +2401,9 @@
           content.removeEventListener('scroll', updateClockFocus);
           scrollFocusAttached = false;
         }
-        clock.style.filter = 'blur(0px)';
+        clock.style.filter = 'none';
         clock.style.opacity = '1';
+        clock.style.visibility = 'visible';
       }
 
       byId('emotion-scroll-top').addEventListener('click', function () {
@@ -2500,8 +2433,9 @@
         const fromAngle = currentDialAngle;
         if (toDetail) {
           returnRotation = 0;
-          clock.style.filter = 'blur(0px)';
+          clock.style.filter = 'none';
           clock.style.opacity = '1';
+          clock.style.visibility = 'visible';
           body.style.setProperty('--arc-height', arcHeight + 'px');
           window.acquirePageLayer(emotionLockToken);
         } else {
@@ -2831,9 +2765,11 @@
       function updateClockFocus() {
         if (body.dataset.view !== 'detail') return;
         const localScroll = Math.max(0, content.scrollTop);
-        const progress = Math.max(0, Math.min(1, localScroll / 400));
-        clock.style.filter = 'blur(' + (progress * 10) + 'px)';
-        clock.style.opacity = String(1 - progress * 0.65);
+        const threshold = Math.max(1, content.clientHeight * 0.15);
+        const progress = Math.max(0, Math.min(1, localScroll / threshold));
+        clock.style.filter = 'none';
+        clock.style.opacity = String(1 - progress);
+        clock.style.visibility = localScroll >= threshold ? 'hidden' : 'visible';
         requestEmotionPresentationUpdate();
       }
       }());
