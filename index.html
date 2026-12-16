@@ -651,12 +651,25 @@
     .pregunta-linea.is-active .pregunta-numero { color: #000; }
 
     #dias {
+      position: relative;
+      isolation: isolate;
       min-height: 100vh;
       margin-top: 0;
       padding: 24px 24px 72px;
       background: var(--paper);
       color: var(--ink);
     }
+    #dias::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: url('assets/flor-fondo-dias.jpg') center / contain no-repeat;
+      mix-blend-mode: multiply;
+    }
+    #dias > .dias-encabezado,
+    #dias > .dias-fila { position: relative; z-index: 1; }
     .dias-encabezado {
       display: flex;
       align-items: baseline;
