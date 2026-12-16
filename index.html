@@ -670,7 +670,7 @@
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      background: url('assets/flor-fondo-dias.jpg') center / min(110%, 165vh) auto no-repeat;
+      background: url('assets/flor-fondo-dias.jpg') center / cover no-repeat;
       filter: grayscale(1) contrast(1.15) brightness(1.04);
       mix-blend-mode: multiply;
     }
@@ -681,7 +681,7 @@
       align-items: baseline;
       justify-content: space-between;
       gap: 24px;
-      margin: 0 0 28px;
+      margin: 0 0 max(120px, 8vh);
       font: 400 13px/1.35 var(--font-mono);
     }
     .dias-encabezado p { margin: 0; }
@@ -854,7 +854,7 @@
       top: 58px;
       left: 24px;
       right: 24px;
-      height: 90px;
+      height: 174px;
       display: flex;
       justify-content: center;
       align-items: flex-start;
@@ -867,9 +867,10 @@
     .day-thumb {
       position: relative;
       display: grid;
-      flex: 0 0 48px;
-      width: 48px;
-      grid-template-rows: auto auto auto;
+      flex: 0 0 70px;
+      width: 70px;
+      container-type: inline-size;
+      grid-template-rows: auto auto;
       gap: 2px;
       padding: 0 0 5px;
       border: 0;
@@ -888,10 +889,29 @@
       position: relative;
       display: block;
       width: 100%;
-      height: var(--day-thumb-height, 24px);
+      height: var(--day-thumb-height, 100px);
       overflow: hidden;
+      background: #e9eae7;
+      color: #0d0d0d;
     }
-    .day-thumb .dia-foto-arte { position: absolute; inset: 0; }
+    .day-thumb.is-active .day-thumb-photo { background: #d4d6d3; }
+    .day-thumb-month {
+      position: absolute;
+      top: 2cqw;
+      left: 2cqw;
+      writing-mode: vertical-rl;
+      font: 200 22cqw/1 'Inter', sans-serif;
+      letter-spacing: -.04em;
+      white-space: nowrap;
+    }
+    .day-thumb-number {
+      position: absolute;
+      right: 3cqw;
+      bottom: 3cqw;
+      font: 400 55cqw/.85 var(--font-display);
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
     .day-thumb-duration {
       display: block;
       font: 400 8px/1.1 var(--font-mono);
@@ -978,7 +998,7 @@
         padding: 0 4px 5px;
       }
       .day-selector::-webkit-scrollbar { display: none; }
-      .day-thumb { flex-basis: 48px; width: 48px; }
+      .day-thumb { flex-basis: 70px; width: 70px; }
       .day-example { left: 16px; bottom: 14px; }
       #dias { padding-top: 24px; padding-right: 0; }
       .dias-encabezado { display: grid; grid-template-columns: 1fr; gap: 6px; }
@@ -1310,15 +1330,22 @@
           const ratio = longestDay === shortestDay ? 0 : (day.minutosTotales - shortestDay) / (longestDay - shortestDay);
           const photo = document.createElement('span');
           photo.className = 'day-thumb-photo';
-          photo.style.setProperty('--day-thumb-height', (24 + ratio * 32) + 'px');
-          photo.appendChild(createDayPhotoArt(day));
-          const date = document.createElement('span');
-          date.className = 'day-thumb-date';
-          date.textContent = day.fecha;
+          const thumbHeight = 100 + ratio * 50;
+          photo.style.setProperty('--day-thumb-height', thumbHeight + 'px');
+          photo.setAttribute('aria-hidden', 'true');
+          const dateParts = String(day.fecha).trim().split(/\s+/);
+          const month = document.createElement('span');
+          month.className = 'day-thumb-month';
+          month.textContent = thumbHeight >= 145
+            ? (dateParts[1] === 'OCT' ? 'Octubre' : 'Noviembre') : dateParts[1];
+          const number = document.createElement('span');
+          number.className = 'day-thumb-number';
+          number.textContent = String(parseInt(dateParts[0], 10));
+          photo.append(month, number);
           const duration = document.createElement('span');
           duration.className = 'day-thumb-duration';
           duration.textContent = formatMobileDuration(day.minutosTotales).replace(' h ', 'h ').replace(' min', 'min');
-          thumb.append(photo, date, duration);
+          thumb.append(photo, duration);
           thumb.addEventListener('click', function () { switchDay(day); });
           daySelector.appendChild(thumb);
         });
@@ -1403,7 +1430,7 @@
         const range = window.matchMedia('(max-width: 599px)').matches ? 18 : 30;
         diasFila.querySelectorAll('.dia-tarjeta').forEach(function (card) {
           const ratio = Number(card.dataset.heightRatio) || 0;
-          card.style.setProperty('--dia-altura', (22 + ratio * range) + 'vh');
+          card.style.setProperty('--dia-altura', ((22 + ratio * range) * 1.35) + 'vh');
         });
       }
       window.addEventListener('resize', updateDayHeights);
