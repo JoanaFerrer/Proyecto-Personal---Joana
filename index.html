@@ -2406,8 +2406,13 @@
           flower.setAttribute('y', (flowerUserY - flowerSize / 2).toFixed(2));
           flower.setAttribute('width', flowerSize.toFixed(2));
           flower.setAttribute('height', flowerSize.toFixed(2));
-          flower.setAttribute('transform', 'rotate(' + flowerPlacement.rotation + ' ' +
-            flowerUserX.toFixed(2) + ' ' + flowerUserY.toFixed(2) + ')');
+          if (dailyFlower) {
+            flower.removeAttribute('transform');
+            flower.style.rotate = flowerPlacement.rotation + 'deg';
+          } else {
+            flower.setAttribute('transform', 'rotate(' + flowerPlacement.rotation + ' ' +
+              flowerUserX.toFixed(2) + ' ' + flowerUserY.toFixed(2) + ')');
+          }
           const faceSize = dailyFlower ? flowerSize : Math.min(64, flowerSize * 1.7);
           face.setAttribute('x', (flowerUserX - faceSize / 2).toFixed(2));
           face.setAttribute('y', (flowerUserY - faceSize / 2).toFixed(2));
