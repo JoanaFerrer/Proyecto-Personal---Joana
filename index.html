@@ -130,7 +130,7 @@
     }
     .emotion-name.is-hover,
     .emotion-name.is-selected { opacity: 1; }
-    .emotion-flower-image { pointer-events: none; transition: opacity 150ms ease; }
+    .emotion-flower-image { pointer-events: none; isolation: isolate; transition: opacity 150ms ease; }
     .emotion-flower-face { pointer-events: none; filter: grayscale(1); transition: opacity 150ms ease; }
     .emotion-marker { cursor: pointer; }
     .emotion-marker:focus { outline: none; }
@@ -358,10 +358,24 @@
       width: min(27vw, 340px, 42vh);
       aspect-ratio: 1;
       transform: translate(-50%, -50%) rotate(var(--emotion-flower-rotation, 0deg));
+      isolation: isolate;
+      pointer-events: none;
+    }
+    .emotion-open-flower::before,
+    .emotion-open-flower::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+    .emotion-open-flower::before {
       background-color: var(--emotion-color);
       -webkit-mask: url('assets/flor.png') center / contain no-repeat;
       mask: url('assets/flor.png') center / contain no-repeat;
-      pointer-events: none;
+    }
+    .emotion-open-flower::after {
+      background: url('assets/flor.png') center / contain no-repeat;
+      filter: grayscale(1) contrast(.9) brightness(1.15);
+      mix-blend-mode: multiply;
     }
     .emotion-open-panel {
       position: absolute;
@@ -1677,7 +1691,13 @@
       emotions.forEach(function (emotion) {
         const filter = svgElement('filter', { id: 'flower-tint-' + clockInstanceId + '-' + emotion.id, x: '0', y: '0', width: '100%', height: '100%', 'color-interpolation-filters': 'sRGB' }, defs);
         svgElement('feFlood', { 'flood-color': emotion.color, result: 'flower-color' }, filter);
-        svgElement('feComposite', { in: 'flower-color', in2: 'SourceAlpha', operator: 'in' }, filter);
+        svgElement('feColorMatrix', { in: 'SourceGraphic', type: 'saturate', values: '0', result: 'gray-flower' }, filter);
+        const texture = svgElement('feComponentTransfer', { in: 'gray-flower', result: 'light-flower' }, filter);
+        ['R', 'G', 'B'].forEach(function (channel) {
+          svgElement('feFunc' + channel, { type: 'linear', slope: '1.035', intercept: '.0575' }, texture);
+        });
+        svgElement('feBlend', { in: 'light-flower', in2: 'flower-color', mode: 'multiply', result: 'colored-flower' }, filter);
+        svgElement('feComposite', { in: 'colored-flower', in2: 'SourceAlpha', operator: 'in' }, filter);
       });
 
       for (let hour = 0; hour < 24; hour += 1) {
