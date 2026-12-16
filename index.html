@@ -741,21 +741,13 @@
       display: block;
       height: var(--dia-altura, 22vh);
       margin: 0;
-      background: #c9cbc8;
+      background: #e9eae7;
       color: #0d0d0d;
       font: 400 2.6cqw/1.1 'Inter', sans-serif;
       transition: transform .25s ease, background-color .25s ease;
     }
-    .dia-hoja::before {
-      content: '';
-      position: absolute;
-      inset: -4px;
-      pointer-events: none;
-      background-image: linear-gradient(to right, rgba(0,0,0,.6) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,.6) 1px, transparent 1px);
-      background-size: 25cqw 22cqw;
-    }
     .dia-tarjeta:hover .dia-hoja,
-    .dia-tarjeta:focus-visible .dia-hoja { transform: translateY(-6px); background-color: #d4d6d3; }
+    .dia-tarjeta:focus-visible .dia-hoja { transform: translateY(-6px); background-color: #f1f2ef; }
     .dia-hoja > span { position: absolute; }
     .hoja-mes {
       font-size: calc(34 * var(--sheet-u));
@@ -776,8 +768,9 @@
       right: 0;
       bottom: 5cqw;
       text-align: center;
-      font: 200 min(78cqw, calc(78 * var(--sheet-u)))/.8 'Inter', sans-serif;
-      letter-spacing: -.04em;
+      font: 400 min(88cqw, calc(84 * var(--sheet-u)))/.85 var(--font-display);
+      letter-spacing: 0;
+      text-transform: uppercase;
       white-space: nowrap;
     }
     .hoja-marca { bottom: 1cqw; left: 1cqw; }
