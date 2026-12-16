@@ -1883,8 +1883,7 @@
       const dayOverlayLayer = contenedor.closest('#day-overlay');
       let viewportClockScale = 1;
       let dailyFlowerLayout = new Map();
-      function layoutDailyFlowers(k) {
-        const size = Math.min(64, Math.max(44, tickRadius * k * .28));
+      function layoutDailyFlowers(k, size) {
         const baseRadius = hourLabelRadius + (size * .625 + 14) / k;
         const step = Math.max(60, (size * 1.25 + 6) / k);
         const placed = [];
@@ -1920,9 +1919,10 @@
           const availableWidth = Math.max(1, window.innerWidth - 80);
           const availableHeight = Math.max(1, availableBottom - availableTop);
           const limit = Math.min(availableWidth, availableHeight) / 2;
+          const flowerSize = Math.min(64, Math.max(44, limit * .28));
           let k = Math.max(.01, (limit - 90) / hourLabelRadius);
           for (let attempt = 0; attempt < 12; attempt += 1) {
-            dailyFlowerLayout = layoutDailyFlowers(k);
+            dailyFlowerLayout = layoutDailyFlowers(k, flowerSize);
             const extent = Math.max(hourLabelRadius * k + 20, ...Array.from(dailyFlowerLayout.values()).map(function (flower) {
               return flower.radius * k + flower.size * .625;
             }));
@@ -1930,7 +1930,7 @@
             k = Math.max(.01, k - (extent - limit + 1) / hourLabelRadius);
           }
           viewportClockScale = k;
-          dailyFlowerLayout = layoutDailyFlowers(k);
+          dailyFlowerLayout = layoutDailyFlowers(k, flowerSize);
           stageTop = (availableTop + availableBottom) / 2 - 470 * viewportClockScale;
           contenedor.style.setProperty('--day-clock-top', stageTop + 'px');
         } else {
