@@ -139,6 +139,8 @@
     
     .emotion-marker.is-selected .emotion-stem { stroke: var(--accent); }
     .emotion-name.is-selected { fill: var(--ink); }
+    body[data-view="detail"] .emotion-name { visibility: hidden !important; pointer-events: none !important; }
+    body[data-view="detail"] .emotion-marker.is-selected .emotion-stem { stroke: var(--guide); }
     body[data-view="detail"] #emotion-title {
       color: var(--ink);
       fill: var(--ink);
@@ -357,9 +359,10 @@
       z-index: 1;
       left: 27%;
       top: 50%;
-      width: min(27vw, 340px, 42vh);
+      width: min(55vh, 45vw);
       aspect-ratio: 1;
-      transform: translate(-50%, -50%) rotate(var(--emotion-flower-rotation, 0deg));
+      transform: translate(-50%, -50%) translate3d(var(--flower-x, 0px), var(--flower-y, 0px), 0) rotate(calc(var(--opening-flower-rotation, 0deg) + var(--flower-turn, 0deg)));
+      will-change: transform;
       isolation: isolate;
       pointer-events: none;
     }
@@ -457,7 +460,7 @@
       .emotion-open-panel-content { width: 50vw; padding: 2vw; }
       #detail-content .emotion-open-title { font-size: clamp(48px, 9vw, 100px); }
       .emotion-open-meta, .emotion-open-date { font-size: 10px; }
-      .emotion-open-flower { width: min(42vw, 210px, 26vh); }
+      .emotion-open-flower { width: min(45vw, 55vh); }
       .emotion-fixed-meta { top: 42px; left: 16px; font-size: 10px; }
       .emotion-entry-runway { height: 100vh; }
       .emotion-info-row { grid-template-columns: 40% 16% 24% 20%; }
@@ -1107,7 +1110,7 @@
     </div>
     <button id="back-to-clock" class="emotion-editorial-header-back" type="button" aria-label="Volver al reloj completo">← Volver al reloj</button>
     <article id="detail-content" aria-labelledby="emotion-title" aria-hidden="true">
-      <div class="emotion-fixed-meta"><span id="emotion-fixed-number">(03)</span> <span id="emotion-fixed-name">EMOCIÓN</span><br><span id="emotion-fixed-date">JUE 29 OCT · 12:30</span></div>
+      <div class="emotion-fixed-meta"><span id="emotion-fixed-date">JUE 29 OCT · 12:30</span></div>
       <section class="emotion-entry-runway" id="emotion-entry-runway" aria-label="Entrada de la emoción">
         <div class="emotion-open-stage">
           <div class="emotion-opening-photo" id="emotion-opening-photo">
@@ -1115,7 +1118,6 @@
           </div>
           <div class="emotion-open-panel" id="emotion-open-panel">
             <div class="emotion-open-panel-content" id="emotion-open-panel-content">
-              <p class="emotion-open-meta"><span id="emotion-number">(01)</span> <span id="emotion-small-name">EMOCIÓN</span></p>
               <h1 class="emotion-open-title" id="emotion-title">Emoción</h1>
               <p class="emotion-open-date"><span id="emotion-day-label">JUE 29 OCT</span> · <span id="emotion-time-label">12:30</span></p>
             </div>
@@ -1133,13 +1135,11 @@
           <p class="emotion-row-value" id="emotion-row-day">29 OCT</p>
           <p class="emotion-row-label">Día</p>
           <p class="emotion-row-copy" id="emotion-row-day-copy"></p>
-          <div class="emotion-row-visual"><img id="emotion-row-day-photo" alt="Foto de ese día"></div>
         </article>
         <article class="emotion-info-row">
           <p class="emotion-row-value" id="emotion-row-mobile">40 MIN</p>
           <p class="emotion-row-label">Móvil</p>
           <p class="emotion-row-copy" id="emotion-row-mobile-copy"></p>
-          <div class="emotion-row-visual" role="img" aria-label="Imagen provisional pendiente de captura de Screen Time"></div>
         </article>
       </section>
       <section class="emotion-long-text" aria-label="Descripción de la emoción">
@@ -1972,17 +1972,12 @@
       let pointerState = null;
       let selectionTimer = 0;
       const emotionTitle = byId('emotion-title');
-      const emotionNumber = byId('emotion-number');
-      const emotionSmallName = byId('emotion-small-name');
       const emotionDayLabel = byId('emotion-day-label');
       const emotionTimeLabel = byId('emotion-time-label');
-      const emotionFixedNumber = byId('emotion-fixed-number');
-      const emotionFixedName = byId('emotion-fixed-name');
       const emotionFixedDate = byId('emotion-fixed-date');
       const emotionPhoto = byId('emotion-photo');
       const emotionOpeningPhoto = byId('emotion-opening-photo');
       const emotionRowFace = byId('emotion-row-face');
-      const emotionRowDayPhoto = byId('emotion-row-day-photo');
       const emotionLongText = byId('emotion-long-text-copy');
       const emotionRowHour = byId('emotion-row-hour');
       const emotionRowDay = byId('emotion-row-day');
@@ -2015,6 +2010,9 @@
         const openingProgress = Math.max(0, Math.min(1, scroll / 300));
         emotionOpenPanel.style.width = (50 - 50 * openingProgress) + '%';
         emotionOpenPanelContent.style.opacity = String(Math.max(0, 1 - openingProgress * 1.6));
+        emotionPhoto.style.setProperty('--flower-x', (40 * openingProgress) + 'vw');
+        emotionPhoto.style.setProperty('--flower-y', (-20 * openingProgress) + 'vh');
+        emotionPhoto.style.setProperty('--flower-turn', (25 * openingProgress) + 'deg');
 
         const wordThreshold = viewport * 0.68;
         content.querySelectorAll('.emotion-long-word').forEach(function (word) {
@@ -2055,9 +2053,6 @@
 
       function updateEmotionContent(emotion) {
         emotionTitle.textContent = emotion.name;
-        const emotionOrder = String(emotions.indexOf(emotion) + 1).padStart(2, '0');
-        emotionNumber.textContent = '(' + emotionOrder + ')';
-        emotionSmallName.textContent = emotion.name.toLocaleUpperCase('es');
         const hourLabel = Number(emotion.hora);
         const hourWhole = Math.floor(hourLabel);
         const hourMinutes = Math.round((hourLabel - hourWhole) * 60);
@@ -2078,8 +2073,6 @@
           : (longWeekday + ' ' + (datosReloj.fecha || '')).trim();
         emotionDayLabel.textContent = dayAndDate.toLocaleUpperCase('es');
         emotionTimeLabel.textContent = hourString;
-        emotionFixedNumber.textContent = '(03)';
-        emotionFixedName.textContent = emotion.name.toLocaleUpperCase('es');
         emotionFixedDate.textContent = (dayAndDate + ' · ' + hourString).toLocaleUpperCase('es');
         emotionRowHour.textContent = hourString;
         emotionRowDay.textContent = (datosReloj.fecha || '').toLocaleUpperCase('es');
@@ -2129,16 +2122,9 @@
           else { face.removeAttribute('src'); face.classList.add('emotion-face-unavailable'); }
           face.alt = 'Retrato de Joana en blanco y negro';
         });
-        emotionRowDayPhoto.classList.remove('is-unavailable');
-        emotionRowDayPhoto.onerror = function () {
-          emotionRowDayPhoto.classList.add('is-unavailable');
-          emotionRowDayPhoto.removeAttribute('src');
-        };
-        if (datosReloj.foto) emotionRowDayPhoto.src = datosReloj.foto;
-        else { emotionRowDayPhoto.removeAttribute('src'); emotionRowDayPhoto.classList.add('is-unavailable'); }
         emotionPhoto.setAttribute('aria-label', 'Flor prensada para ' + emotion.name);
         const baseId = baseEmotionId(emotion);
-        content.style.setProperty('--opening-flower-rotation', (openingFlowerRotation[baseId] || 0) + 'deg');
+        emotionPhoto.style.setProperty('--opening-flower-rotation', (openingFlowerRotation[baseId] || 0) + 'deg');
         emotionOpeningPhoto.style.setProperty('--emotion-color', emotion.color);
         emotionOpenPanel.style.width = '50%';
         emotionOpenPanelContent.style.opacity = '1';
