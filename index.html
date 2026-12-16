@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Emo Time: una semana de emociones y uso del móvil, del 29 de octubre al 4 de noviembre de 2026.">
-  <title>Emo Time · Joana Ferrer Brufau</title>
+  <meta name="description" content="Vibra: una semana de emociones y uso del móvil, del 29 de octubre al 4 de noviembre de 2026.">
+  <title>Vibra · Joana Ferrer Brufau</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -585,17 +585,14 @@
       letter-spacing: -.025em;
     }
     .portada-titulo {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
+      display: block;
       margin: 0;
       color: #000;
-      font: 400 var(--titulo-size, 18vw)/.82 var(--anton);
+      font: 400 clamp(1px, var(--titulo-size, 18vw), 45vh)/.85 var(--anton);
       letter-spacing: -.025em;
       text-transform: uppercase;
-      row-gap: .15em;
+      white-space: nowrap;
     }
-    .portada-titulo span { display: block; }
     .foto-indice {
       position: absolute;
       z-index: 3;
@@ -967,7 +964,7 @@
       }
       .portada-titulo-wrap { left: 24px; right: 24px; bottom: 12px; }
       .portada-subtitulo { margin-bottom: 16px; }
-      .portada-titulo { font-size: var(--titulo-size, 36vw); }
+      .portada-titulo { font-size: clamp(1px, var(--titulo-size, 36vw), 36vh); }
       .foto-indice { top: 48px; left: 14px; }
       .foto-leyenda { top: 50%; left: 8%; }
 
@@ -1004,16 +1001,13 @@
               <p>29 oct – 4 nov<br>2026</p>
             </div>
             <div class="portada-titulo-wrap">
-              <h1 class="portada-titulo" aria-label="EMO TIME">
-                <span id="nombre-linea-1">EMO</span>
-                <span id="nombre-linea-2">TIME</span>
-              </h1>
+              <h1 class="portada-titulo" id="nombre-portada" aria-label="VIBRA">VIBRA</h1>
             </div>
           </div>
         </div>
         <span class="foto-indice">(01)</span>
         <div class="foto-leyenda" aria-hidden="true">
-          <span id="nombre-foto">Emo Time</span>
+          <span id="nombre-foto">Vibra</span>
           <span>29 oct – 4 nov</span>
         </div>
       </div>
@@ -1055,11 +1049,11 @@
         <g id="emotion-guides"></g>
         <g id="emotion-labels"></g>
         <circle class="accent-dot" cx="720" cy="430" r="5"></circle>
-        <text class="average" x="720" y="505">EMO TIME</text>
+        <text class="average" x="720" y="505">VIBRA</text>
         <text class="average-caption" x="720" y="552"></text>
         <text class="project-name clock-gutter" x="24" y="48">(03)</text>
         <text class="clock-section-title clock-gutter" x="24" y="68">Reloj de emociones</text>
-        <text class="project-name clock-gutter" x="24" y="96">Entre horas</text>
+        <text class="project-name clock-gutter" x="24" y="96">Vibra</text>
         <text class="project-date clock-gutter" x="24" y="116">29 oct – 4 nov 2026</text>
       </svg>
     </div>
@@ -1153,7 +1147,7 @@
   <script src="data/dias.js?v=emotion-editorial-3"></script>
   <script>
     (function () {
-      const NOMBRE = 'EMO TIME';
+      const NOMBRE = 'VIBRA';
       const foto = document.getElementById('portada-foto');
       const imagen = foto.querySelector('img');
       const blanco = document.getElementById('portada-blanca');
@@ -1369,10 +1363,8 @@
         }
         if (!dayWheelFrame) dayWheelFrame = window.requestAnimationFrame(advanceDayWheel);
       }, { passive: false });
-      const lineasNombre = NOMBRE.trim().split(/\s+/);
       const titleCase = NOMBRE.toLowerCase().replace(/\b\p{L}/gu, function (letter) { return letter.toUpperCase(); });
-      document.getElementById('nombre-linea-1').textContent = lineasNombre[0] || NOMBRE;
-      document.getElementById('nombre-linea-2').textContent = lineasNombre.slice(1).join(' ');
+      document.getElementById('nombre-portada').textContent = NOMBRE;
       document.querySelector('.portada-titulo').setAttribute('aria-label', NOMBRE);
       document.getElementById('nombre-foto').textContent = titleCase;
       document.title = titleCase + ' · Joana Ferrer Brufau';
@@ -1386,12 +1378,12 @@
         let size;
         if (probe) {
           probe.font = '400 100px Anton, Impact, sans-serif';
-          const timeWidth = probe.measureText(lineasNombre.slice(1).join(' ') || NOMBRE).width;
-          size = usableWidth * 0.85 * 100 / timeWidth;
+          const textWidth = probe.measureText(NOMBRE).width;
+          size = usableWidth * 0.85 * 100 / Math.max(textWidth, 1);
         } else {
-          size = usableWidth * 0.22;
+          size = usableWidth * 0.18;
         }
-        const maxByHeight = window.innerHeight * (mobile ? 0.17 : 0.45 / 2.05);
+        const maxByHeight = window.innerHeight * (mobile ? 0.36 : 0.45);
         size = Math.min(size, maxByHeight);
         blanco.style.setProperty('--titulo-size', (size / Math.max(window.innerWidth, 1) * 100) + 'vw');
       }

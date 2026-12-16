@@ -1,4 +1,4 @@
-/* Datos provisionales de Emo Time. Sustituye estos valores por los reales. */
+/* Datos provisionales de Vibra. Sustituye estos valores por los reales. */
 window.EMO_TIME_DATA = {
   dias: [
     {
