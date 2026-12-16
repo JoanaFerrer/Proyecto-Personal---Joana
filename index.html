@@ -788,6 +788,12 @@
       letter-spacing: -.04em;
       white-space: nowrap;
     }
+    .hoja-tiempo {
+      top: 2cqw;
+      right: 2cqw;
+      font: 400 5cqw/1.1 var(--font-mono);
+      white-space: nowrap;
+    }
     .dia-hoja .hoja-numero {
       left: 25cqw;
       right: 0;
@@ -863,8 +869,8 @@
       display: grid;
       flex: 0 0 48px;
       width: 48px;
-      grid-template-rows: auto auto;
-      gap: 4px;
+      grid-template-rows: auto auto auto;
+      gap: 2px;
       padding: 0 0 5px;
       border: 0;
       border-bottom: 1px solid transparent;
@@ -886,6 +892,11 @@
       overflow: hidden;
     }
     .day-thumb .dia-foto-arte { position: absolute; inset: 0; }
+    .day-thumb-duration {
+      display: block;
+      font: 400 8px/1.1 var(--font-mono);
+      white-space: nowrap;
+    }
     .day-thumb-date {
       display: block;
       overflow: hidden;
@@ -1256,6 +1267,7 @@
           return text;
         }
         addText('hoja-mes', month);
+        addText('hoja-tiempo', formatMobileDuration(day.minutosTotales));
         addText('hoja-numero', dayNumber);
         return sheet;
       }
@@ -1293,7 +1305,7 @@
           thumb.type = 'button';
           thumb.className = 'day-thumb';
           thumb.dataset.dia = day.id;
-          thumb.setAttribute('aria-label', day.nombre + ' ' + day.fecha);
+          thumb.setAttribute('aria-label', day.nombre + ' ' + day.fecha + ', ' + formatMobileDuration(day.minutosTotales) + ' de móvil');
           thumb.setAttribute('aria-pressed', 'false');
           const ratio = longestDay === shortestDay ? 0 : (day.minutosTotales - shortestDay) / (longestDay - shortestDay);
           const photo = document.createElement('span');
@@ -1303,7 +1315,10 @@
           const date = document.createElement('span');
           date.className = 'day-thumb-date';
           date.textContent = day.fecha;
-          thumb.append(photo, date);
+          const duration = document.createElement('span');
+          duration.className = 'day-thumb-duration';
+          duration.textContent = formatMobileDuration(day.minutosTotales).replace(' h ', 'h ').replace(' min', 'min');
+          thumb.append(photo, date, duration);
           thumb.addEventListener('click', function () { switchDay(day); });
           daySelector.appendChild(thumb);
         });
