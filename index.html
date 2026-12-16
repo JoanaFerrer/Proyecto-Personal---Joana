@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400&display=swap" rel="stylesheet">
   <style>
     /* CSS histórico del reloj, recuperado sin cambios del commit ddc35435. */
 
@@ -661,6 +662,7 @@
       width: 100%;
     }
     .dia-tarjeta {
+      container-type: inline-size;
       appearance: none;
       flex: 0 0 calc((100vw - 48px - 72px) / 7);
       width: calc((100vw - 48px - 72px) / 7);
@@ -733,6 +735,54 @@
       filter: brightness(1.08);
     }
     .dia-tarjeta:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
+    .dia-hoja {
+      --sheet-u: min(1cqw, calc(var(--dia-altura, 22vh) / 180));
+      position: relative;
+      display: block;
+      height: var(--dia-altura, 22vh);
+      margin: 0;
+      background: #c9cbc8;
+      color: #0d0d0d;
+      font: 400 2.6cqw/1.1 'Inter', sans-serif;
+      transition: transform .25s ease, background-color .25s ease;
+    }
+    .dia-hoja::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      pointer-events: none;
+      background-image: linear-gradient(to right, rgba(0,0,0,.6) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,.6) 1px, transparent 1px);
+      background-size: 25cqw 22cqw;
+    }
+    .dia-tarjeta:hover .dia-hoja,
+    .dia-tarjeta:focus-visible .dia-hoja { transform: translateY(-6px); background-color: #d4d6d3; }
+    .dia-hoja > span { position: absolute; }
+    .hoja-mes {
+      font-size: calc(34 * var(--sheet-u));
+      font-weight: 200;
+      line-height: .85;
+      letter-spacing: -.04em;
+      white-space: nowrap;
+    }
+    .hoja-mes-1 { left: 1cqw; top: calc(8 * var(--sheet-u)); }
+    .hoja-mes-2 { left: 25cqw; top: calc(36.9 * var(--sheet-u)); }
+    .hoja-mes-3 { left: 50cqw; top: calc(65.8 * var(--sheet-u)); font-size: calc(30 * var(--sheet-u)); }
+    .hoja-anio { top: 1cqw; right: 1cqw; font-size: 7cqw; }
+    .hoja-frase-1 { top: 1cqw; left: 25cqw; }
+    .hoja-frase-2 { top: 1cqw; left: 50cqw; }
+    .hoja-datos { top: calc(98 * var(--sheet-u)); left: 1cqw; display: grid; grid-template-columns: 24cqw 25cqw; }
+    .dia-hoja .hoja-numero {
+      left: 0;
+      right: 0;
+      bottom: 5cqw;
+      text-align: center;
+      font: 200 min(78cqw, calc(78 * var(--sheet-u)))/.8 'Inter', sans-serif;
+      letter-spacing: -.04em;
+      white-space: nowrap;
+    }
+    .hoja-marca { bottom: 1cqw; left: 1cqw; }
+    .hoja-fecha { bottom: 1cqw; right: 1cqw; }
+    .dia-tarjeta.is-short-sheet .hoja-datos { display: none; }
     .day-overlay {
       position: fixed;
       z-index: 500;
@@ -1179,6 +1229,41 @@
         }
         return art;
       }
+      function createDaySheet(day) {
+        const sheet = document.createElement('span');
+        sheet.className = 'dia-foto dia-hoja';
+        sheet.setAttribute('aria-hidden', 'true');
+        const parts = String(day.fecha).trim().split(/\s+/);
+        const dayNumber = String(parseInt(parts[0], 10));
+        const month = parts[1] === 'OCT' ? '10' : '11';
+        const syllables = month === '10' ? ['Oc', 'tu', 'bre'] : ['No', 'viem', 'bre'];
+        function addText(className, value) {
+          const text = document.createElement('span');
+          text.className = className;
+          text.textContent = value;
+          sheet.appendChild(text);
+          return text;
+        }
+        syllables.forEach(function (syllable, index) {
+          addText('hoja-mes hoja-mes-' + (index + 1), syllable);
+        });
+        addText('hoja-anio', '2026');
+        addText('hoja-frase-1', 'Un reloj');
+        addText('hoja-frase-2', 'de emociones');
+        const details = addText('hoja-datos', '');
+        const weekdays = { JUE: 'Jueves', VIE: 'Viernes', SÁB: 'Sábado', DOM: 'Domingo', LUN: 'Lunes', MAR: 'Martes', MIÉ: 'Miércoles' };
+        [['Día', weekdays[day.nombre] || day.nombre], ['Móvil', formatMobileDuration(day.minutosTotales)], ['Emociones', String(day.emociones.length)]].forEach(function (pair) {
+          pair.forEach(function (value) {
+            const cell = document.createElement('span');
+            cell.textContent = value;
+            details.appendChild(cell);
+          });
+        });
+        addText('hoja-numero', dayNumber);
+        addText('hoja-marca', 'Vibra');
+        addText('hoja-fecha', '2026 / ' + month);
+        return sheet;
+      }
       dias.forEach(function (day) {
         const card = document.createElement('button');
         card.type = 'button';
@@ -1188,18 +1273,7 @@
         const ratio = longestDay === shortestDay ? 0 : (day.minutosTotales - shortestDay) / (longestDay - shortestDay);
         card.dataset.heightRatio = String(ratio);
 
-        const photo = document.createElement('span');
-        photo.className = 'dia-foto';
-        photo.appendChild(createDayPhotoArt(day));
-
-        const caption = document.createElement('span');
-        caption.className = 'dia-pie';
-        const label = document.createElement('strong');
-        label.textContent = day.nombre + ' ' + day.fecha;
-        const duration = document.createElement('span');
-        duration.textContent = formatMobileDuration(day.minutosTotales);
-        caption.append(label, duration);
-        card.append(photo, caption);
+        card.appendChild(createDaySheet(day));
         card.addEventListener('click', function () { openDayLayer(day); });
         diasFila.appendChild(card);
       });
@@ -1320,6 +1394,8 @@
         diasFila.querySelectorAll('.dia-tarjeta').forEach(function (card) {
           const ratio = Number(card.dataset.heightRatio) || 0;
           card.style.setProperty('--dia-altura', (22 + ratio * range) + 'vh');
+          const width = card.getBoundingClientRect().width;
+          card.classList.toggle('is-short-sheet', width > 0 && window.innerHeight * (22 + ratio * range) / 100 / width < 1.4);
         });
       }
       window.addEventListener('resize', updateDayHeights);
