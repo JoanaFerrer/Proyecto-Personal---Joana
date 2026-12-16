@@ -132,6 +132,8 @@
     .emotion-name.is-selected { opacity: 1; }
     .emotion-flower-image { pointer-events: none; isolation: isolate; transition: opacity 150ms ease; }
     .emotion-flower-face { pointer-events: none; filter: grayscale(1); transition: opacity 150ms ease; }
+    .daily-clock .emotion-flower-image,
+    .daily-clock .emotion-flower-face { transform-box: fill-box; transform-origin: center; transition: opacity 150ms ease, scale .2s ease; }
     .emotion-marker { cursor: pointer; }
     .emotion-marker:focus { outline: none; }
     
@@ -1186,7 +1188,7 @@
     <div class="day-clock-mount" id="day-clock-mount"></div>
     <p class="day-example" id="day-example" hidden>Datos de ejemplo</p>
   </section>
-  <script src="data/dias.js?v=caras-por-emocion-1"></script>
+  <script src="data/dias.js?v=flor-dia-2"></script>
   <script>
     (function () {
       const NOMBRE = 'VIBRA';
@@ -1880,31 +1882,33 @@
       const clock = byId('clock');
       const dayOverlayLayer = contenedor.closest('#day-overlay');
       let viewportClockScale = 1;
-      let dailyNaturalSize = null;
+      let dailyFlowerLayout = new Map();
+      function layoutDailyFlowers(k) {
+        const size = Math.min(64, Math.max(44, tickRadius * k * .28));
+        const baseRadius = hourLabelRadius + (size * .625 + 14) / k;
+        const step = Math.max(60, (size * 1.25 + 6) / k);
+        const placed = [];
+        emotions.slice().sort(function (a, b) { return a.angle - b.angle; }).forEach(function (emotion) {
+          let radius = baseRadius;
+          for (let attempt = 0; attempt < emotions.length; attempt += 1) {
+            const collision = placed.some(function (other) {
+              const delta = Math.abs(((emotion.angle - other.angle + 540) % 360) - 180) * Math.PI / 180;
+              const distance = Math.sqrt(radius * radius + other.radius * other.radius - 2 * radius * other.radius * Math.cos(delta)) * k;
+              return (delta < 7 * Math.PI / 180 && radius === baseRadius) || distance < size * 1.25 + 6;
+            });
+            if (!collision) break;
+            radius += step;
+          }
+          placed.push({ id: emotion.id, angle: emotion.angle, radius: radius, size: size });
+        });
+        return new Map(placed.map(function (item) { return [item.id, item]; }));
+      }
       function updateClockScale() {
         const totalMinutes = datosReloj.minutosTotales !== undefined ? datosReloj.minutosTotales : datosReloj.minutosMovil;
         const isDailyClock = Number.isFinite(Number(totalMinutes));
         let stageTop = 0;
         if (isDailyClock) {
-          const bounds = [byId('dial'), byId('hours'), byId('emotion-labels')]
-            .filter(Boolean)
-            .map(function (element) {
-              try { return element.getBBox(); } catch (_) { return null; }
-            })
-            .filter(function (box) { return box && box.width > 0 && box.height > 0; });
-          let naturalWidth = dailyNaturalSize ? dailyNaturalSize.width : 900;
-          let naturalHeight = dailyNaturalSize ? dailyNaturalSize.height : 950;
-          if (bounds.length && (!dailyNaturalSize || body.dataset.view === 'clock')) {
-            const minX = Math.min.apply(null, bounds.map(function (box) { return box.x; }));
-            const minY = Math.min.apply(null, bounds.map(function (box) { return box.y; }));
-            const maxX = Math.max.apply(null, bounds.map(function (box) { return box.x + box.width; }));
-            const maxY = Math.max.apply(null, bounds.map(function (box) { return box.y + box.height; }));
-            // The emotion flowers reach roughly 496 design px from the dial
-            // center; keep an 80 px safety margin for the outermost labels.
-            naturalWidth = Math.max(maxX - minX + 80, 1072);
-            naturalHeight = Math.max(maxY - minY + 80, 1072);
-            dailyNaturalSize = { width: naturalWidth, height: naturalHeight };
-          }
+          clock.classList.add('daily-clock');
           const header = document.querySelector('.day-overlay-header');
           const footer = document.getElementById('day-example');
           const selector = document.getElementById('day-selector');
@@ -1915,7 +1919,18 @@
           const availableBottom = Math.min(window.innerHeight - 40, footerTop - 40);
           const availableWidth = Math.max(1, window.innerWidth - 80);
           const availableHeight = Math.max(1, availableBottom - availableTop);
-          viewportClockScale = Math.min(availableWidth / naturalWidth, availableHeight / naturalHeight);
+          const limit = Math.min(availableWidth, availableHeight) / 2;
+          let k = Math.max(.01, (limit - 90) / hourLabelRadius);
+          for (let attempt = 0; attempt < 12; attempt += 1) {
+            dailyFlowerLayout = layoutDailyFlowers(k);
+            const extent = Math.max(hourLabelRadius * k + 20, ...Array.from(dailyFlowerLayout.values()).map(function (flower) {
+              return flower.radius * k + flower.size * .625;
+            }));
+            if (extent <= limit) break;
+            k = Math.max(.01, k - (extent - limit + 1) / hourLabelRadius);
+          }
+          viewportClockScale = k;
+          dailyFlowerLayout = layoutDailyFlowers(k);
           stageTop = (availableTop + availableBottom) / 2 - 470 * viewportClockScale;
           contenedor.style.setProperty('--day-clock-top', stageTop + 'px');
         } else {
@@ -2352,7 +2367,7 @@
           const radians = markAngle * Math.PI / 180;
           const base = fullClockLabelLayout[emotion.id] || { radius: tickRadius + 70, offset: 0 };
           const blend = 1 - progress;
-          const labelRadius = tickRadius + 44 + (base.radius - (tickRadius + 44)) * blend;
+          const labelRadius = dailyClock && progress === 0 ? tickRadius - 38 : tickRadius + 44 + (base.radius - (tickRadius + 44)) * blend;
           const liveAngle = markAngle + base.offset * blend;
           const liveRadians = liveAngle * Math.PI / 180;
           const labelUserX = centerX + labelRadius * scale * Math.sin(liveRadians);
@@ -2372,13 +2387,15 @@
             markScreenY >= 0 && markScreenY <= window.innerHeight);
           const opacity = markIsVisible ? 1 - (1 - angularOpacity) * fadeProgress : 0;
           const isSelected = Boolean(focusEmotion && emotion.id === focusEmotion.id);
-          const baseFlowerSize = progress > 0 ? Math.max(36 - 12 * progress, 20 / screenScale) : 36;
-          const flowerSizePx = baseFlowerSize * (isSelected ? 1.25 : 1);
+          const dailyFlower = dailyClock ? dailyFlowerLayout.get(emotion.id) : null;
+          const baseFlowerSize = dailyFlower ? dailyFlower.size / screenScale : (progress > 0 ? Math.max(36 - 12 * progress, 20 / screenScale) : 36);
+          const flowerSizePx = baseFlowerSize * (!dailyFlower && isSelected ? 1.25 : 1);
           const flowerSize = flowerSizePx;
           const flowerPlacement = getFlowerPlacement(emotion);
-          const flowerAngle = markAngle + flowerPlacement.angleOffset;
+          const flowerAngle = markAngle + (dailyFlower ? 0 : flowerPlacement.angleOffset);
           const flowerRadians = flowerAngle * Math.PI / 180;
-          const zoomedFlowerRadius = tickRadius + (16 + (flowerRadialOffset[baseEmotionId(emotion)] || 0) * 0.25) / scale;
+          const zoomedRadius = tickRadius + (16 + (flowerRadialOffset[baseEmotionId(emotion)] || 0) * 0.25) / scale;
+          const zoomedFlowerRadius = dailyFlower ? dailyFlower.radius * (1 - progress) + zoomedRadius * progress : zoomedRadius;
           const flowerUserX = centerX + zoomedFlowerRadius * scale * Math.sin(flowerRadians);
           const flowerUserY = translatedCenterY - zoomedFlowerRadius * scale * Math.cos(flowerRadians);
           const flowerScreenX = clockRect.left + flowerUserX * screenScale;
@@ -2391,13 +2408,18 @@
           flower.setAttribute('height', flowerSize.toFixed(2));
           flower.setAttribute('transform', 'rotate(' + flowerPlacement.rotation + ' ' +
             flowerUserX.toFixed(2) + ' ' + flowerUserY.toFixed(2) + ')');
-          const faceSize = Math.min(64, flowerSize * 1.7);
+          const faceSize = dailyFlower ? flowerSize : Math.min(64, flowerSize * 1.7);
           face.setAttribute('x', (flowerUserX - faceSize / 2).toFixed(2));
           face.setAttribute('y', (flowerUserY - faceSize / 2).toFixed(2));
           face.setAttribute('width', faceSize.toFixed(2));
           face.setAttribute('height', faceSize.toFixed(2));
           face.style.opacity = layers.faceActive ? String(opacity) : '0';
           flower.style.opacity = String(layers.faceActive ? 0 : opacity);
+          if (dailyFlower) {
+            const previewScale = layers.faceActive || isSelected ? '1.25' : '1';
+            flower.style.scale = previewScale;
+            face.style.scale = previewScale;
+          }
 
           label.classList.toggle('is-selected', isSelected);
           const showName = isSelected || label.classList.contains('is-hover');
@@ -2408,7 +2430,7 @@
           label.setAttribute('transform', 'translate(' + labelUserX.toFixed(2) + ' ' +
             (labelUserY + flowerSize / 2 + 14).toFixed(2) + ')');
 
-          const hitSize = flowerSizePx + 20;
+          const hitSize = dailyFlower ? flowerSizePx * 1.25 + 8 / screenScale : flowerSizePx + 20;
           hit.style.opacity = String(opacity);
           hit.style.pointerEvents = opacity > 0.01 ? 'all' : 'none';
           hit.setAttribute('x', (flowerUserX - hitSize / 2).toFixed(2));
