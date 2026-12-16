@@ -349,17 +349,7 @@
     body[data-view="returning"] #detail-content { padding: 0; }
     .emotion-entry-runway { position: relative; height: 100vh; }
     .emotion-open-stage { position: sticky; top: 0; height: 100vh; min-height: 0; overflow: visible; background: transparent; isolation: isolate; }
-    .emotion-opening-photo { position: absolute; top: 34vh; left: 0; width: 100%; height: 66vh; overflow: hidden; background: #e4e4e4; }
-    .emotion-open-face {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center 25%;
-      filter: grayscale(1);
-      will-change: transform;
-    }
+    .emotion-opening-photo { position: absolute; top: 34vh; left: 0; width: 100%; height: 66vh; overflow: hidden; background: var(--emotion-color, #e4e4e4); }
     .emotion-open-flower {
       position: absolute;
       z-index: 1;
@@ -368,6 +358,7 @@
       width: min(27vw, 340px, 42vh);
       height: auto;
       transform: translate(-50%, -50%) rotate(var(--emotion-flower-rotation, 0deg));
+      filter: grayscale(1) contrast(1.15);
       mix-blend-mode: multiply;
       pointer-events: none;
     }
@@ -439,9 +430,7 @@
     .emotion-metric-value { margin: 0; font: 400 min(26vh, 16vw)/.9 var(--font-display); letter-spacing: 0; white-space: nowrap; }
     .emotion-metric-unit { margin: .4vh 0 0; font: 400 13px/1.2 var(--font-mono); }
     .emotion-metric-description { position: absolute; left: 2vw; right: 2vw; bottom: 4vh; max-width: 22vw; margin: 0; font: 400 13px/1.3 var(--font-mono); }
-    .emotion-close-section { min-height: 100vh; padding: 8vh 2vw; display: flex; flex-direction: column; align-items: center; justify-content: center; border-top: 1px solid #111; overflow: visible; }
-    .emotion-close-visual { position: relative; width: 100%; min-height: 72vh; display: grid; place-items: center; overflow: visible; }
-    .emotion-close-face { position: relative; z-index: 1; width: min(80vw, 480px); height: min(80vw, 480px); max-width: 480px; max-height: 480px; object-fit: contain; filter: grayscale(1); }
+    .emotion-close-section { min-height: 40vh; padding: 2vw; display: flex; flex-direction: column; align-items: center; justify-content: center; border-top: 1px solid #111; }
     .emotion-face-unavailable { visibility: hidden; }
     .emotion-scroll-top { align-self: center; margin-top: 2vh; border: 0; padding: 0; background: none; color: #000; font: 400 13px/1.2 var(--font-mono); cursor: pointer; }
     .emotion-scroll-top { pointer-events: auto !important; }
@@ -467,9 +456,6 @@
       .emotion-metric-value { font-size: min(18vh, 15vw); }
       .emotion-metric-unit, .emotion-metric-description { font-size: 10px; }
       .emotion-metric-description { left: 2vw; right: 2vw; max-width: 29vw; }
-      .emotion-close-section { min-height: 100vh; padding-inline: 2vw; }
-      .emotion-close-visual { min-height: 72vh; }
-      .emotion-close-face { width: min(80vw, 480px); height: min(80vw, 480px); }
       .emotion-editorial-header-back { top: 10px; left: 16px !important; font-size: 11px !important; }
     }
   
@@ -1062,8 +1048,7 @@
       <div class="emotion-fixed-meta"><span id="emotion-fixed-number">(03)</span> <span id="emotion-fixed-name">EMOCIÓN</span><br><span id="emotion-fixed-date">JUE 29 OCT · 12:30</span></div>
       <section class="emotion-entry-runway" id="emotion-entry-runway" aria-label="Entrada de la emoción">
         <div class="emotion-open-stage">
-          <div class="emotion-opening-photo">
-            <img class="emotion-open-face" id="emotion-face" src="assets/portada.jpg" alt="Retrato de Joana en blanco y negro">
+          <div class="emotion-opening-photo" id="emotion-opening-photo">
             <img class="emotion-open-flower" id="emotion-photo" src="assets/flor.png" alt="Flor de la emoción">
           </div>
           <div class="emotion-open-panel" id="emotion-open-panel">
@@ -1122,9 +1107,6 @@
         </div>
       </section>
       <section class="emotion-close-section" aria-label="Cierre de la emoción">
-        <div class="emotion-close-visual">
-          <img class="emotion-close-face" id="emotion-close-face" src="assets/portada.jpg" alt="Retrato de Joana en blanco y negro">
-        </div>
         <button type="button" class="emotion-scroll-top" id="emotion-scroll-top">Subir ↑</button>
       </section>
     </article>
@@ -1926,10 +1908,9 @@
       const emotionFixedName = byId('emotion-fixed-name');
       const emotionFixedDate = byId('emotion-fixed-date');
       const emotionPhoto = byId('emotion-photo');
-      const emotionFace = byId('emotion-face');
+      const emotionOpeningPhoto = byId('emotion-opening-photo');
       const emotionRowFace = byId('emotion-row-face');
       const emotionRowDayPhoto = byId('emotion-row-day-photo');
-      const emotionCloseFace = byId('emotion-close-face');
       const emotionLongText = byId('emotion-long-text-copy');
       const emotionRowHour = byId('emotion-row-hour');
       const emotionRowDay = byId('emotion-row-day');
@@ -1962,8 +1943,6 @@
         const openingProgress = Math.max(0, Math.min(1, scroll / 300));
         emotionOpenPanel.style.width = (50 - 50 * openingProgress) + '%';
         emotionOpenPanelContent.style.opacity = String(Math.max(0, 1 - openingProgress * 1.6));
-        const panoramic = window.innerWidth / Math.max(window.innerHeight, 1) > 1.8;
-        emotionFace.style.transform = 'scale(' + (panoramic ? 1 : 1 + 0.08 * openingProgress) + ')';
 
         const wordThreshold = viewport * 0.68;
         content.querySelectorAll('.emotion-long-word').forEach(function (word) {
@@ -2068,7 +2047,7 @@
         emotionMinuteStreak.textContent = String(Number(detail.minutosSeguidos) || 0);
         emotionUnitStreak.textContent = 'MIN';
         const facePath = ficha.cara || '';
-        [emotionFace, emotionCloseFace, emotionRowFace].forEach(function (face) {
+        [emotionRowFace].forEach(function (face) {
           face.onerror = function () {
             face.classList.add('emotion-face-unavailable');
             face.removeAttribute('src');
@@ -2088,7 +2067,7 @@
         emotionPhoto.alt = 'Flor prensada para ' + emotion.name;
         const baseId = baseEmotionId(emotion);
         content.style.setProperty('--opening-flower-rotation', (openingFlowerRotation[baseId] || 0) + 'deg');
-        emotionPhoto.style.filter = 'url(#flower-tint-' + clockInstanceId + '-' + emotion.id + ')';
+        emotionOpeningPhoto.style.setProperty('--emotion-color', emotion.color);
         emotionOpenPanel.style.width = '50%';
         emotionOpenPanelContent.style.opacity = '1';
         selectedEmotion = emotion;
